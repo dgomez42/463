@@ -3,7 +3,9 @@
 This is DECtalk 4.63 (the Fonix source tree), changed so that a build gives the classic DECtalk sound.
 The 4.63 parts that make this version sound like itself are kept:
 
-- the 4.63 ROM tables (formant targets, durations, amplitudes, loci) of every language;
+- the 4.63 ROM tables (formant targets, durations, amplitudes, loci) of every language, except the fricatives and
+  affricates (f, v, th, s, z, sh, zh, ch, j and each language's equivalents), which use 4.62.1's values: 4.63 retuned
+  them for its HLsyn-era synthesizer, and on the classic Klatt synthesizer they came out weak and off-frequency;
 - the 4.63 target and transition rules (`phsettar` with its smoothing, coarticulation and locus rules);
 - the 4.63 API wrapper (`API`, `NT`, `KERNEL`): the same exports, ordinals and version answers.
 
@@ -20,7 +22,9 @@ The rest of the engine (`CMD`, `LTS`, `PH`, `VTM`, `INCLUDE`, `PROTOS`, `KERNEL/
 - no licence check: the DLL runs as soon as it is loaded.
 
 4.63 turns HLsyn on by default. These builds use the classic Klatt synthesizer, so the 4.63 transition rules are
-taken with HLsyn off (the code 4.63 itself uses when built without HLsyn).
+taken with HLsyn off (the code 4.63 itself uses when built without HLsyn). Even then 4.63 still writes one HLsyn-only
+parameter (tongue body); the conversion drops those writes, which overran the classic engine's parameter array and
+cut speech short in live playback.
 
 French and Italian are not built: there is no DECtalk 4.60 French or Italian engine. HLsyn (`dapi/src/hlsyn`) is not
 used either; these builds use the classic Klatt vocal tract. The original Fonix tree, all of it, is kept at

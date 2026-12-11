@@ -2,6 +2,7 @@
 # regenerate.sh : rebuilds the translated 4.63 tables and transition code in dapi/src/PH from the original Fonix
 # 4.63 sources (commit e6bfa51, the original tree), so the conversion can be checked or redone.
 #   PH/p_xx_rom.c   <- original PH/p_xx_rom.h (first N phonemes of each row, 4.60 layout)   [mkrom_src.py]
+#                      fricatives/affricates replaced with 4.62.1's (rom4621_xx.txt dumps of dgomez42/dt4621's original tree)  [fricfix.py]
 #   PH/ph_setar_xx.c <- original PH/ph_setar.c + ph_sttr1/2.c + p_xx_st1.c, preprocessed per language  [mkportL.py]
 # Needs: git, python3, a host C compiler (cc), and the llvm-mingw clang that build_dt460.sh downloads (for -E).
 set -e; cd "$(dirname "$0")"; T=$(pwd); R=$(git rev-parse --show-toplevel)
@@ -19,6 +20,7 @@ for L in "us:-DENGLISH_US -DENGLISH -DACNA" "uk:-DENGLISH_UK -DENGLISH" "sp:-DSP
   $CC_W -E -P -x c -DNDEBUG -DWIN32 -D_WINDOWS -Di386 -DBLD_DECTALK_DLL ${L#*:} -I. -I../include -I../api -I../cmd -I../lts -I../kernel -I../nt -I../vtm -I../protos -I$W ph_setar.c > $W/S_$l.c
   python3 $T/mkportL.py $l $W/S_$l.c $R/dapi/src/PH/ph_setar_$l.c 4.63 $W
   NM=$(case $l in us) echo "US English";; uk) echo "UK English";; sp) echo "Castilian Spanish";; la) echo "Latin American Spanish";; gr) echo "German";; esac)
-  python3 $T/mkrom_src.py $W/rom_$l.txt $T/rom460_$l.txt $R/dapi/src/PH/p_${l}_rom.c "DECtalk 4.63 $NM ROM tables (PH/p_${l}_rom.h of the original tree, kept in PH/original_4.63)"
+  python3 $T/fricfix.py $W/rom_$l.txt $T/rom4621_$l.txt $T/rom460_$l.txt $W/romf_$l.txt
+  python3 $T/mkrom_src.py $W/romf_$l.txt $T/rom460_$l.txt $R/dapi/src/PH/p_${l}_rom.c "DECtalk 4.63 $NM ROM tables (PH/p_${l}_rom.h of the original tree, kept in PH/original_4.63), with the fricative and affricate tables from 4.62.1 (tools/dt460/fricfix.py)"
 done
 echo "regenerated; git diff dapi/src/PH shows any difference from the committed files"
