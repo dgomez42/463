@@ -291,6 +291,25 @@ static void uk_forw_smooth_rules(LPTTS_HANDLE_T phTTS, short shrif, short pholas
     {
      pDphsettar->durtran = 0;
     }
+    else if (((pDphsettar->phcur == 32) || (pDphsettar->phcur == 36))
+       && (TAB_endtyp(pholas) == 1))
+    {
+     if (pDphsettar->np == &pDph_t->param[2])
+     {
+      pDphsettar->bouval -= 100;
+      if ((place[pholas & 0x00FF] & 0000200) !=0)
+      {
+       pDphsettar->bouval -= 100;
+      }
+     }
+     if (pDphsettar->np == &pDph_t->param[3])
+      pDphsettar->bouval -= 100;;
+    }
+    else if ((pDphsettar->np == &pDph_t->param[2]) && (pDphsettar->phcur == 31)
+       && ((place[pholas & 0x00FF] & 0000200) !=0))
+    {
+     pDphsettar->bouval -= 150;
+    }
    }
   }
   if (((feacur & 0000040) ==0)
@@ -548,6 +567,25 @@ static void uk_back_smooth_rules(LPTTS_HANDLE_T phTTS, short shrib, short feacur
     {
      pDphsettar->durtran = 0;
     }
+    else if (((pDphsettar->phcur == 32) || (pDphsettar->phcur == 36))
+       && (TAB_begtyp(pDphsettar->phonex) == 1))
+    {
+     if (pDphsettar->np == &pDph_t->param[2])
+     {
+      pDphsettar->bouval -= 100;
+      if ((place[pDphsettar->phonex & 0x00FF] & 0000100) !=0)
+      {
+       pDphsettar->bouval -= 100;
+      }
+     }
+     if (pDphsettar->np == &pDph_t->param[3])
+      pDphsettar->bouval -= 100;
+    }
+    else if ((pDphsettar->np == &pDph_t->param[2]) && (pDphsettar->phcur == 31)
+       && ((place[pDphsettar->phonex & 0x00FF] & 0000100) !=0))
+    {
+     pDphsettar->bouval -= 150;
+    }
    }
   }
   if (((feacur & 0000040) ==0)
@@ -773,6 +811,19 @@ static void uk_special_rules (LPTTS_HANDLE_T phTTS, short fealas, short feacur, 
  if ((feacur & 0004000) !=0)
  {
   bdur = mstofr (bdur);
+  if ((feanex & (0000200 | 0000100)) !=0)
+  {
+   if((feacur & 0000100 ) !=0)
+    bdur=0;
+   if ((place[pDphsettar->phcur & 0x00FF] | 0000017 )== (place[pDphsettar->phonex & 0x00FF] | 0000017 ))
+   {
+    bdur = 0;
+   }
+   else if ((place[pDphsettar->phcur & 0x00FF] )== (place[pDphsettar->phonex & 0x00FF] ))
+   {
+    bdur = 0;
+   }
+  }
   if (bdur > 1)
   {
    if (((feacur & 0000100) !=0)

@@ -351,6 +351,12 @@ static void us_forw_smooth_rules (LPTTS_HANDLE_T phTTS, short shrif, short phola
    if ((struccur & 004000) !=0)
    {
    }
+   if (((fealas & 0000100) !=0)
+    && ((fealas & 0000002) ==0))
+   {
+    if (pDphsettar->np == &pDph_t->param[1])
+     pDphsettar->bouval += 100;
+   }
    if ((feacur & 0000040) !=0)
    {
     pDphsettar->durtran = 5;
@@ -367,6 +373,25 @@ static void us_forw_smooth_rules (LPTTS_HANDLE_T phTTS, short shrif, short phola
     if (pDphsettar->np == &pDph_t->param[1])
     {
      pDphsettar->durtran = 0;
+    }
+    else if (((pDphsettar->phcur == 32) || (pDphsettar->phcur == 36))
+       && (TAB_endtyp(pholas) == 1))
+    {
+     if (pDphsettar->np == &pDph_t->param[2])
+     {
+      pDphsettar->bouval -= 100;
+      if ((place[pholas & 0x00FF] & 0000200) !=0)
+      {
+       pDphsettar->bouval -= 100;
+      }
+     }
+     if (pDphsettar->np == &pDph_t->param[3])
+      pDphsettar->bouval -= 100;;
+    }
+    else if ((pDphsettar->np == &pDph_t->param[2]) && (pDphsettar->phcur == 31)
+       && ((place[pholas & 0x00FF] & 0000200) !=0))
+    {
+     pDphsettar->bouval -= 150;
     }
    }
   }
@@ -612,6 +637,37 @@ static void us_back_smooth_rules (LPTTS_HANDLE_T phTTS, short shrib, short feacu
     if ((feacur & 0000100) !=0)
     {
      pDphsettar->durtran = pDph_t->durfon;
+     if ((pDphsettar->np == &pDph_t->param[1]) && ((feacur & 0000002) ==0))
+     {
+      pDphsettar->bouval += 100;
+     }
+    }
+   }
+   if ((feacur & 0000200) !=0)
+   {
+    pDphsettar->durtran = pDph_t->durfon;
+    if (pDphsettar->np == &pDph_t->param[1])
+    {
+     pDphsettar->durtran = 0;
+    }
+    else if (((pDphsettar->phcur == 32) || (pDphsettar->phcur == 36))
+       && (TAB_begtyp(pDphsettar->phonex) == 1))
+    {
+     if (pDphsettar->np == &pDph_t->param[2])
+     {
+      pDphsettar->bouval -= 100;
+      if ((place[pDphsettar->phonex & 0x00FF] & 0000100) !=0)
+      {
+       pDphsettar->bouval -= 100;
+      }
+     }
+     if (pDphsettar->np == &pDph_t->param[3])
+      pDphsettar->bouval -= 100;
+    }
+    else if ((pDphsettar->np == &pDph_t->param[2]) && (pDphsettar->phcur == 31)
+       && ((place[pDphsettar->phonex & 0x00FF] & 0000100) !=0))
+    {
+     pDphsettar->bouval -= 150;
     }
    }
   }
@@ -841,6 +897,10 @@ static void us_special_rules (LPTTS_HANDLE_T phTTS, short fealas,
  if ((feacur & 0004000) !=0)
  {
   bdur = mstofr (bdur);
+  if ((feanex & (0000200 | 0000100)) !=0)
+   {
+    bdur = 0;
+   }
   if (bdur > 1)
   {
    if (((feacur & 0000100) !=0)
@@ -905,7 +965,7 @@ static void us_special_rules (LPTTS_HANDLE_T phTTS, short fealas,
   vot = 9;
   if ((struccur & 03) ==0)
   {
-   vot = 1;
+   vot = 2;
    pDph_t->param[9].pspesh -= 3;
   }
   if (((feacur & 0001000) !=0) || (pDphsettar->phcur == 15))
@@ -957,9 +1017,9 @@ static void us_special_rules (LPTTS_HANDLE_T phTTS, short fealas,
   pDph_t->param[6].tspesh = pDph_t->durfon;
   pDph_t->param[7].tspesh = pDph_t->durfon;
   pDph_t->param[8].pspesh = 10;
-  pDph_t->param[5].pspesh = 150;
-  pDph_t->param[6].pspesh = 150;
-  pDph_t->param[7].pspesh = 150;
+  pDph_t->param[5].pspesh = 1000;
+  pDph_t->param[6].pspesh = 1000;
+  pDph_t->param[7].pspesh = 1500;
  }
 }
 

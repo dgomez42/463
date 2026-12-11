@@ -649,6 +649,11 @@ static void gr_back_smooth_rules (LPTTS_HANDLE_T phTTS, short shrib, short feacu
     {
      pDphsettar->durtran = 0;
     }
+    if ((pDphsettar->np == &pDph_t->param[2])
+       && ((place[pDphsettar->phonex & 0x00FF] & 0000100) !=0))
+    {
+     pDphsettar->bouval -= 150;
+    }
    }
   }
   if (((feacur & 0000040) ==0)
@@ -858,6 +863,17 @@ static void gr_special_rules (LPTTS_HANDLE_T phTTS, short fealas,
  if ((feacur & 0004000) !=0)
  {
   bdur = mstofr (bdur);
+  if ((feanex & (0000200 | 0000100)) !=0)
+  {
+   if ((place[pDphsettar->phcur & 0x00FF] & 0000017 ) & (place[pDphsettar->phonex & 0x00FF] | 0000017 ))
+   {
+    bdur = 0;
+   }
+   else if (place[pDphsettar->phcur & 0x00FF] == place[pDphsettar->phonex & 0x00FF] )
+   {
+    bdur = 0;
+   }
+  }
   if (bdur > 1)
   {
    if (((feacur & 0000100) !=0)
