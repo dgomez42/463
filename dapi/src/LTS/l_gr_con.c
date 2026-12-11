@@ -1,9 +1,7 @@
 /*
  ***********************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2002 Fonix Corporation. All rights reserved.
- *	  Copyright © 2000-2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -12,10 +10,10 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
- *	  authorized sublicensor.   
+ *    only pursuant to a valid written license from Digital or an
+ *    authorized sublicensor.
  *
  ***********************************************************************
  *    File Name:	l_gr_con.c
@@ -34,7 +32,7 @@
  *
  * Rev  Who     Date            Description
  * ---  -----   -------         ---------------------------------------
- * 001  GL      07/11/1996      fix problem in nabtab[]
+ * 001  GL      7/11/96         fix problem in nabtab[]
  * 002  GL		11/21/1996		add pminute[] and psecond[] and plural for large number
  * 003  GL		01/02/1997		miss one "IGNORE" in lsctype[] before "degree symbol"
  * 004  GL		03/16/1998		For BATS#613 add the following number abbrivation:
@@ -46,16 +44,7 @@
  * 006	GL		04/28/1998		Use S2 instead of S1 for "mrd"
  * 007	GL		04/29/1998		BATS#661 remove "in" number abbr. and add ptexr[], pstexr[]
  *                              add ending R for all single digit ordinal number
- * 008  EAB		03/13/2000		Change ig suffix from ch->k (CH is entirely wrong 
-								it must be SH or K)
- * 009	MGS		04/13/2000		Changes for integrated phoneme set 
- * 010	NAL		05/23/2000		Changed FVELAR to FLTSVELAR (warning removal)
- * 011 	CAB		10/18/2000		Changed copyright info								
- * 012  CAB		02/23/2001		Updated copyright info
- * 013	MGS		04/25/2001		Fixed german times BATS#968
- * 014	CAB		04/24/2002		Fixed change to const as per ls_cons.h
 */
-#include "ls_def.h"
 
 /*
  * This rather large table is
@@ -68,7 +57,7 @@
  * reading stuff.
  */ 
 
-const U16 lsctype[] = {
+U16 lsctype[] = {
 
 	IGNORE,                         /* NUL                          */
 	IGNORE,                         /* SOH                          */
@@ -198,7 +187,7 @@ const U16 lsctype[] = {
 	ALWAYS+RS+FB+PR,        /* }                            */
 	ALWAYS+PR,              /* ~                            */
 	IGNORE,                 /* DEL                          */
-	ALWAYS+PR,				/* euro symbol                  */
+	IGNORE,
 	IGNORE,
 	IGNORE,
 	IGNORE,
@@ -328,7 +317,11 @@ const U16 lsctype[] = {
 	IGNORE
 };
 
-/*
+
+
+
+
+/*
  * This table contains a list of
  * "number abbreviations" and the desired
  * phoneme string. There are actually two strings, that
@@ -341,65 +334,71 @@ const U16 lsctype[] = {
  * high level languages.
  */
 
-const unsigned char nabtab[] = {
+unsigned char nabtab[] = {
+
 	27,     'c',    'm',    EOS,
-	GR_TS,     S1,     GR_E,      GR_N,      GR_T,      GR_I,      GR_M,
-	GR_EH,     GR_T,      GR_EX,     GR_R,      SIL,
-	GR_TS,     S1,     GR_E,      GR_N,      GR_T,      GR_I,      GR_M,
-	GR_EH,     GR_T,      GR_EX,     GR_R,      SIL,
+	TS,     S1,     E,      N,      T,      I,      M,
+	EH,     T,      EX,     R,      SIL,
+	TS,     S1,     E,      N,      T,      I,      M,
+	EH,     T,      EX,     R,      SIL,
 
 	27,     'm',    'm',    EOS,
-	GR_M,      S1,     GR_I,      GR_L,      GR_I,      GR_M,      S2,
-	GR_EH,     GR_T,      GR_EX,     GR_R,      SIL,
-	GR_M,      S1,     GR_I,      GR_L,      GR_I,      GR_M,      S2,
-	GR_EH,     GR_T,      GR_EX,     GR_R,      SIL,
+	M,      S1,     I,      L,      I,      M,      S2,
+	EH,     T,      EX,     R,      SIL,
+	M,      S1,     I,      L,      I,      M,      S2,
+	EH,     T,      EX,     R,      SIL,
     
 	29,     'k',    'm',    EOS,
-	GR_K,      S1,     GR_I,      GR_L,      GR_OH,     MBOUND, GR_M,
-	S2,     GR_EH,     GR_T,      GR_EX,     GR_R,      SIL,
-	GR_K,      S1,     GR_I,      GR_L,      GR_OH,     MBOUND, GR_M,
-	S2,     GR_EH,     GR_T,      GR_EX,     GR_R,      SIL,
+	K,      S1,     I,      L,      OH,     MBOUND, M,
+	S2,     EH,     T,      EX,     R,      SIL,
+	K,      S1,     I,      L,      OH,     MBOUND, M,
+	S2,     EH,     T,      EX,     R,      SIL,
     
-/* GL 04/29/98  BATS#661 remove "in" abbr */
+/* GL 04/29/98  BATS#661 remove "in" abbr *
 /*
 	11,     'i',    'n',     EOS,
-	GR_TS,     GR_O,      GR_L,      SIL,
-	GR_TS,     GR_O,      GR_L,      SIL,
+	TS,     O,      L,      SIL,
+	TS,     O,      L,      SIL,
 */
 /* No translation for plural! add Ginger's guess */
+
 	12,     'i',    'n',    's',     EOS,
-	GR_TS,     GR_O,      GR_L,      SIL,
-	GR_TS,     GR_O,      GR_L,      SIL,
+	TS,     O,      L,      SIL,
+	TS,     O,      L,      SIL,
 /* No translation for plural! add Ginger's guess */
+	
+
 	11,     'f',    't',    EOS,
-	GR_F,      GR_UH,     GR_SH,     SIL,
-	GR_F,      GR_UH,     GR_SH,     SIL,
+	F,      UH,     SH,     SIL,
+	F,      UH,     SH,     SIL,
 /* No translation for plural! add Ginger's guess */
+
 	13,     'y',    'd',    EOS,
-	GR_J,      GR_AH,     GR_R,      GR_T,      SIL,
-	GR_J,      GR_AH,     GR_R,      GR_T,     SIL,
+	J,      AH,     R,      T,      SIL,
+	J,      AH,     R,      T,     SIL,
 
 	14,     'y',    'd',    's',    EOS,
-	GR_J,      GR_AH,     GR_R,      GR_TS,     SIL,
-	GR_J,      GR_AH,     GR_R,      GR_TS,     SIL,
+	J,      AH,     R,      TS,     SIL,
+	J,      AH,     R,      TS,     SIL,
 
 	16,      'm',    'i',    EOS,
-	GR_M,      S1,     GR_EI,     GR_L,      GR_EX,     SIL,  
-	GR_M,      S1,     GR_EI,     GR_L,      GR_EX,     GR_N,	SIL,  
+	M,      S1,     EI,     L,      EX,     SIL,  
+	M,      S1,     EI,     L,      EX,     N,	SIL,  
 /* No translation for plural ! add Ginger's guess */
+
 	19,     'h',    'a',    EOS,
-	GR_H,      S1,     GR_E,      GR_K,      GR_T,      GR_A,      GR_R,
+	H,      S1,     E,      K,      T,      A,      R,
 	SIL,
-	GR_H,      S1,     GR_E,      GR_K,      GR_T,      GR_A,      GR_R,
+	H,      S1,     E,      K,      T,      A,      R,
 	SIL,
 
 	27,     'm',    'l',    EOS,
-	GR_M,      S1,     GR_I,      GR_L,      GR_IH,     MBOUND, GR_L,
-	GR_I,      GR_T,      GR_EX,     GR_R,      SIL,
-	GR_M,      S1,     GR_I,      GR_L,      GR_IH,     MBOUND, GR_L,
-	GR_I,      GR_T,      GR_EX,     GR_R,      SIL,
+	M,      S1,     I,      L,      IH,     MBOUND, L,
+	I,      T,      EX,     R,      SIL,
+	M,      S1,     I,      L,      IH,     MBOUND, L,
+	I,      T,      EX,     R,      SIL,
 
-/* **************** NOT USED ****************************************/
+
 /* these group of unit is in English.  We need to find out for German */
 #if 0
 	5,     't',    's',    'p',     EOS,
@@ -418,86 +417,86 @@ const unsigned char nabtab[] = {
 	4,     'q',    't',    EOS,
 	SIL,
 /* No translation for "qt" ! */
-#endif // 0
-/* ***************************************************************** */
+#endif
+
 	15,     'g',    'm',    EOS,
-	GR_G,      GR_RR,     S1,     GR_AH,     GR_M,      SIL,
-	GR_G,      GR_RR,     S1,     GR_AH,     GR_M,      SIL,
+	G,      RR,     S1,     AH,     M,      SIL,
+	G,      RR,     S1,     AH,     M,      SIL,
 
 	27,     'm',    'g',    EOS,
-	GR_M,      S1,     GR_I,      GR_L,      GR_IH,     MBOUND, GR_G,
-	GR_RR,     S2,     GR_A,      GR_M,      SIL,
-	GR_M,      S1,     GR_I,      GR_L,      GR_IH,     MBOUND, GR_G,
-	GR_RR,     S2,     GR_A,      GR_M,      SIL,
+	M,      S1,     I,      L,      IH,     MBOUND, G,
+	RR,     S2,     A,      M,      SIL,
+	M,      S1,     I,      L,      IH,     MBOUND, G,
+	RR,     S2,     A,      M,      SIL,
 
 	27,     'k',    'g',    EOS,
-	GR_K,      S1,     GR_I,      GR_L,      GR_OH,     MBOUND, GR_G,
-	GR_RR,     S2,     GR_A,      GR_M,      SIL,
-	GR_K,      S1,     GR_I,      GR_L,      GR_OH,     MBOUND, GR_G,
-	GR_RR,     S2,     GR_A,      GR_M,      SIL,
+	K,      S1,     I,      L,      OH,     MBOUND, G,
+	RR,     S2,     A,      M,      SIL,
+	K,      S1,     I,      L,      OH,     MBOUND, G,
+	RR,     S2,     A,      M,      SIL,
 
 	15,     'l',    'b',    EOS,
-	GR_PF,     S1,     GR_U,      GR_N,      GR_T,      SIL,
-	GR_PF,     S1,     GR_U,      GR_N,      GR_T,      SIL,
+	PF,     S1,     U,      N,      T,      SIL,
+	PF,     S1,     U,      N,      T,      SIL,
 
 	
 	16,     'l',    'b',    's',    EOS,
-	GR_PF,     S1,     GR_U,      GR_N,      GR_T,      SIL,
-	GR_PF,     S1,     GR_U,      GR_N,      GR_T,      SIL,
+	PF,     S1,     U,      N,      T,      SIL,
+	PF,     S1,     U,      N,      T,      SIL,
 
 
 	18,     'o',    'z',    EOS,
-	GR_Q,      S1,     GR_U,      GR_N,      GR_TS,     GR_EX,     SIL,
-	GR_Q,      S1,     GR_U,      GR_N,      GR_TS,     GR_EX,     GR_N,
+	Q,      S1,     U,      N,      TS,     EX,     SIL,
+	Q,      S1,     U,      N,      TS,     EX,     N,
 	SIL,
 
 	20,     'o',    'z',    's',    EOS,
-	GR_Q,      S1,     GR_U,      GR_N,      GR_TS,     GR_EX,     GR_N,
+	Q,      S1,     U,      N,      TS,     EX,     N,
 	SIL,
-	GR_Q,      S1,     GR_U,      GR_N,      GR_TS,     GR_EX,     GR_N,
+	Q,      S1,     U,      N,      TS,     EX,     N,
 	SIL,
 
 	36,     'n',    's',    'e',    'c',    EOS,
-	GR_N,      S1,     GR_A,      GR_N,      GR_OH,     MBOUND, GR_Z,
-	GR_EH,     GR_K,      S1,		GR_U,     	GR_N,      GR_D,      GR_EX,     SIL,
-	GR_N,      S1,     GR_A,      GR_N,      GR_OH,     MBOUND, GR_Z,
-	GR_EH,     GR_K,      S1,		GR_U,     GR_N,      GR_D,      GR_EX,     GR_N,	SIL,
+	N,      S1,     A,      N,      OH,     MBOUND, Z,
+	EH,     K,      S1,		U,     	N,      D,      EX,     SIL,
+	N,      S1,     A,      N,      OH,     MBOUND, Z,
+	EH,     K,      S1,		U,     N,      D,      EX,     N,	SIL,
 /* No translation for plural !  add Ginger's guess */
-	38,     'u',    's',    'e',    'c',    EOS,
-	GR_M,      S1,     GR_I,      GR_K,      GR_RR,     GR_OH,     MBOUND,
-	GR_Z,      GR_EH,     GR_K,      S1,		GR_U,     	GR_EN,     GR_EI,     GR_EX,     SIL,
-	GR_M,      S1,     GR_I,      GR_K,      GR_RR,     GR_OH,     MBOUND,
-	GR_Z,      GR_EH,     GR_K,      S1,		GR_U,     GR_EN,     GR_EI,     GR_EX,     GR_N,	SIL,
-/* No translation for plural !  add Ginger's guess */
-	36,     'm',    's',    'e',    'c',    EOS,
-	GR_M,      S1,     GR_I,      GR_L,      GR_IH,     MBOUND, GR_Z,
-	GR_EH,     GR_K,      S1,		GR_U,     	GR_N,      GR_D,      GR_EX,     SIL,
-	GR_M,      S1,     GR_I,      GR_L,      GR_IH,     MBOUND, GR_Z,
-	GR_EH,     GR_K,      S1,		GR_U,     	GR_N,      GR_D,      GR_EX,     GR_N,	SIL,
-/* No translation for plural !  add Ginger's guess */
-	23,     's',    'e',    'k',    EOS,
-	GR_Z,      GR_EH,     GR_K,      S1,     GR_U,     GR_N,      GR_D,
-	GR_EX,     SIL,
-	GR_Z,      GR_EH,     GR_K,      S1,     GR_U,     GR_N,      GR_D,
-	GR_EX,     GR_N,      SIL,
 
-/* **************** NOT USED ************************************* */
+	38,     'u',    's',    'e',    'c',    EOS,
+	M,      S1,     I,      K,      RR,     OH,     MBOUND,
+	Z,      EH,     K,      S1,		U,     	EN,     EI,     EX,     SIL,
+	M,      S1,     I,      K,      RR,     OH,     MBOUND,
+	Z,      EH,     K,      S1,		U,     EN,     EI,     EX,     N,	SIL,
+/* No translation for plural !  add Ginger's guess */
+
+	36,     'm',    's',    'e',    'c',    EOS,
+	M,      S1,     I,      L,      IH,     MBOUND, Z,
+	EH,     K,      S1,		U,     	N,      D,      EX,     SIL,
+	M,      S1,     I,      L,      IH,     MBOUND, Z,
+	EH,     K,      S1,		U,     	N,      D,      EX,     N,	SIL,
+/* No translation for plural !  add Ginger's guess */
+
+	23,     's',    'e',    'k',    EOS,
+	Z,      EH,     K,      S1,     U,     N,      D,
+	EX,     SIL,
+	Z,      EH,     K,      S1,     U,     N,      D,
+	EX,     N,      SIL,
+
 #if 0
 	25,     's',    'e',    'c',    's',    EOS,
-	GR_Z,      GR_EH,     GR_K,      S1,     GR_U,     GR_N,      GR_D,
-	GR_EX,     GR_N,      SIL,
-	GR_Z,      GR_EH,     GR_K,      S1,     GR_U,     GR_N,      GR_D,
-	GR_EX,     GR_N,      SIL,
-#endif // 0
-/* *************************************************************** */
+	Z,      EH,     K,      S1,     U,     N,      D,
+	EX,     N,      SIL,
+	Z,      EH,     K,      S1,     U,     N,      D,
+	EX,     N,      SIL,
+#endif
 
 	21,     'm',    'i',    'n',    EOS,
-	GR_M,      GR_IH,      GR_N,      S1,     GR_UH,     GR_T,      GR_EX,
+	M,      IH,      N,      S1,     UH,     T,      EX,
 	SIL,
-	GR_M,      GR_IH,      GR_N,      S1,     GR_UH,     GR_T,      GR_EX,
-	GR_N,      SIL,
+	M,      IH,      N,      S1,     UH,     T,      EX,
+	N,      SIL,
 
-/* **************** NOT USED *************************************** */
 /* these group of unit is in English.  We need to find out for German */
 #if 0	
 	4,     'h',    'r',    EOS,
@@ -512,137 +511,138 @@ const unsigned char nabtab[] = {
 	5,     'k',    't',    's',    EOS,
 	SIL,
 /* No translation for "kts" */
-#endif // 0
-/* **************************************************************** */
+#endif	
+
 
 /* these group of unit is in German but not in the English. */
 	14,     'g',    EOS,
-	GR_G, GR_RR, S1, GR_AH, GR_M, SIL,
-	GR_G, GR_RR, S1, GR_AH, GR_M, SIL,
+	G, RR, S1, AH, M, SIL,
+	G, RR, S1, AH, M, SIL,
 
 	16,     'l',    EOS,
-	GR_L, S1, GR_I, GR_T, GR_EX, GR_R, SIL,
-	GR_L, S1, GR_I, GR_T, GR_EX, GR_R, SIL,
+	L, S1, I, T, EX, R, SIL,
+	L, S1, I, T, EX, R, SIL,
 
 	16,     'm',    EOS,
-	GR_M, S1, GR_EH, GR_T, GR_EX, GR_R, SIL,
-	GR_M, S1, GR_EH, GR_T, GR_EX, GR_R, SIL,
+	M, S1, EH, T, EX, R, SIL,
+	M, S1, EH, T, EX, R, SIL,
 
 	22,     '%',    EOS,
-	GR_P, GR_RR, GR_O, MBOUND, GR_TS, S1, GR_E, GR_N, GR_T, SIL,
-	GR_P, GR_RR, GR_O, MBOUND, GR_TS, S1, GR_E, GR_N, GR_T, SIL,
+	P, RR, O, MBOUND, TS, S1, E, N, T, SIL,
+	P, RR, O, MBOUND, TS, S1, E, N, T, SIL,
 
 /*  GL 03/16/1998, don't need this, input from Oliver */
 /*
 	23,     'm',	'i',	'n',	's',    EOS,
-	GR_M, GR_I, GR_N, S1, GR_UH, GR_T, GR_EX, GR_N, SIL,
-	GR_M, GR_I, GR_N, S1, GR_UH, GR_T, GR_EX, GR_N, SIL,
+	M, I, N, S1, UH, T, EX, N, SIL,
+	M, I, N, S1, UH, T, EX, N, SIL,
 */
 	42,     'q',	'k',	'm',    EOS,
-	GR_K, GR_V, GR_A, GR_T, GR_RR, S1, GR_AH, GR_T, MBOUND, GR_K, GR_I, GR_L, GR_OH, GR_M, GR_EH, GR_T, GR_EX, GR_R, SIL,
-	GR_K, GR_V, GR_A, GR_T, GR_RR, S1, GR_AH, GR_T, MBOUND, GR_K, GR_I, GR_L, GR_OH, GR_M, GR_EH, GR_T, GR_EX, GR_R, SIL,
+	K, V, A, T, RR, S1, AH, T, MBOUND, K, I, L, OH, M, EH, T, EX, R, SIL,
+	K, V, A, T, RR, S1, AH, T, MBOUND, K, I, L, OH, M, EH, T, EX, R, SIL,
 
 	33,     'q',	'm',    EOS,
-	GR_K, GR_V, GR_A, GR_T, GR_RR, S1, GR_AH, GR_T, MBOUND, GR_M, GR_EH, GR_T, GR_EX, GR_R, SIL,
-	GR_K, GR_V, GR_A, GR_T, GR_RR, S1, GR_AH, GR_T, MBOUND, GR_M, GR_EH, GR_T, GR_EX, GR_R, SIL,
+	K, V, A, T, RR, S1, AH, T, MBOUND, M, EH, T, EX, R, SIL,
+	K, V, A, T, RR, S1, AH, T, MBOUND, M, EH, T, EX, R, SIL,
 
 	19,     'h',    EOS,
-	GR_SH, GR_T, S1, GR_U, GR_N, GR_D, GR_EX, SIL,
-	GR_SH, GR_T, S1, GR_U, GR_N, GR_D, GR_EX, GR_N, SIL,
+	SH, T, S1, U, N, D, EX, SIL,
+	SH, T, S1, U, N, D, EX, N, SIL,
 
 	32,     'm',	's',    EOS,
-	GR_M, S1, GR_I, GR_L, GR_IH, MBOUND, GR_Z, GR_EX, GR_K, GR_UH, GR_N, GR_D, GR_EX, SIL,
-	GR_M, S1, GR_I, GR_L, GR_IH, MBOUND, GR_Z, GR_EX, GR_K, GR_UH, GR_N, GR_D, GR_EX, GR_N, SIL,
+	M, S1, I, L, IH, MBOUND, Z, EX, K, UH, N, D, EX, SIL,
+	M, S1, I, L, IH, MBOUND, Z, EX, K, UH, N, D, EX, N, SIL,
 
 	32,     'n',	's',    EOS,
-	GR_N, S1, GR_A, GR_N, GR_OH, MBOUND, GR_Z, GR_EX, GR_K, GR_UH, GR_N, GR_D, GR_EX, SIL,
-	GR_N, S1, GR_A, GR_N, GR_OH, MBOUND, GR_Z, GR_EX, GR_K, GR_UH, GR_N, GR_D, GR_EX, GR_N, SIL,
+	N, S1, A, N, OH, MBOUND, Z, EX, K, UH, N, D, EX, SIL,
+	N, S1, A, N, OH, MBOUND, Z, EX, K, UH, N, D, EX, N, SIL,
 
-	34,     0xb5,	's',    EOS,	//0xb5='µ'
-	GR_M, S1, GR_I, GR_K, GR_RR, GR_OH, MBOUND, GR_Z, GR_EX, GR_K, GR_UH, GR_N, GR_D, GR_EX, SIL,
-	GR_M, S1, GR_I, GR_K, GR_RR, GR_OH, MBOUND, GR_Z, GR_EX, GR_K, GR_UH, GR_N, GR_D, GR_EX, GR_N, SIL,
+	34,     'µ',	's',    EOS,
+	M, S1, I, K, RR, OH, MBOUND, Z, EX, K, UH, N, D, EX, SIL,
+	M, S1, I, K, RR, OH, MBOUND, Z, EX, K, UH, N, D, EX, N, SIL,
 
 	/* GL 03/16/1998, additional abbr. from Oliver */ 
-	33,		0xb0,	'c',	EOS,	//0xb0='°'
-	GR_G, GR_R, S1, GR_AH, GR_T, MBOUND,  GR_TS, S1, GR_EX, GR_L, GR_S, GR_I, GR_U, GR_S, SIL,
-	GR_G, GR_R, S1, GR_AH, GR_T, MBOUND,  GR_TS, S1, GR_EX, GR_L, GR_S, GR_I, GR_U, GR_S, SIL,
+	33,		'°',	'c',	EOS,
+	G, R, S1, AH, T, MBOUND,  TS, S1, EX, L, S, I, U, S, SIL,
+	G, R, S1, AH, T, MBOUND,  TS, S1, EX, L, S, I, U, S, SIL,
 
 	15,		'h',	'z',	EOS,
-	GR_H, S1, GR_E, GR_R, GR_TS, SIL,
-	GR_H, S1, GR_E, GR_R, GR_TS, SIL,
+	H, S1, E, R, TS, SIL,
+	H, S1, E, R, TS, SIL,
 
 	
 	53,		'k',	'm',	'/',	'h',	EOS,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_M, S1, GR_EH, GR_T, GR_EX, GR_R, MBOUND, GR_P, GR_R, GR_OH, MBOUND, GR_SH, GR_T, S1, GR_U, GR_N, GR_D, GR_EX, SIL,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_M, S1, GR_EH, GR_T, GR_EX, GR_R, MBOUND, GR_P, GR_R, GR_OH, MBOUND, GR_SH, GR_T, S1, GR_U, GR_N, GR_D, GR_EX, SIL,
+	K, S1, IH, L, OH, M, S1, EH, T, EX, R, MBOUND, P, R, OH, MBOUND, SH, T, S1, U, N, D, EX, SIL,
+	K, S1, IH, L, OH, M, S1, EH, T, EX, R, MBOUND, P, R, OH, MBOUND, SH, T, S1, U, N, D, EX, SIL,
 
 	21,		'k',	'j',	EOS,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_DJ, GR_UH, GR_L, SIL,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_DJ, GR_UH, GR_L, SIL,
+	K, S1, IH, L, OH, DJ, UH, L, SIL,
+	K, S1, IH, L, OH, DJ, UH, L, SIL,
 
 	38,		'k',	'w',	'h',	EOS,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_V, S1, GR_A, GR_T, GR_SH, GR_T, GR_U, GR_N, GR_D, GR_EX, GR_N, SIL,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_V, S1, GR_A, GR_T, GR_SH, GR_T, GR_U, GR_N, GR_D, GR_EX, GR_N, SIL,
+	K, S1, IH, L, OH, V, S1, A, T, SH, T, U, N, D, EX, N, SIL,
+	K, S1, IH, L, OH, V, S1, A, T, SH, T, U, N, D, EX, N, SIL,
 
 	26,		'k',	'h',	'z',	EOS,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_H, S1, GR_E, GR_R, GR_TS, SIL,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_H, S1, GR_E, GR_R, GR_TS, SIL,
+	K, S1, IH, L, OH, H, S1, E, R, TS, SIL,
+	K, S1, IH, L, OH, H, S1, E, R, TS, SIL,
 
 	14,		'v',	EOS,
-	GR_V, S1, GR_O, GR_L, GR_T, SIL,
-	GR_V, S1, GR_O, GR_L, GR_T, SIL,
+	V, S1, O, L, T, SIL,
+	V, S1, O, L, T, SIL,
 
 	24,		'k',	'b',	'y',	't',	'e',	EOS,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_B, GR_EI, GR_T, SIL,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_B, GR_EI, GR_T, SIL,
+	K, S1, IH, L, OH, B, EI, T, SIL,
+	K, S1, IH, L, OH, B, EI, T, SIL,
 
 	21,		'k',	'b',	EOS,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_B, GR_EI, GR_T, SIL,
-	GR_K, S1, GR_IH, GR_L, GR_OH, GR_B, GR_EI, GR_T, SIL,
+	K, S1, IH, L, OH, B, EI, T, SIL,
+	K, S1, IH, L, OH, B, EI, T, SIL,
 
 	24,		'm',	'b',	'y',	't',	'e',	EOS,
-	GR_M, S1, GR_E, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
-	GR_M, S1, GR_E, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
+	M, S1, E, G, A, B, EI, T, SIL,
+	M, S1, E, G, A, B, EI, T, SIL,
 
 	21,		'm',	'b',	EOS,
-	GR_M, S1, GR_E, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
-	GR_M, S1, GR_E, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
+	M, S1, E, G, A, B, EI, T, SIL,
+	M, S1, E, G, A, B, EI, T, SIL,
 
 	24,		'g',	'b',	'y',	't',	'e',	EOS,
-	GR_G, S1, GR_I, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
-	GR_G, S1, GR_I, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
+	G, S1, I, G, A, B, EI, T, SIL,
+	G, S1, I, G, A, B, EI, T, SIL,
 
 	21,		'g',	'b',	EOS,
-	GR_G, S1, GR_I, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
-	GR_G, S1, GR_I, GR_G, GR_A, GR_B, GR_EI, GR_T, SIL,
+	G, S1, I, G, A, B, EI, T, SIL,
+	G, S1, I, G, A, B, EI, T, SIL,
 
 	18,		'p',	'f',	EOS,
-	GR_PF, S1, GR_E, GR_N, GR_I, GR_K, SIL,
-	GR_PF, S1, GR_E, GR_N, GR_I, GR_G, GR_EX, SIL,
+	PF, S1, E, N, I, K, SIL,
+	PF, S1, E, N, I, G, EX, SIL,
 
-	29,     0xb5,    'm',    EOS,	//0xb5='µ'
-	GR_M, S1, GR_I, GR_K, GR_RR, GR_OH, MBOUND, GR_M, GR_EH, GR_T, GR_EX, GR_R, SIL,
-	GR_M, S1, GR_I, GR_K, GR_RR, GR_OH, MBOUND, GR_M, GR_EH, GR_T, GR_EX, GR_R, SIL,
+	29,     'µ',    'm',    EOS,
+	M, S1, I, K, RR, OH, MBOUND, M, EH, T, EX, R, SIL,
+	M, S1, I, K, RR, OH, MBOUND, M, EH, T, EX, R, SIL,
     
 	22,		'm',	'i',	'o',	EOS,
-	GR_M, GR_I, GR_L, GR_IH, S1, GR_OH, GR_N, SIL,
-	GR_M, GR_I, GR_L, GR_IH, S1, GR_OH, GR_N, GR_EX, GR_N, SIL,
+	M, I, L, IH, S1, OH, N, SIL,
+	M, I, L, IH, S1, OH, N, EX, N, SIL,
 
 	25,		'm',	'r',	'd',	EOS,
-	GR_M, GR_I, GR_L, GR_IH, S2, GR_A, GR_R, GR_D, GR_EX, SIL,
-	GR_M, GR_I, GR_L, GR_IH, S2, GR_A, GR_R, GR_D, GR_EX, GR_N, SIL,
+	M, I, L, IH, S2, A, R, D, EX, SIL,
+	M, I, L, IH, S2, A, R, D, EX, N, SIL,
 
 	19,		'k',	'n',	EOS,
-	GR_K, GR_N, S1, GR_OH, GR_T, GR_EX, GR_N, SIL,
-	GR_K, GR_N, S1, GR_OH, GR_T, GR_EX, GR_N, SIL,
+	K, N, S1, OH, T, EX, N, SIL,
+	K, N, S1, OH, T, EX, N, SIL,
 
 	23,		'm',	'b',	'a',	'r',	EOS,
-	GR_M, S1, GR_I, GR_L, GR_IH, GR_B, GR_AH, GR_R, SIL,
-	GR_M, S1, GR_I, GR_L, GR_IH, GR_B, GR_AH, GR_R, SIL,
+	M, S1, I, L, IH, B, AH, R, SIL,
+	M, S1, I, L, IH, B, AH, R, SIL,
+
 
 	0
 };
-
+
 /*
  * This table, which has the same basic
  * format as the number abbreviation table, contains
@@ -650,48 +650,49 @@ const unsigned char nabtab[] = {
  * There is only a single phoneme string.
  */
 
-const unsigned char nwdtab[] = {
+unsigned char nwdtab[] = {
         17,     'h',    'u',    'n',    'd',    'e',     'r',    't',
         EOS,
-        GR_H,        S1,     GR_U,     GR_N,      GR_D,      GR_EX,      GR_R,     GR_T,     SIL,
+        H,        S1,     U,     N,      D,      EX,      R,     T,     SIL,
 
         16,     't',    'a',    'u',    's',    'e',    'n',    'd',
         EOS,
-        GR_T,     S1,     GR_AU,     GR_Z,      GR_EX,     GR_N,      GR_T,      SIL,
+        T,     S1,     AU,     Z,      EX,     N,      T,      SIL,
 
         16,     'm',    'i',    'l',    'l',    'i',    'o',    'n',
         EOS,
-        GR_M,      GR_I,     GR_L,      GR_AH,     S1,      GR_OH,     GR_N,      SIL,
+        M,      I,     L,      AH,     S1,      OH,     N,      SIL,
 
         16,     'b',    'i',    'l',    'l',    'i',    'o',    'n',
         EOS,
-        GR_B,      GR_I,     GR_L,      GR_AH,     S1,      GR_OH,     GR_N,      SIL,
+        B,      I,     L,      AH,     S1,      OH,     N,      SIL,
 
 	18,     't',    'r',    'i',    'l',    'l',    'i',    'o',
 	'n',    EOS,
-        GR_T,      GR_R,	GR_I,     GR_L,      GR_AH,     S1,      GR_OH,     GR_N,      SIL,
+        T,      R,	I,     L,      AH,     S1,      OH,     N,      SIL,
 
 	16,     'z',    'i',    'l',    'l',    'i',    'o',    'n',
 	EOS,
-        GR_Z,      GR_I,     GR_L,      GR_AH,     S1,      GR_OH,     GR_N,      SIL,
+        Z,      I,     L,      AH,     S1,      OH,     N,      SIL,
 
 	0
 };
 
-const unsigned char m_jan[] = "jan";
-const unsigned char m_feb[] = "feb";
-const unsigned char m_mar[] = "mär";
-const unsigned char m_apr[] = "apr";
-const unsigned char m_may[] = "mai";
-const unsigned char m_jun[] = "jun";
-const unsigned char m_jul[] = "jul";
-const unsigned char m_aug[] = "aug";
-const unsigned char m_sep[] = "sep";
-const unsigned char m_oct[] = "okt";
-const unsigned char m_nov[] = "nov";
-const unsigned char m_dec[] = "dez";
 
-const unsigned char *const months[] = {
+unsigned char m_jan[] = "jan";
+unsigned char m_feb[] = "feb";
+unsigned char m_mar[] = "mär";
+unsigned char m_apr[] = "apr";
+unsigned char m_may[] = "mai";
+unsigned char m_jun[] = "jun";
+unsigned char m_jul[] = "jul";
+unsigned char m_aug[] = "aug";
+unsigned char m_sep[] = "sep";
+unsigned char m_oct[] = "okt";
+unsigned char m_nov[] = "nov";
+unsigned char m_dec[] = "dez";
+
+unsigned char  *months[] = {
    m_jan,
    m_feb,
    m_mar,
@@ -705,7 +706,7 @@ const unsigned char *const months[] = {
    m_nov,
    m_dec
 };
-
+
 /*
  * This file contains a number
  * of canned phoneme strings. These are
@@ -726,446 +727,454 @@ const unsigned char *const months[] = {
  */
 
 /* no translation! */
-const unsigned char pdegree[] = {
+unsigned char pdegree[] = {
 	SIL
 };
 
 /* unsigned char gpdash[] = {
-	GR_D,      S1,     GR_AE,     GR_SH,     SIL
+	D,      S1,     AE,     SH,     SIL
 };      eab out-found no longer used*/
 
-const unsigned char pminus[] = {
-	GR_M,      GR_IH,     GR_N,     GR_U,      GR_S,     SIL,     
+unsigned char pminus[] = {
+	M,      IH,     N,     U,      S,     SIL,     
 };
 
-const unsigned char pplus[] = {
-	GR_P,      GR_L,      GR_U,     GR_S,      SIL
+unsigned char pplus[] = {
+	P,      L,      U,     S,      SIL
 };
 
-const unsigned char pstreet[] = {
-	GR_SH,     GR_T,     GR_RR,     S1,    GR_AH,      GR_S,       GR_EX,     SIL
+
+unsigned char pstreet[] = {
+	SH,     T,     RR,     S1,    AH,      S,       EX,     SIL
 };
 		     
 /* no translation! */                     
-const unsigned char psaint[]  = {
+unsigned char psaint[]  = {
 	SIL
 };
 
-const unsigned char pdoctor[] = {
-	GR_D,      S1,     GR_O,      GR_K,     GR_T,      GR_OH,       GR_R,      SIL 
+unsigned char pdoctor[] = {
+	D,      S1,     O,      K,     T,      OH,       R,      SIL 
 };
     
 /* no translation! */
-const unsigned char pdrive[] = {
+unsigned char pdrive[] = {
 	SIL
 };
 
-const unsigned char p0[]     = {
-	GR_N,      S1,     GR_U,      GR_L,    SIL
+unsigned char p0[]     = {
+	N,      S1,     U,      L,    SIL
 };
 
-const unsigned char p1[]     = {
-	GR_Q,      S1,     GR_EI,     GR_N,    SIL
+unsigned char p1[]     = {
+	Q,      S1,     EI,     N,    SIL
+};
+unsigned char p1a[]     = {
+	Q,      S1,     EI,     N,    S,	SIL
+};
+unsigned char p1s[]     = {
+	S,	SIL
+};
+unsigned char p1e[]     = {
+	EX,	SIL
+};
+unsigned char p1b[]     = {
+	Q,      S1,     EI,     N,    EX,      SIL
 };
 
-const unsigned char p1a[]     = {
-	GR_Q,      S1,     GR_EI,     GR_N,    GR_S,	SIL
+unsigned char p2[]     = {
+	TS,     V,      S1,     EI,   SIL
 };
 
-const unsigned char p1s[]     = {
-	GR_S,	SIL
+unsigned char p3[]     = {
+	D,      R,     S1,     EI,   SIL
 };
 
-const unsigned char p1e[]     = {
-	GR_EX,	SIL
+unsigned char p4[]     = {
+	F,      S1,     IH,     R,    SIL
 };
 
-const unsigned char p1b[]     = {
-	GR_Q,      S1,     GR_EI,     GR_N,    GR_EX,      SIL
+unsigned char p5[]     = {
+	F,      S1,     UE,     N,    F,      SIL
 };
 
-const unsigned char p2[]     = {
-	GR_TS,     GR_V,      S1,     GR_EI,   SIL
+unsigned char p6[]     = {
+	Z,      S1,     E,      K,   S,      SIL
 };
 
-const unsigned char p3[]     = {
-	GR_D,      GR_R,     S1,     GR_EI,   SIL
+unsigned char p7[]     = {
+	Z,      S1,     IH,     B,    EX,     N,        SIL
 };
 
-const unsigned char p4[]     = {
-	GR_F,      S1,     GR_IH,     GR_R,    SIL
+unsigned char p8[]     = {
+	Q,      S1,     A,      KH,   T,      SIL 
 };
 
-const unsigned char p5[]     = {
-	GR_F,      S1,     GR_UE,     GR_N,    GR_F,      SIL
+unsigned char p9[]     = {
+	N,      S1,     EU,     N,    SIL
 };
 
-const unsigned char p6[]     = {
-	GR_Z,      S1,     GR_E,      GR_K,   GR_S,      SIL
-};
-
-const unsigned char p7[]     = {
-	GR_Z,      S1,     GR_IH,     GR_B,    GR_EX,     GR_N,        SIL
-};
-
-const unsigned char p8[]     = {
-	GR_Q,      S1,     GR_A,      GR_KH,   GR_T,      SIL 
-};
-
-const unsigned char p9[]     = {
-	GR_N,      S1,     GR_EU,     GR_N,    SIL
-};
-
-const unsigned char *const punits[] = {
+unsigned char *punits[] = {
 	p0,    p1,    p2,    p3,   p4,
 	p5,    p6,    p7,    p8,   p9
 };
 
-const unsigned char phundred[] = {
-	GR_H,      GR_U,      GR_N,      GR_D,    	GR_EX,     GR_R,	GR_T,	SIL
+unsigned char phundred[] = {
+	H,      U,      N,      D,    	EX,     R,	T,	SIL
 };
 
-const unsigned char pthousand[] = {
-	GR_T,      S1,    GR_AU,     GR_Z,      GR_EX,   	GR_N,      GR_T,	SIL
+unsigned char pthousand[] = {
+	T,      S1,    AU,     Z,      EX,   	N,      T,	SIL
 };
 
-const unsigned char pmillion[] = {
-	GR_M,	GR_I,	GR_L,      GR_J,      S2,     GR_OH,	GR_N,	SIL
+unsigned char pmillion[] = {
+	M,	I,	L,      J,      S2,     OH,	N,	SIL
+};
+unsigned char pmillions[] = {
+	M,	I,	L,      J,      S2,     OH,	N,	EX,	N,	SIL
 };
 
-const unsigned char pmillions[] = {
-	GR_M,	GR_I,	GR_L,      GR_J,      S2,     GR_OH,	GR_N,	GR_EX,	GR_N,	SIL
+unsigned char pbillion[] = {
+	M,	I,	L,      J,      S2,     AH,	R,	D,	EX, SIL
+};
+unsigned char pbillions[] = {
+	M,	I,	L,      J,      S2,     AH,	R,	D,	EX, N,	SIL
 };
 
-const unsigned char pbillion[] = {
-	GR_M,	GR_I,	GR_L,      GR_J,      S2,     GR_AH,	GR_R,	GR_D,	GR_EX, SIL
+unsigned char ptrillion[] = {
+	B,	I,	L,      J,      S2,     OH,	N,	SIL
+};
+unsigned char ptrillions[] = {
+	B,	I,	L,      J,      S2,     OH,	N,	EX,	N,	SIL
 };
 
-const unsigned char pbillions[] = {
-	GR_M,	GR_I,	GR_L,      GR_J,      S2,     GR_AH,	GR_R,	GR_D,	GR_EX, GR_N,	SIL
+unsigned char pquadrillion[] = {
+	B,	I,	L,      J,      S2,     AH,	R,	D,	EX, SIL
 };
-
-const unsigned char ptrillion[] = {
-	GR_B,	GR_I,	GR_L,      GR_J,      S2,     GR_OH,	GR_N,	SIL
-};
-
-const unsigned char ptrillions[] = {
-	GR_B,	GR_I,	GR_L,      GR_J,      S2,     GR_OH,	GR_N,	GR_EX,	GR_N,	SIL
-};
-
-const unsigned char pquadrillion[] = {
-	GR_B,	GR_I,	GR_L,      GR_J,      S2,     GR_AH,	GR_R,	GR_D,	GR_EX, SIL
-};
-
-const unsigned char pquadrillions[] = {
-	GR_B,	GR_I,	GR_L,      GR_J,      S2,     GR_AH,	GR_R,	GR_D,	GR_EX, GR_N,	SIL
+unsigned char pquadrillions[] = {
+	B,	I,	L,      J,      S2,     AH,	R,	D,	EX, N,	SIL
 };
 
 
-const unsigned char p10[]    = {
-	GR_TS,     S1,     GR_EH,     GR_N,    SIL
+unsigned char p10[]    = {
+	TS,     S1,     EH,     N,    SIL
+};
+    
+
+unsigned char p11[]    = {
+	Q,     S1,     E,      L,    F,      SIL
 };
 
-const unsigned char p11[]    = {
-	GR_Q,     S1,     GR_E,      GR_L,    GR_F,      SIL
+unsigned char p12[]    = {
+	TS,    V,      S1,     OE,   L,      F,        SIL
 };
 
-const unsigned char p12[]    = {
-	GR_TS,    GR_V,      S1,     GR_OE,   GR_L,      GR_F,        SIL
-};
-
-const unsigned char p13[]    = {
-	GR_D,     GR_R,      S1,     GR_EI,   MBOUND, GR_TS,       GR_EH,     GR_N,
+unsigned char p13[]    = {
+	D,     R,      S1,     EI,   MBOUND, TS,       EH,     N,
 	SIL
 };
 
-const unsigned char p14[]    = {
-	GR_F,     S1,     GR_I,      GR_R,    MBOUND, GR_TS,       GR_EH,     GR_N,
+unsigned char p14[]    = {
+	F,     S1,     I,      R,    MBOUND, TS,       EH,     N,
 	SIL
 };
 
-const unsigned char p15[]    = {
-	GR_F,     S1,     GR_UE,     GR_N,    GR_F,      MBOUND,   GR_TS,     GR_EH,
-	GR_N,       SIL
+unsigned char p15[]    = {
+	F,     S1,     UE,     N,    F,      MBOUND,   TS,     EH,
+	N,       SIL
 };
 
-const unsigned char p16[]    = {
-	GR_Z,     S1,     GR_E,      GR_CH,   MBOUND, GR_TS,       GR_EH,     GR_N,
+unsigned char p16[]    = {
+	Z,     S1,     E,      CH,   MBOUND, TS,       EH,     N,
 	SIL
 };
 
-const unsigned char p17[]    = {
-	GR_Z,     S1,     GR_IH,     GR_P,    MBOUND, GR_TS,       GR_EH,     GR_N,   
+unsigned char p17[]    = {
+	Z,     S1,     IH,     P,    MBOUND, TS,       EH,     N,   
 	SIL
 };
 
-const unsigned char p18[]    = {
-	GR_Q,     S1,     GR_A,      GR_KH,   MBOUND, GR_TS,       GR_EH,      GR_N,
+unsigned char p18[]    = {
+	Q,     S1,     A,      KH,   MBOUND, TS,       EH,      N,
 	SIL
 };
 
-const unsigned char p19[]    = {
-	GR_N,     S1,     GR_EU,     GR_N,    MBOUND, GR_TS,       GR_EH,      GR_N,
+unsigned char p19[]    = {
+	N,     S1,     EU,     N,    MBOUND, TS,       EH,      N,
 	SIL
 };
 
-const unsigned char *const pteens[] = {
+unsigned char *pteens[] = {
 	p10,   p11,   p12,   p13,   p14,
 	p15,   p16,   p17,   p18,   p19
 };
 
-const unsigned char pnone[]  = {
+unsigned char pnone[]  = {
 	SIL
 };
 
-const unsigned char p20[]    = {
-	GR_TS,	GR_V,     S1,      GR_A,      GR_N,   MBOUND, GR_TS,       GR_I,       GR_K,
+unsigned char p20[]    = {
+	TS,	V,     S1,      A,      N,   MBOUND, TS,       I,       CH,
 	SIL
 };
 
-const unsigned char p30[]    = {
-	GR_D,     GR_RR,      S1,     GR_EI,  MBOUND, GR_S,        GR_I,       GR_K,
+unsigned char p30[]    = {
+	D,     RR,      S1,     EI,  MBOUND, S,        I,       CH,
 	SIL
 };
 
-const unsigned char p40[]    = {
-	GR_F,     S1,      GR_I,      GR_R,   MBOUND, GR_TS,       GR_I,       GR_K,
+unsigned char p40[]    = {
+	F,     S1,      I,      R,   MBOUND, TS,       I,       CH,
 	SIL
 };
 
-const unsigned char p50[]    = {
-	GR_F,     S1,      GR_UE,     GR_N,   GR_F,      MBOUND,   GR_TS,      GR_I,
-	GR_K,       SIL
+unsigned char p50[]    = {
+	F,     S1,      UE,     N,   F,      MBOUND,   TS,      I,
+	CH,       SIL
 };
 
-const unsigned char p60[]    = {
-	GR_Z,     S1,      GR_E,      GR_CH,  MBOUND, GR_TS,       GR_I,       GR_K,
+unsigned char p60[]    = {
+	Z,     S1,      E,      CH,  MBOUND, TS,       I,       CH,
 	SIL
 };
 
-const unsigned char p70[]    = {
-	GR_Z,     S1,      GR_I,      GR_P,   MBOUND, GR_TS,       GR_I,       GR_K,
+unsigned char p70[]    = {
+	Z,     S1,      I,      P,   MBOUND, TS,       I,       CH,
 	SIL
 };
 
-const unsigned char p80[]    = {
-	GR_Q,     S1,      GR_A,      GR_KH,  MBOUND, GR_TS,       GR_I,       GR_K,
+unsigned char p80[]    = {
+	Q,     S1,      A,      KH,  MBOUND, TS,       I,       CH,
 	SIL
 };
 
-const unsigned char p90[]    = {
-	GR_N,     S1,      GR_EU,     GR_N,   MBOUND, GR_TS,       GR_I,       GR_K,
+unsigned char p90[]    = {
+	N,     S1,      EU,     N,   MBOUND, TS,       I,       CH,
 	SIL
 };
 
-const unsigned char *const ptens[] = {
+unsigned char *ptens[] = {
 	pnone, pnone, p20,   p30,   p40,
 	p50,   p60,   p70,   p80,   p90
 };
 
-const unsigned char ppence[] = {
-	GR_P,      S1,     GR_E,      GR_N,      GR_TS,     SIL
+unsigned char ppence[] = {
+	P,      S1,     E,      N,      TS,     SIL
 };      
 
-const unsigned char ppercent[] = {
-	GR_P,      GR_RR,     GR_O,      MBOUND, GR_TS,     S1,      GR_E,
-	GR_N,      GR_T,      SIL
+unsigned char ppercent[] = {
+	P,      RR,     O,      MBOUND, TS,     S1,      E,
+	N,      T,      SIL
 };
 	
-const unsigned char pcent[] = {
-	GR_TS,     S1,     GR_E,      GR_N,      GR_T,      SIL
+unsigned char pcent[] = {
+	TS,     S1,     E,      N,      T,      SIL
 };
 
-const unsigned char peuro[] = {
-	S1, GR_EU, GR_R, GR_O1, SIL
+unsigned char ppound[] = {
+	PF,     S1,     U,      N,      T,      SIL
 };
 
-const unsigned char ppound[] = {
-	GR_PF,     S1,     GR_U,      GR_N,      GR_T,      SIL
+unsigned char pdollar[] = {
+	D,      S1,     O,      L,      A,      R,       SIL
 };
 
-const unsigned char pdollar[] = {
-	GR_D,      S1,     GR_O,      GR_L,      GR_A,      GR_R,       SIL
+unsigned char pand[] = {
+	U,       N,      T,		SIL
 };
 
-const unsigned char pand[] = {
-	GR_U,       GR_N,      GR_T,		SIL
-};
-
-const unsigned char ppoint[] = {
-	GR_P,       S1,     GR_U,      GR_NG,     GR_K,      GR_T,       SIL
-};
-
-const unsigned char pcomma[] = {
-        GR_K,       S1,     GR_O,      GR_M,     GR_AH,       SIL
+unsigned char ppoint[] = {
+	P,       S1,     U,      NG,     K,      T,       SIL
+};                                                           
+unsigned char pcomma[] = {
+        K,       S1,     O,      M,     AH,       SIL
 };                                                           
 
 /* no translation */
-const unsigned char ptt2tp[] = {
+unsigned char ptt2tp[] = {
 	SIL
 };
 
-const unsigned char pjan[] = {
-	GR_J,      S1,     GR_A,      GR_N,      GR_U,      GR_AH,      GR_R,
+unsigned char pjan[] = {
+	J,      S1,     A,      N,      U,      AH,      R,
 	SIL
 };
 
-const unsigned char pfeb[] = {
-	GR_F,      S1,     GR_EH,     GR_B,      GR_RR,     GR_U,       GR_AH,     GR_R,
+unsigned char pfeb[] = {
+	F,      S1,     EH,     B,      RR,     U,       AH,     R,
 	SIL
 };
 
-const unsigned char pmar[] = {
-	GR_M,      GR_AE,     GR_R,      GR_TS,      SIL
+unsigned char pmar[] = {
+	M,      AE,     R,      TS,      SIL
 };
 
-const unsigned char papr[] = {
-	GR_Q,      GR_A,      GR_P,      GR_RR,      S1,    GR_I,       GR_L,      SIL
+unsigned char papr[] = {
+	Q,      A,      P,      RR,      S1,    I,       L,      SIL
 };
 
-const unsigned char pmay[] = {
-	GR_M,	GR_EI,	SIL
+unsigned char pmay[] = {
+	M,	EI,	SIL
 };
 
-const unsigned char pjun[] = {
-	GR_J,     S1,     GR_UH,      GR_N,      GR_IH,      SIL
+unsigned char pjun[] = {
+	J,     S1,     UH,      N,      IH,      SIL
 };
 
-const unsigned char pjul[] = {
-	GR_J,     S1,     GR_UH,      GR_L,      GR_IH,      SIL
+unsigned char pjul[] = {
+	J,     S1,     UH,      L,      IH,      SIL
 };
 
-const unsigned char paug[] = {
-	GR_Q,     GR_AU,     GR_G,       S1,     GR_U,       GR_S,      GR_T,
+unsigned char paug[] = {
+	Q,     AU,     G,       S1,     U,       S,      T,
 	SIL
 };
+
  
-const unsigned char psep[] = {
-	GR_Z,     GR_E,      GR_P,       GR_T,      S1,      GR_E,      GR_M,
-	GR_B,      GR_EX,    GR_R,      SIL
-};
- 
-const unsigned char poct[] = {
-	GR_O,     GR_K,      GR_T,       S1,     GR_OH,      GR_B,      GR_EX,
-	GR_R,      SIL
-};
- 
-const unsigned char pnov[] = {
-	GR_N,     GR_O,      GR_V,       S1,     GR_E,       GR_M,      GR_B,      GR_EX,
-	GR_R,          SIL
+unsigned char psep[] = {
+	Z,     E,      P,       T,      S1,      E,      M,
+	B,      EX,    R,      SIL
 };
 
-const unsigned char pdec[] = {
-	GR_D,     GR_E,      GR_TS,      S1,     GR_E,       GR_M,      GR_B,      GR_EX,
-	GR_R,      SIL
-};
  
-const unsigned char *const pmonths[] = {
+unsigned char poct[] = {
+	O,     K,      T,       S1,     OH,      B,      EX,
+	R,      SIL
+};
+
+ 
+unsigned char pnov[] = {
+	N,     O,      V,       S1,     E,       M,      B,      EX,
+	R,          SIL
+};
+
+ 
+unsigned char pdec[] = {
+	D,     E,      TS,      S1,     E,       M,      B,      EX,
+	R,      SIL
+};
+
+ 
+unsigned char *pmonths[] = {
 	pjan, pfeb,  pmar,  papr,  pmay,  pjun,
 	pjul, paug,  psep,  poct,  pnov,  pdec
 };                                        
  
-const unsigned char p0th[] = {
+unsigned char p0th[] = {
 	SIL
 /* no translation */
 };
+
  
-const unsigned char p1st[] = {
-	GR_Q, S1, GR_EH, GR_R, GR_S, GR_T, GR_EX, GR_R, SIL
+unsigned char p1st[] = {
+	Q, S1, EH, R, S, T, EX, R, SIL
 };
 
-const unsigned char p2nd[] = {
-	S1,	GR_TS,	GR_V,	GR_EI,	GR_T,	GR_EX, GR_R,
+unsigned char p2nd[] = {
+	S1,	TS,	V,	EI,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char p3rd[] = {
-	S1,	GR_D,	GR_RR,	GR_I,	GR_T,	GR_EX, GR_R,
+unsigned char p3rd[] = {
+	S1,	D,	RR,	I,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char p4th[] = {
-	S1,	GR_F,	GR_IH,	GR_R,	GR_T,	GR_EX, GR_R,
+unsigned char p4th[] = {
+	S1,	F,	IH,	R,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char p5th[] = {
-	S1,	GR_F,	GR_UE,	GR_N,	GR_F,	GR_T,	GR_EX,  GR_R,
+unsigned char p5th[] = {
+	S1,	F,	UE,	N,	F,	T,	EX,  R,
 	SIL
 };
+
  
-const unsigned char p6th[] = {
-	GR_Z,	S1,	GR_E,	GR_K,	GR_S,	GR_T,	GR_EX, GR_R,
+unsigned char p6th[] = {
+	Z,	S1,	E,	K,	S,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char p7th[] = {
-	GR_Z,	S1,	GR_IH,	GR_P,	GR_T,	GR_EX, GR_R,
+unsigned char p7th[] = {
+	Z,	S1,	IH,	P,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char p8th[] = {
-	GR_Q,	S1,	GR_A,	GR_KH,	GR_T,	GR_EX, GR_R,
+unsigned char p8th[] = {
+	Q,	S1,	A,	KH,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char p9th[] = {
-	GR_N,	S1,	GR_EU,	GR_N,	GR_T,	GR_EX, GR_R,
+unsigned char p9th[] = {
+	N,	S1,	EU,	N,	T,	EX, R,
 	SIL
 };
+
  
-const unsigned char *const pordin[] = {
+unsigned char *pordin[] = {
 	p0th,  p1st,  p2nd,  p3rd,  p4th,
 	p5th,  p6th,  p7th,  p8th,  p9th
 };
+
  
-const unsigned char phalf[] = {
-	GR_H,     GR_A,     GR_L,     GR_B,      SIL
+unsigned char phalf[] = {
+	H,     A,     L,     B,      SIL
 };
+
  
-const unsigned char phalves[] = {
-	GR_H,     S1,     GR_AE,     GR_V,      GR_Z,      SIL
+unsigned char phalves[] = {
+	H,     S1,     AE,     V,      Z,      SIL
 };
 
-const unsigned char phour[] = {
-	S1, GR_UH, GR_R, SIL
+
+unsigned char phour[] = {
+	UH, R, SIL
 };
 
-const unsigned char pminute[] = {
-	GR_M,     GR_IH,     GR_N,     S1,      GR_UH,      GR_T,	GR_EX,	SIL
+
+unsigned char pminute[] = {
+	M,     IH,     N,     S1,      UH,      T,	EX,	SIL
 };
 
-const unsigned char pminutes[] = {
-	GR_M,     GR_IH,     GR_N,     S1,      GR_UH,      GR_T,	GR_EX,	GR_N,	SIL
+unsigned char pminutes[] = {
+	M,     IH,     N,     S1,      UH,      T,	EX,	N,	SIL
 };
 
-const unsigned char psecond[] = {
-	GR_Z,      GR_EH,     GR_K,      S1,     GR_U,     GR_N,      GR_D,
-	GR_EX,     SIL
+
+unsigned char psecond[] = {
+	Z,      EH,     K,      S1,     U,     N,      D,
+	EX,     SIL
 };
 
-const unsigned char pseconds[] = {
-	GR_Z,      GR_EH,     GR_K,      S1,     GR_U,     GR_N,      GR_D,
-	GR_EX,     GR_N,      SIL
+unsigned char pseconds[] = {
+	Z,      EH,     K,      S1,     U,     N,      D,
+	EX,     N,      SIL
 };
 
-const unsigned char pstex[] = {
-	GR_S,	GR_T,	GR_EX,  SIL
+unsigned char pstex[] = {
+	S,	T,	EX,  SIL
 };
 
-const unsigned char ptex[] = {
-	GR_T,	GR_EX,  SIL
+unsigned char ptex[] = {
+	T,	EX,  SIL
 };
 
-const unsigned char pstexr[] = {
-	GR_S,	GR_T,	GR_EX,  GR_R,  SIL
+unsigned char pstexr[] = {
+	S,	T,	EX,  R,  SIL
 };
 
-const unsigned char ptexr[] = {
-	GR_T,	GR_EX,  GR_R,	 SIL
+unsigned char ptexr[] = {
+	T,	EX,  R,	 SIL
 };
 
-/*
+/*
  * This table, indexed by the grapheme
  * codes, returns the basic set of features.
  * The "[+GEM]" feature, and the setting of the
@@ -1174,7 +1183,7 @@ const unsigned char ptexr[] = {
  * some special code.
  */
 
-const U16 feats[]	= {
+U16 feats[]	= {
 	0,								/* End mark			*/
 	FSEG+FVOC+FSYL,					/* A				*/
 	FSEG+FCONS+FVOICE,				/* B				*/
@@ -1182,11 +1191,11 @@ const U16 feats[]	= {
 	FSEG+FCONS+FVOICE+FCOR,			/* D				*/
 	FSEG+FVOC+FSYL,					/* E				*/
 	FSEG+FCONS,						/* F				*/
-	FSEG+FCONS+FVOICE+FLTSVELAR,		/* G				*/
+	FSEG+FCONS+FVOICE+FVELAR,		/* G				*/
 	FSEG+FCONS,						/* H				*/
 	FSEG+FVOC+FHIGH+FSYL,			/* I				*/
 	FSEG+FCONS+FVOICE+FSIB+FCOR,	/* J				*/
-	FSEG+FCONS+FLTSVELAR,				/* K				*/
+	FSEG+FCONS+FVELAR,				/* K				*/
 	FSEG+FCONS+FVOICE+FLIQ+FCOR+FL,	/* L				*/
 	FSEG+FCONS+FVOICE+FNAS,			/* M				*/
 	FSEG+FCONS+FVOICE+FNAS+FCOR,	/* N				*/
@@ -1206,18 +1215,17 @@ const U16 feats[]	= {
 	FSEG+FVOC+FSYL,					/* Ö				*/
 	FSEG+FCONS+FSIB,				/* ß				*/
 	FSEG+FVOC+FHIGH+FSYL,			/* Ö				*/
-	FSEG+FCONS+FVOICE+FLTSVELAR,		/* GU				*/
+	FSEG+FCONS+FVOICE+FVELAR,		/* GU				*/
 	FSEG+FCONS,						/* QU				*/
 	0,								/* '				*/
 	0								/* +				*/
 };
-
-/*
+/*
  * Feature table for German
  * Index by phoneme.
  */
 
-const U16 pfeat[] = {
+U16 pfeat[] = {
 
 	0,						/* SIL				*/
 	PVOC+PVOICE+PBACK,		/* A				*/
@@ -1304,7 +1312,7 @@ const U16 pfeat[] = {
 	0				/* Special_word */
 };
 
-const unsigned char whdic[] = {
+unsigned char whdic[] = {
         5,'w','e','r',GGEOS,SIL,
         4,'w','o',GGEOS,SIL,
         5,'w','a','s',GGEOS,SIL,
@@ -1328,18 +1336,16 @@ const unsigned char whdic[] = {
  * stress refusal table
  */
   
-const unsigned char	preftab[] = {
-	3,		GR_E,	GR_M,	GR_P,		/* emp-            [E][m][p] */
-	3,		GR_E,	GR_N,	GR_T,		/* ent-            [E][n][t] */
-	3,		GR_F,	GR_E,	GR_RR,		/* ver-            [f][E][r] */	
-	3,		GR_F,	GR_E,	GR_R,		/* ver-            [f][E][R] */	
-	3,		GR_TS,	GR_E,	GR_RR,		/* zer-            [C/][E][r] */
-	3,		GR_TS,	GR_E,	GR_R,		/* zer-            [C/][E][R] */
-	3,		GR_TS,	GR_EX,	GR_RR,		/* zer-            [C/][E][r] */
-	3,		GR_TS,	GR_EX,	GR_R,		/* zer-            [C/][E][R] */
-	2,		GR_B,	GR_EX,			/* be-             [b][@] */
-	2,		GR_E,	GR_RR,			/* er-             [E][r] */
-	2,		GR_E,	GR_R,			/* er-             [E][R] */
-	2,		GR_G,	GR_EX,			/* ge-             [g][@] */
+unsigned char	preftab[] = {
+	3,		E,	M,	P,		/* emp-            [E][m][p] */
+	3,		E,	N,	T,		/* ent-            [E][n][t] */
+	3,		F,	E,	RR,		/* ver-            [f][E][r] */	
+	3,		F,	E,	R,		/* ver-            [f][E][R] */	
+	3,		TS,	E,	RR,		/* zer-            [C/][E][r] */
+	3,		TS,	E,	R,		/* zer-            [C/][E][R] */
+	2,		B,	EX,			/* be-             [b][@] */
+	2,		E,	RR,			/* er-             [E][r] */
+	2,		E,	R,			/* er-             [E][R] */
+	2,		G,	EX,			/* ge-             [g][@] */
 	0
 };

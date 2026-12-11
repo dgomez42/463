@@ -231,7 +231,7 @@ S16 d2pole_cf123( S16 * bcoef,
   /*  resonator in the high-order bits.                               */
   /********************************************************************/
 
-  acoef = frac4mul( gain, temp ) ;
+  acoef = frac4mul( gain, temp ) << 1;
 
   return( acoef );
 }

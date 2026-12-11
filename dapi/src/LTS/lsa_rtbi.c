@@ -34,9 +34,9 @@
  */
 /*                         
 #ifdef ENGLISH_US
-//#ifndef ACNA
-//#define ACNA
-//#endif
+#ifndef ACNA
+#define ACNA
+#endif
 #endif
 */ 
 #include "ls_rtabi.c"

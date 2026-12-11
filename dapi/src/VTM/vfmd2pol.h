@@ -40,7 +40,7 @@
 /*                                                                    */
 /**********************************************************************/
 
-#if defined _UNIX_LIKE_
+#ifdef __linux__
 extern FLTPNT_T InverseSampleRateScale;
 #endif
 
@@ -49,15 +49,15 @@ extern FLTPNT_T InverseSampleRateScale;
   Freq = InverseSampleRateScale * Frequency; \
   if ( Freq + 0.5 * BW >= MaximumFrequency ) \
   { \
-    A1 = (FLTPNT_T)0.0; \
-    A2 = (FLTPNT_T)0.0; \
+    A1 = 0.0; \
+    A2 = 0.0; \
   } \
   else \
   { \
-    Radius = radius_table[( (S32)BW>>3 )]; \
-    A1 = Radius * CosineTable[( (S32)Freq>>3 )]; \
+    Radius = radius_table[(int)( 0.125 * BW )]; \
+    A1 = Radius * CosineTable[(int)( 0.125 * Freq )]; \
     A2 = - Radius * Radius; \
   } \
-  UnityGainAtDC = (FLTPNT_T)1.0 - A1 - A2;
+  UnityGainAtDC = 1.0 - A1 - A2;
 
 #endif

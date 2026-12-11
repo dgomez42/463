@@ -1,7 +1,6 @@
 /************************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2000-2001 Force Computers Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1995. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -10,9 +9,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -28,19 +27,12 @@
  *
  *  Rev Name    Date        Description
  *  --- -----   ----------- --------------------------------------------
- *  001	GL		04/21/1997	BATS#357  Add the code for __osf__ build 
- *  002 MGS		09/08/1997	Made change for osf build
- *				11/13/1997	bats423: correct LP_AUDIO_HANDLE_T (aug97)
- *  003 GL 		05/04/1998	Add dectalkf.h here to make sure every file catch
+ *  00?	GL		04/21/1997	BATS#357  Add the code for __osf__ build 
+ *  00?+1 MGS	09/08/1997	Made change for osf build
+ *				13nov97		bats423: correct LP_AUDIO_HANDLE_T (aug97)
+ *  00?+2 GL 	05/04/1998	Add dectalkf.h here to make sure every file catch
  *                          the setup.
- *  004 ETT		10/05/1998  Added Linux code.
- *  005	MGS		07/14/2000	Sapi 5 additions
- *  006	CAB		01/19/2001	Fixed copyright
- *  007	MGS		02/28/2001	Merged in base changes needed for ACCESS32 merge
- *  008	MGS		05/09/2001	Some VxWorks porting BATS#972
- *  009	MGS		05/18/2001	More VxWorks porting
- *  010	MGS		06/19/2001	Solaris Port BATS#972
- *  011	MGS		04/11/2002	ARM7 port
+ *  004  ETT    10/05/1998      Added Linux code.
  *************************************************************************/
 
 #ifndef _PORT_H
@@ -104,7 +96,6 @@ typedef unsigned char U8;
  * defines for DEC OSF/1 AXP & UNIXs
  */
 #if defined (__osf__) || defined (__linux__)
-#define _UNIX_LIKE_
 
 /*#define ENGLISH_US 1*/
 
@@ -134,13 +125,6 @@ typedef unsigned short U16;
 typedef signed char S8;
 typedef unsigned char U8;
 
-#ifdef __osf__
-typedef unsigned long QWORD;
-#endif
-#ifdef __linux__
-typedef unsigned long long QWORD;
-#endif
-
 /* GL 04/21/1997  add this for OSF build */
 #ifndef _DWORD
 #define _DWORD
@@ -154,7 +138,6 @@ typedef U32 UINT;
 #endif
 #define IsBadWritePtr(ptr, size) ((ptr == NULL) ? 1 : 0)
 #define _stricmp strcasecmp
-#define FNX_PUTC putc
 #define PRINTFDEBUG
 #endif
 
@@ -163,7 +146,6 @@ typedef U32 UINT;
  * defines for DEC MIPS
  */
 #ifdef UNIX_AND_MIPS
-#define _UNIX_LIKE_
 
 #include <stdio.h>
 
@@ -184,7 +166,6 @@ typedef unsigned short U16;
 typedef signed char S8;
 typedef unsigned char U8;
 
-#define FNX_PUTC putc
 #endif
 
 /*
@@ -195,7 +176,6 @@ typedef unsigned char U8;
 
 #include <windows.h>
 #include <stdio.h>
-#include <stdlib.h>
 
 /*
  * fake out some MSDOS stuff
@@ -219,16 +199,19 @@ typedef unsigned short U16;
 typedef signed char S8;
 typedef unsigned char U8;
 typedef unsigned _int64 QWORD, * PQWORD; //tek 04aug97 sapi fixes
-
+/* WRAPCOMPAT: types of the 4.63 wrapper */
 typedef HANDLE DT_HANDLE;
-typedef  DT_HANDLE  HTHREAD_T;
-typedef  DT_HANDLE  HEVENT_T;
-typedef  CRITICAL_SECTION  MUTEX_T;
-typedef  MUTEX_T *  HMUTEX_T;
+typedef DT_HANDLE HTHREAD_T;
+typedef DT_HANDLE HEVENT_T;
+typedef CRITICAL_SECTION MUTEX_T;
+typedef MUTEX_T * HMUTEX_T;
+#ifndef SUN_ULAW
+#define SUN_ULAW        1
+#define SUN_LIN_8       2
+#define SUN_LIN_16      3
+#endif
 
-#define FNX_PUTC putc
-
-#if !(defined OLEDECTALK) && !(defined SAPI5DECTALK)
+#ifndef OLEDECTALK
 #include "playaudd.h"
 typedef PLAY_AUDIO_T * 	LPAUDIO_HANDLE_T;
 #endif //OLEDECTALK
@@ -237,421 +220,14 @@ typedef PLAY_AUDIO_T * 	LPAUDIO_HANDLE_T;
 
 // #define __osf__
 
-
-/* vxworks stuff */
-#if defined VXWORKS
-#define _UNIX_LIKE_
-
-/*#define ENGLISH_US 1*/
-
-/* GL 04/21/1997  add this for OSF build */
-#include "opthread.h"
-
-#include <unistd.h>
-#include <stdio.h>
-
-/*
- * fake out some MSDOS stuff
- */
-#define __far
-#define _far
-#define far
-#define huge
-#define _huge
-
-typedef unsigned short DT_PIPE_T;
-typedef int S32;
-typedef unsigned int U32;
-typedef short S16;
-typedef unsigned short U16;
-typedef signed char S8;
-typedef unsigned char U8;
-
-typedef unsigned long long QWORD;
-
-/* GL 04/21/1997  add this for OSF build */
-#ifndef _DWORD
-#define _DWORD
-typedef U32 DWORD;
-#endif
-typedef void * PVOID;
-
-#define _inline inline
-
-#define IsBadWritePtr(ptr, size) ((ptr == NULL) ? 1 : 0)
-//#define _stricmp strcasecmp
-#define FNX_PUTC putc
-#define PRINTFDEBUG
-#endif
-
-
-/* stuff for sparc/Solaris */
-#if defined __sun && defined __sparc
-#ifndef _SPARC_SOLARIS_
-#define _SPARC_SOLARIS_
-#endif
-#ifndef _BIGENDIAN_
-#define _BIGENDIAN_
-#endif
-#endif
-
-#ifdef _SPARC_SOLARIS_
-#define _UNIX_LIKE_
-#include "opthread.h"
-
-#include <unistd.h>
-#include <stdio.h>
-
-/*
- * fake out some MSDOS stuff
- */
-#define __far
-#define _far
-#define far
-#define huge
-#define _huge
-//#ifndef __linux__
-//#define volatile
-//#endif
-
-typedef unsigned short DT_PIPE_T;
-typedef int S32;
-typedef unsigned int U32;
-typedef short S16;
-typedef unsigned short U16;
-typedef signed char S8;
-typedef unsigned char U8;
-
-typedef unsigned long long QWORD;
-
-#define _inline 
-#define __inline 
-
-/* GL 04/21/1997  add this for OSF build */
-#ifndef _DWORD
-#define _DWORD
-typedef U32 DWORD;
-#endif
-typedef U16 USHORT;
-typedef void * PVOID;
-#ifndef _UINT
-#define _UINT
-typedef U32 UINT;
-#endif
-#define IsBadWritePtr(ptr, size) ((ptr == NULL) ? 1 : 0)
-#define _stricmp strcasecmp
-#define FNX_PUTC putc
-#define FNX_CALLOC calloc
-
-#define PRINTFDEBUG
-#endif
-
-
-/* SWAP_dd_eeeeeee */ 
-/* dd is 16 or 32 bits */
-/* eeeeee is 
-   BIG for big-endian numbers 
-   LITTLE for little-endian numbers */
-/* ex on intel SWAP_32_LITTLE(x) does nothing
-   but on sparc SWAP_32_LITTLE(x) swaps the bytes */
-
-#ifndef _BIGENDIAN_
-#define SWAP_16_BIG(x) (((((U16)(x))&0xff00)>>8) | \
-                        ((((U16)(x))&0x00ff)<<8))
+/* WRAPCOMPAT: byte-order macros of the 4.63 wrapper (little-endian Windows) */
+#ifndef SWAP_16_BIG
+#define SWAP_16_BIG(x) (((((U16)(x))&0xff00)>>8) | ((((U16)(x))&0x00ff)<<8))
 #define SWAP_16_LITTLE(x) (x)
-#define SWAP_32_BIG(x) (((((U32)(x))&0xff000000)>>24) | \
-                        ((((U32)(x))&0x00ff0000)>>8) | \
-                        ((((U32)(x))&0x0000ff00)<<8) | \
-                        ((((U32)(x))&0x000000ff)<<24))
+#define SWAP_32_BIG(x) (((((U32)(x))&0xff000000)>>24) | ((((U32)(x))&0x00ff0000)>>8) | ((((U32)(x))&0x0000ff00)<<8) | ((((U32)(x))&0x000000ff)<<24))
 #define SWAP_32_LITTLE(x) (x)
-#else
-#define SWAP_16_LITTLE(x) (((((U16)(x))&0xff00)>>8) | \
-                           ((((U16)(x))&0x00ff)<<8))
-#define SWAP_16_BIG(x) (x)
-#define SWAP_32_LITTLE(x) (((((U32)(x))&0xff000000)>>24) | \
-                           ((((U32)(x))&0x00ff0000)>>8) | \
-                           ((((U32)(x))&0x0000ff00)<<8) | \
-                           ((((U32)(x))&0x000000ff)<<24))
-#define SWAP_32_BIG(x) (x)
 #endif
 
-#ifndef SUN_ULAW
-#define SUN_ULAW        1
-#define SUN_LIN_8       2
-#define SUN_LIN_16      3
-#endif
-
-
-   
-   
-/*
- ************************************************************************
- *  ARM7TDMI
- */
-#ifndef OS_SYMBIAN
-#ifdef ARM7
-
-#ifndef ARM7_NOSWI
-#if !defined OS_PALM && !defined CASIO_SH3
-#include <stdio.h>
-#endif
-#endif
-#include <stdlib.h>
-#include <string.h>
-
-/*
- * fake out some MSDOS stuff
- */
-
-#define __far
-#define _far
-#define far
-#define huge
-#define volatile
-
-#ifdef SEPARATE_PROCESSES
-#undef SEPARATE_PROCESSES
-#endif
-
-typedef unsigned short DT_PIPE_T;
-typedef long S32;
-typedef unsigned long U32;
-typedef short S16;
-#ifndef U16_DEFINED
-#define U16_DEFINED
-typedef unsigned short U16;
-#endif
-typedef signed char S8;
-typedef unsigned char U8;
-typedef unsigned long DWORD;
-//typedef unsigned _int64 QWORD, * PQWORD; //tek 04aug97 sapi fixes
-
-typedef void * DT_HANDLE;
-typedef void * LPVOID;
-typedef void * PVOID;
-typedef long MMRESULT;
-
-//typedef  DT_HANDLE  HTHREAD_T;
-//typedef  DT_HANDLE  HEVENT_T;
-//typedef  CRITICAL_SECTION  MUTEX_T;
-//typedef  MUTEX_T *  HMUTEX_T;
-
-#define FNX_PUTC putc
-#if defined EPSON_ARM7 || defined MULTIPLE_LANGUAGES_LOADED
-#include "ltsnames.h"
-#endif
-
-
-#endif //ARM7
-#endif
-
-#if defined _APPLE_MAC_
-
-#define _UNIX_LIKE_
-
-/*#define ENGLISH_US 1*/
-
-/* GL 04/21/1997  add this for OSF build */
-#include "opthread.h"
-#include "dtmmedefs.h"
-
-#include <unistd.h>
-#include <stdio.h>
-
-/*
- * fake out some MSDOS stuff
- */
-#define __far
-#define _far
-#define far
-#define huge
-#define _huge
-
-typedef unsigned short DT_PIPE_T;
-typedef int S32;
-typedef unsigned int U32;
-typedef short S16;
-typedef unsigned short U16;
-typedef signed char S8;
-typedef unsigned char U8;
-
-typedef unsigned long long QWORD;
-
-/* GL 04/21/1997  add this for OSF build */
-#ifndef _DWORD
-#define _DWORD
-typedef U32 DWORD;
-#endif
-typedef U16 USHORT;
-typedef void * PVOID;
-#ifndef _UINT
-#define _UINT
-typedef U32 UINT;
-#endif
-#define IsBadWritePtr(ptr, size) ((ptr == NULL) ? 1 : 0)
-#define _stricmp strcasecmp
-#define FNX_PUTC putc
-#define PRINTFDEBUG
-#endif
-
-/*
- ************************************************************************
- *  PALM
- */
-#ifdef OS_PALM
-
-
-/*
- * fake out some MSDOS stuff
- */
-
-#define __far
-#define _far
-#define far
-#define huge
-#define volatile
-
-#ifdef SEPARATE_PROCESSES
-#undef SEPARATE_PROCESSES
-#endif
-
-typedef unsigned short DT_PIPE_T;
-typedef long S32;
-typedef unsigned long U32;
-typedef short S16;
-typedef unsigned short U16;
-typedef signed char S8;
-typedef unsigned char U8;
-typedef unsigned long DWORD;
-
-typedef void * DT_HANDLE;
-typedef void * LPVOID;
-typedef void * PVOID;
-typedef long MMRESULT;
-
-#define MAIN_DICT_NAME "dtalk_us.dic"
-//#define FOREIGN_DICT_NAME
-//#define USER_DICT_NAME
-
-//#define FNX_PUTC putc
-//#define FNX_CALLOC calloc
-
-#endif //PALM
-
-/*
- ************************************************************************
- *  SYMBIAN
- */
-#ifdef OS_SYMBIAN
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-//#include "FnxStdLib.h"
-//#include "GlobalDT.h"
-
-/*
- * fake out some MSDOS stuff
- */
-
-#define __far
-#define _far
-#define far
-#define huge
-#define volatile
-
-#ifdef SEPARATE_PROCESSES
-#undef SEPARATE_PROCESSES
-#endif
-
-
-typedef int  BOOL;
-typedef unsigned short DT_PIPE_T;
-typedef long S32;
-typedef unsigned long U32;
-typedef U32 UINT;
-typedef short S16;
-typedef unsigned short U16;
-typedef signed char S8;
-typedef unsigned char U8;
-typedef unsigned long DWORD;
-
-typedef void * DT_HANDLE;
-typedef void * LPVOID;
-typedef void * PVOID;
-typedef long MMRESULT;
-
-//#define FNX_PUTC putc(a, stderr);
-
-#ifndef FNX_EXPORT
-#define FNX_EXPORT(a,b)     __declspec(dllexport) a b
-#endif
-
-#define FNX_CALLOC epoccalloc
-#define calloc epoccalloc
-#define FNX_STRCPY strcpy
-
-
-#define MAX_PATH 256
-//#define MAIN_DICT_NAME "c:\\system\\apps\\DectalkTest\\dtalk_us.dic"
-//#define FOREIGN_DICT_NAME
-//#define USER_DICT_NAME
-
-
-#endif  //OS_SYMBIAN
-
-
-#if defined __QNX__
-#define _UNIX_LIKE_
-
-/*#define ENGLISH_US 1*/
-
-/* GL 04/21/1997  add this for OSF build */
-#include "opthread.h"
-
-#include <unistd.h>
-#include <stdio.h>
-
-/*
- * fake out some MSDOS stuff
- */
-#define __far
-#define _far
-#define far
-#define huge
-#define _huge
-#define _inline
-
-#define volatile
-
-typedef unsigned short DT_PIPE_T;
-typedef int S32;
-typedef unsigned int U32;
-typedef short S16;
-typedef unsigned short U16;
-typedef signed char S8;
-typedef unsigned char U8;
-
-typedef unsigned long long QWORD;
-
-/* GL 04/21/1997  add this for OSF build */
-#ifndef _DWORD
-#define _DWORD
-typedef U32 DWORD;
-#endif
-typedef U16 USHORT;
-typedef void * PVOID;
-#ifndef _UINT
-#define _UINT
-typedef U32 UINT;
-#endif
-#define IsBadWritePtr(ptr, size) ((ptr == NULL) ? 1 : 0)
-#define _stricmp strcasecmp
-#define FNX_PUTC putc
-#define PRINTFDEBUG
-#endif
-
-
-
+#define DTSetSampleRate SetSampleRate	/* WRAPCOMPAT: the 4.63 name of the 4.60 engine function */
 
 #endif /* _PORT_H */

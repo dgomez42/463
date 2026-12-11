@@ -1,9 +1,7 @@
 /*
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                              
- *    Copyright © 2002 Fonix Corporation. All rights reserved.
- *    Copyright © 2000, 2001 Force Computers, a Solectron Company. All rights reserved.
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
  *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
@@ -11,11 +9,11 @@
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
- *    authorized sublicensor.
+ *    only pursuant to a valid written license from Digital or an        
+ *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
  *    File Name:    lsa_util.c
@@ -23,7 +21,7 @@
  *    Creation Date:02/13/96                                                   
  *                                                                             
  *    Functionality:                                                           
- *    This module contains the language specific stress analyzers.
+ * This module contains the language specific stress analyzers.
  *                                                                             
  ***********************************************************************       
  *                                                                             
@@ -35,43 +33,40 @@
  * 								include file a tthe bottom
  *  004 TQL     02/05/1997      Moved #include "ls_def.h" to follow #define ACNA 
  *  005 GL      10/13/1997      For BATS#486 remove English_us only ACNA setting 
- *  006	MGS		04/13/2000		Changes for integrated phoneme set 
- *  007 NAL		06/12/2000		Warning removal
- *  008	MGS		10/05/2000		Redhat 6.2 and linux warning removal
- *  009 cab		10/18/2000 		Added copyright info
- *  010	MFG		05/29/2001		Included dectalkf.h
- *  011	CAB		06/01/2001		Updated copyright info
- *  012	MGS		02/26/2002		ACNA updates
- *  013	MGS		04/11/2002		ARM7 port
- *	014	CAB		04/25/2002		Removed warnings by typecast
  */
 
-#include "dectalkf.h"
 #ifdef ACNA
 
 #include "ls_def.h"
 
 /* PROTOTPYES */
-int lsa_util_force_english(PLTS_T pLts_t);
-int find_tri_gram(PLTS_T pLts_t, char *tri,int j);
+int lsa_util_force_english(void);
 
-/* ******************************************************************
- *      Function Name:	lsa_util_pcmp()    
+
+ 
+ 
+/*
+ *      Function Name:       
  *
  *  	Description: To compare an array of phonemes against a list
  *          of PHONE for equality.
  *
- *      Arguments:  PHONE *fpp - pointer to the first phoneme in the PHONE list.
- *					PHONE lpp - pointer to the last phoneme in the PHONE list.
- *					char p - pointer to the phoneme array.
- *					unsigned short p_len - length of the phoneme array.
+ *      Arguments:  fpp - pointer to the first phoneme in the PHONE list.
+ *
+ *          lpp - pointer to the last phoneme in the PHONE list.
+ *
+ *          p - pointer to the phoneme array.
+ *
+ *          p_len - length of the phoneme array.
  *
  *      Return Value: int; TRUE
  *						   FALSE
  *
  *      Comments:
  *
- * *****************************************************************/
+ */
+
+
 int lsa_util_pcmp(PHONE *fpp, PHONE *lpp, char *p, unsigned short p_len)
 {
    PHONE *pp;           /* PHONE list scanner */
@@ -89,7 +84,8 @@ int lsa_util_pcmp(PHONE *fpp, PHONE *lpp, char *p, unsigned short p_len)
    return (TRUE);
 }
 
-/* ******************************************************************
+ 
+/*
  *      Function Name: lsa_util_stress_fr()      
  *
  *  	Description: To analyze the stress placement in a word which
@@ -97,21 +93,21 @@ int lsa_util_pcmp(PHONE *fpp, PHONE *lpp, char *p, unsigned short p_len)
  *          		and adjust according to rules specified in the 
  *          		routine.
  *
- *      Arguments:  PLTS_T pLts_t
- *					PHONE *fpp		pointer to the first phoneme in the word
- *              					being analyzed.
+ *      Arguments:  fpp - pointer to the first phoneme in the word
+ *              	being analyzed.
  *
- *          		PHONE *lpp		pointer to the last phoneme in the word
- *              					being analyzed.
+ *          		lpp - pointer to the last phoneme in the word
+ *              	being analyzed.
  *
- *          		int pstype		the type of stress being placed.
+ *          		pstype - the type of stress being placed.
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_stress_fr(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
+ */
+
+void lsa_util_stress_fr(PLTS_T pLts_t,PHONE *fpp, PHONE *lpp, int pstype)
 {
    fpp = NULL;
    lpp = NULL;
@@ -128,9 +124,10 @@ void lsa_util_stress_fr(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
 
    if (pLts_t->psyl < 1) pLts_t->psyl = 1;
    pLts_t->sylp[pLts_t->psyl-1]->p_stress = pstype;
-} 
+}
  
-/* ******************************************************************
+ 
+/*
  *      Function Name: lsa_util_stress_gr()      
  *
  *  	Description: To analyze the stress placement in a word which
@@ -138,26 +135,26 @@ void lsa_util_stress_fr(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
  *          		 and adjust according to rules specified in the 
  *          		 routine.
  *
- *      Arguments: 	PLTS_T pLts_t
- *					PHONE *fpp		pointer to the first phoneme in the word
- *              					being analyzed.
+ *      Arguments: 	fpp - pointer to the first phoneme in the word
+ *              	being analyzed.
  *
- *          		PHONE *lpp		pointer to the last phoneme in the word
- *              					being analyzed.
+ *          		lpp - pointer to the last phoneme in the word
+ *              	being analyzed.
  *
- *          		int pstype		the type of stress being placed.
+ *          		pstype - the type of stress being placed.
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_stress_gr(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
+ */
+
+void lsa_util_stress_gr(PLTS_T pLts_t,PHONE *fpp, PHONE *lpp,int pstype)
 {
-   char excep_1[7] = {6, US_V, US_AE, US_N, US_D, US_AX, US_N};
-   char excep_2[6] = {5, US_V, US_AE, US_N, US_D, US_RR};
-   char excep_3[6] = {5, US_V, US_AE, US_N, US_D, US_AX};
-   char excep_4[4] = {3, US_V, US_AE, US_N};
+   char excep_1[7] = {6, V, AE, N, D, AX, N};
+   char excep_2[6] = {5, V, AE, N, D, RR};
+   char excep_3[6] = {5, V, AE, N, D, AX};
+   char excep_4[4] = {3, V, AE, N};
 
    /*
 	* Germanic stress is initial, unless the first syllable is [v][@][n], in
@@ -179,8 +176,9 @@ void lsa_util_stress_gr(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
    if (pLts_t->psyl < 1) pLts_t->psyl = 1;
    pLts_t->sylp[pLts_t->psyl-1]->p_stress = pstype;
 }
- 
-/* ******************************************************************
+
+ 
+/*
  *      Function Name: lsa_util_stress_it()      
  *
  *  	Description: To analyze the stress placement in a word which
@@ -188,24 +186,24 @@ void lsa_util_stress_gr(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
  *          		 and adjust according to rules specified in the 
  *          		 routine.
  *
- *      Arguments:	PLTS_T pLts_t
- *					PHONE *fpp		pointer to the first phoneme in the word
- *             						being analyzed.
+ *      Arguments:  fpp - pointer to the first phoneme in the word
+ *             		being analyzed.
  *
- *          		PHONE *lpp		pointer to the last phoneme in the word
- *              					being analyzed.
+ *          		lpp - pointer to the last phoneme in the word
+ *              	being analyzed.
  *
- *          		int pstype		the type of stress being placed.
+ *          		pstype - the type of stress being placed.
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_stress_it(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
+ */
+
+void lsa_util_stress_it(PLTS_T pLts_t,PHONE *fpp, PHONE *lpp, int pstype)
 {
-   char excep_1[3] = {2, US_IY, US_OW};
-   char excep_2[3] = {2, US_IY, US_AX};
+   char excep_1[3] = {2, IY, OW};
+   char excep_2[3] = {2, IY, AX};
 
    fpp = NULL;
 
@@ -223,8 +221,9 @@ void lsa_util_stress_it(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
    if (pLts_t->psyl < 1) pLts_t->psyl = 1;
    pLts_t->sylp[pLts_t->psyl-1]->p_stress = pstype;
 }
- 
-/* ******************************************************************
+
+ 
+/*
  *      Function Name: lsa_util_stress_ja()      
  *
  *  	Description: To analyze the stress placement in a word which
@@ -232,21 +231,21 @@ void lsa_util_stress_it(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
  *         			 and adjust according to rules specified in the 
  *         			 routine.
  *
- *      Arguments: 	PLTS_T pLts_t	
- *					PHONE *fpp		pointer to the first phoneme in the word
- *              					being analyzed.
+ *      Arguments: 	fpp - pointer to the first phoneme in the word
+ *              	being analyzed.
  *
- *          		PHONE *lpp 		pointer to the last phoneme in the word
- *              					being analyzed.
+ *          		lpp - pointer to the last phoneme in the word
+ *              	being analyzed.
  *
- *          		int pstype		the type of stress being placed.
+ *          		pstype - the type of stress being placed.
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_stress_ja(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
+ */
+
+void lsa_util_stress_ja(PLTS_T pLts_t,PHONE *fpp, PHONE *lpp, int pstype)
 {
    fpp = NULL;
    lpp = NULL;
@@ -259,8 +258,10 @@ void lsa_util_stress_ja(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
    if (pLts_t->psyl < 1) pLts_t->psyl = 1;
    pLts_t->sylp[pLts_t->psyl-1]->p_stress = pstype;
 }
- 
-/* ******************************************************************
+
+
+ 
+/*
  *      Function Name: lsa_util_stress_sl()       
  *
  *  	Description: To analyze the stress placement in a word which
@@ -268,33 +269,33 @@ void lsa_util_stress_ja(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
  *          		 and adjust according to rules specified in the 
  *          		 routine.
  *
- *      Arguments:	PLTS_T pLts_t
- *					PHONE *fpp		pointer to the first phoneme in the word
- *              					being analyzed.
+ *      Arguments:	fpp - pointer to the first phoneme in the word
+ *              	being analyzed.
  *
- *          		PHONE *lpp		pointer to the last phoneme in the word
- *              					being analyzed.
+ *          		lpp - pointer to the last phoneme in the word
+ *              	being analyzed.
  *
- *          		int pstype		the type of stress being placed. 
+ *          		pstype - the type of stress being placed. 
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_stress_sl(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
+ */
+
+void lsa_util_stress_sl(PLTS_T pLts_t,PHONE *fpp, PHONE *lpp, int pstype)
 {
    PHONE *pp;               /* pointer to 3rd to last phoneme */
-   char excep_1[4]  = {3, US_V , US_IH, US_CH};
-   char excep_2[4]  = {3, US_W , US_IH, US_CH};
-   char excep_3[5]  = {4, US_V , US_IH, US_T, US_S};
-   char excep_4[4]  = {3, US_CH, US_AE, US_K};
-   char excep_5[4]  = {3, US_CH, US_EH, US_K};
-   char excep_6[4]  = {3, US_CH, US_UH, US_K};
-   char excep_7[4]  = {3, US_CH, US_IH, US_K};
-   char excep_8[3]  = {2, US_AO, US_F};
-   char excep_9[5]  = {4, US_W,  US_IH, US_T, US_S};
-   char excep_10[4] = {3, US_IY, US_AE, US_K};
+   char excep_1[4]  = {3, V , IH, CH};
+   char excep_2[4]  = {3, W , IH, CH};
+   char excep_3[5]  = {4, V , IH, T , S};
+   char excep_4[4]  = {3, CH, AE, K};
+   char excep_5[4]  = {3, CH, EH, K};
+   char excep_6[4]  = {3, CH, UH, K};
+   char excep_7[4]  = {3, CH, IH, K};
+   char excep_8[3]  = {2, AO, F};
+   char excep_9[5]  = {4, W,  IH, T, S};
+   char excep_10[4] = {3, IY, AE, K};
 
    fpp = NULL;
 
@@ -341,8 +342,10 @@ void lsa_util_stress_sl(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
    if (pLts_t->psyl < 1) pLts_t->psyl = 1;
    pLts_t->sylp[pLts_t->psyl-1]->p_stress = pstype;
 }
- 
-/* ******************************************************************
+
+
+ 
+/*
  *      Function Name: lsa_util_stress_sp()      
  *
  *  	Description: To analyze the stress placement in a word which
@@ -350,30 +353,30 @@ void lsa_util_stress_sl(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
  *          		 and adjust according to rules specified in the 
  *          		 routine.
  *
- *      Arguments:	PLTS_T pLts_t
- *					PHONE *fpp		pointer to the first phoneme in the word
- *              					being analyzed.
+ *      Arguments:	fpp - pointer to the first phoneme in the word
+ *              	being analyzed.
  *
- *          		PHONE *lpp		pointer to the last phoneme in the word
- *              					being analyzed.
+ *          		lpp - pointer to the last phoneme in the word
+ *              	being analyzed.
  *
- *          		int pstype		the type of stress being placed. 
+ *          		pstype - the type of stress being placed. 
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_stress_sp(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
+ */
+
+void lsa_util_stress_sp(PLTS_T pLts_t,PHONE *fpp, PHONE *lpp, int pstype)
 {
    PHONE *pp;               /* temporary pointer */
-   char excep_1[2] = {1, US_R};
-   char excep_2[2] = {1, US_LL};
-   char excep_3[2] = {1, US_N};
-   char excep_4[2] = {1, US_D};
-   char excep_5[3] = {2, US_EH, US_Z};
-   char excep_6[3] = {2, US_IY, US_OW};
-   char excep_7[3] = {2, US_IY, US_AX};
+   char excep_1[2] = {1, R};
+   char excep_2[2] = {1, LL};
+   char excep_3[2] = {1, N};
+   char excep_4[2] = {1, D};
+   char excep_5[3] = {2, EH, Z};
+   char excep_6[3] = {2, IY, OW};
+   char excep_7[3] = {2, IY, AX};
 
    fpp = NULL;
 
@@ -406,63 +409,41 @@ void lsa_util_stress_sp(PLTS_T pLts_t, PHONE *fpp, PHONE *lpp, int pstype)
    pLts_t->sylp[pLts_t->psyl-1]->p_stress = pstype;
 }
 
- 
-/* ******************************************************************
+ 
+/*
  *      Function Name: lsa_util_init_lang()      
  *
  *  	Description: runtime init of table ...
  *
- *      Arguments: PLTS_T pLts_t
+ *      Arguments: void
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_init_lang(PLTS_T pLts_t)
+ */
+
+void lsa_util_init_lang(void)
 {
-	// CAB Removed warnings by typecast
-	pLts_t->lp[0].tri_grams = (unsigned char*)spanish;
-	pLts_t->lp[0].entries = spanish_entries;
-	pLts_t->lp[0].name_type = NAME_SPANISH;
-	pLts_t->lp[1].tri_grams = (unsigned char*)english;
-	pLts_t->lp[1].entries = english_entries;
-	pLts_t->lp[1].name_type = NAME_ENGLISH;
-	pLts_t->lp[2].tri_grams = (unsigned char*)irish;
-	pLts_t->lp[2].entries = irish_entries;
-	pLts_t->lp[2].name_type = NAME_IRISH;
-	pLts_t->lp[3].tri_grams = (unsigned char*)japan;
-	pLts_t->lp[3].entries = japan_entries;
-	pLts_t->lp[3].name_type = NAME_JAPANESE;
-	pLts_t->lp[4].tri_grams = (unsigned char*)french;
-	pLts_t->lp[4].entries = french_entries;
-	pLts_t->lp[4].name_type = NAME_FRENCH;
-	pLts_t->lp[5].tri_grams = (unsigned char*)german;
-	pLts_t->lp[5].entries = german_entries;
-	pLts_t->lp[5].name_type = NAME_GERMANIC;
-	pLts_t->lp[6].tri_grams = (unsigned char*)slavic;
-	pLts_t->lp[6].entries = slavic_entries;
-	pLts_t->lp[6].name_type = NAME_SLAVIC;
-	pLts_t->lp[7].tri_grams = (unsigned char*)italian;
-	pLts_t->lp[7].entries = italian_entries;
-	pLts_t->lp[7].name_type = NAME_ITALIAN;
+	lp[0].tri_grams = spanish;
+	lp[0].name_type = NAME_SPANISH;
+	lp[1].tri_grams = english;
+	lp[1].name_type = NAME_ENGLISH;
+	lp[2].tri_grams = irish;
+	lp[2].name_type = NAME_IRISH;
+	lp[3].tri_grams = japan;
+	lp[3].name_type = NAME_JAPANESE;
+	lp[4].tri_grams = french;
+	lp[4].name_type = NAME_FRENCH;
+	lp[5].tri_grams = german;
+	lp[5].name_type = NAME_GERMANIC;
+	lp[6].tri_grams = slavic;
+	lp[6].name_type = NAME_SLAVIC;
+	lp[7].tri_grams = italian;
+	lp[7].name_type = NAME_ITALIAN;
 }
 
-/* ******************************************************************
- *      Function Name: lsa_util_id_name()      
- *
- *  	Description: 
- *
- *      Arguments:	PLTS_T pLts_t
- *					LETTER *llp
- *					LETTER *rlp
- *
- *      Return Value: int
- *
- *      Comments:
- *
- * *****************************************************************/
-int lsa_util_id_name(PLTS_T pLts_t, LETTER *llp, LETTER *rlp)
+int lsa_util_id_name(LETTER *llp,LETTER *rlp)
 {
 	char    tri[64];
 	unsigned char tri_prob,tri_mask;
@@ -472,30 +453,31 @@ int lsa_util_id_name(PLTS_T pLts_t, LETTER *llp, LETTER *rlp)
 
 	for(i=0;llp < rlp;i++)
 		{
-		pLts_t->name[i] = (char)(*llp).l_ch; // NAL warning removal
-		if((ls_char_feat[(int)pLts_t->name[i]] & (CFEAT_vowel|CFEAT_cons)) == 0)
+		name[i] = (*llp).l_ch;
+		if((ls_char_feat[name[i]] & (CFEAT_vowel|CFEAT_cons)) == 0)
 			 return(NAME_ENGLISH);
 		llp++;
 		}
-	pLts_t->name_size = i;
-	pLts_t->name[i] = 0;
-	if(pLts_t->name_size <= 4)
+	name_size = i;
+	name[i] = 0;
+
+	if(name_size < 3)
 		return(NAME_ENGLISH);
-	if(lsa_util_force_english(pLts_t))
+	if(lsa_util_force_english())
 		return(NAME_ENGLISH);
 
 	index = 0;
 	tri[index++] = 0;
-	for(i=0;i<pLts_t->name_size;i++)
-		tri[index++] = pLts_t->name[i]-'a'+1;
+	for(i=0;i<name_size;i++)
+		tri[index++] = name[i]-'a'+1;
 	tri[index++] = 0;
 
 	for(i=0;i<NO_LANGS;i++)
 			{
-			pLts_t->lp[i].prob = 0;
-			pLts_t->lp[i].hits = 0;
-			pLts_t->lp[i].last_prob = 0;
-			pLts_t->lp[i].eliminate = '*';
+			lp[i].prob = 0;
+			lp[i].hits = 0;
+			lp[i].last_prob = 0;
+			lp[i].eliminate = '*';
 			}
 		size = index - 2;
 		weight = (size > 2) ? size/2 : 1;
@@ -511,13 +493,9 @@ int lsa_util_id_name(PLTS_T pLts_t, LETTER *llp, LETTER *rlp)
 	
 			for(j=0;j<NO_LANGS;j++)
 				{
-#ifdef NEW_ACNA
-				if((tri_prob = find_tri_gram(pLts_t,&tri[i],j)))
-#else
-				if((tri_prob = pLts_t->lp[j].tri_grams[index]))
-#endif
+				if(tri_prob = lp[j].tri_grams[index])
 					{
-					pLts_t->lp[j].hits += 1;
+					lp[j].hits += 1;
 					if(tri_prob & tri_mask)
 						tri_prob = 5*(tri_prob & TG_freq);
 					else if(tri_prob & (TG_start | TG_end))
@@ -528,11 +506,11 @@ int lsa_util_id_name(PLTS_T pLts_t, LETTER *llp, LETTER *rlp)
 						}
 					else
 						tri_prob = (tri_prob & TG_freq);
-					pLts_t->lp[j].last_prob = (pLts_t->lp[j].last_prob/2)+tri_prob;
-					pLts_t->lp[j].prob += weight*pLts_t->lp[j].last_prob;
+					lp[j].last_prob = (lp[j].last_prob/2)+tri_prob;
+					lp[j].prob += weight*lp[j].last_prob;
 					}
 				else
-					pLts_t->lp[j].last_prob = 0;
+					lp[j].last_prob = 0;
 				}
 			if(weight == 1)
 				step = 1;
@@ -545,190 +523,140 @@ int lsa_util_id_name(PLTS_T pLts_t, LETTER *llp, LETTER *rlp)
 
 	most_trigrams = 0;
 	for(i=0;i<NO_LANGS;i++)
-		if(most_trigrams < pLts_t->lp[i].hits)
-			most_trigrams = pLts_t->lp[i].hits;
+		if(most_trigrams < lp[i].hits)
+			most_trigrams = lp[i].hits;
 	for(i=0;i<NO_LANGS;i++)
-		if(pLts_t->lp[i].hits <= (most_trigrams-2))
-			pLts_t->lp[i].eliminate = ' ';
+		if(lp[i].hits != most_trigrams)
+			lp[i].eliminate = ' ';
 
 	highest_prob = 0;
 	for(i=0;i<NO_LANGS;i++)
-		if(highest_prob < pLts_t->lp[i].prob && pLts_t->lp[i].eliminate == '*')
-			highest_prob = pLts_t->lp[i].prob;
+		if(highest_prob < lp[i].prob && lp[i].eliminate == '*')
+			highest_prob = lp[i].prob;
 	for(i=0;i<NO_LANGS;i++)
-		if(highest_prob > pLts_t->lp[i].prob)
-			pLts_t->lp[i].eliminate = ' ';
+		if(highest_prob > lp[i].prob)
+			lp[i].eliminate = ' ';
 
 	for(i=0;i<NO_LANGS;i++)
-			if(pLts_t->lp[i].eliminate == '*')
-				return(pLts_t->lp[i].name_type);
+			if(lp[i].eliminate == '*')
+				return(lp[i].name_type);
 	return(NAME_ENGLISH);
 }
 
 
- 
-/* ******************************************************************
+ 
+/*
  *      Function Name: lsa_util_print_ntype()      
  *
  *  	Description: 
  *
- *      Arguments:	PLTS_T pLts_t
- *					int type
+ *      Arguments: int type
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
-void lsa_util_print_ntype(PLTS_T pLts_t, int type)
+ */
+
+void lsa_util_print_ntype(int type)
 {
-#ifndef ARM7_NOSWI
-	printf("\n[Name: %s type : %s \n]",pLts_t->name,name_types[type]);
-#endif
+	printf("\n[Name: %s type : %s]",name,name_types[type]);
 }
 
-/* ******************************************************************
+
+ 
+/*
  *      Function Name: lsa_util_force_english()      
  *
  *  	Description: 
  *
- *      Arguments: PLTS_T pLts_t
+ *      Arguments: void
  *
- *      Return Value:  int
+ *      Return Value:  void
  *
  *      Comments:
  *
- * *****************************************************************/
-int lsa_util_force_english(PLTS_T pLts_t)
+ */
+
+int lsa_util_force_english(void)
 {
+
 	unsigned char *er;
 	int off,nm,miss,i,j;
-	
-	// CAB Removed warnings by typecast
-	for(j=0;(er = (unsigned char *)elim_rules[j]);j++)
-	{
+
+	for(j=0;er=elim_rules[j];j++)
+		{
 		nm = off = 0;
 		miss = false;
-		for(i=pLts_t->name_size-1;i>=0;i--)
-		{
-			switch(er[off])
+		for(i=name_size-1;i>=0;i--)
 			{
-				case 'C':
-					if(ls_char_feat[(int)pLts_t->name[i]] & CFEAT_cons)
+			switch(er[off]) {
+
+				case    'C' :
+
+					if(ls_char_feat[name[i]] & CFEAT_cons)
 						nm += 1;
 					else if(nm)
-					{
+						{
 						i += 1;
 						off += 1;
 						nm = 0;
-					}
+						}
 					else
 						miss = true;
 					break;
-				case 'N':
-					if(ls_char_feat[(int)pLts_t->name[i]] & CFEAT_cons)
+
+				case    'N' :
+
+					if(ls_char_feat[name[i]] & CFEAT_cons)
 						break;
 					i += 1;
 					off += 1;
 					break;
-				case 'V':
-					if(ls_char_feat[(int)pLts_t->name[i]] & CFEAT_vowel)
+
+				case    'V' :
+
+					if(ls_char_feat[name[i]] & CFEAT_vowel)
 						nm += 1;
 					else if(nm > 0 && nm <=2)
-					{
+						{
 						i += 1;
 						off += 1;
 						nm = 0;
-					}
+						}
 					else
 						miss = true;
 					break;
-				case '$':
+
+				case    '$' :
+
 					off += 1;
 					break;
-				case '*':
+
+				case    '*' :
 					return(true);
-				case '#':
+
+				case    '#' :
 					miss = true;
 					break;
-				default:
-					if(pLts_t->name[i] != er[off])
+
+				default     :
+
+					if(name[i] != er[off])
 						miss = true;
 					else
 						off += 1;
 					break;
-			};
+				};
 			if(miss)
 				break;
-		}
+			}
 		if(i < 0 && er[off+1] == '#')
 			return(true);
-	}
+		}
 	return(false);
 }           
 
-/* ******************************************************************
- *      Function Name: find_tri_gram()      
- *
- *  	Description:
- *
- *      Arguments:	PLTS_T pLts_t
- *					char *tri
- *					int j
- *
- *      Return Value: int
- *
- *      Comments:
- *
- * *****************************************************************/
-int find_tri_gram(PLTS_T pLts_t, char *tri, int j)
-{
-	int entries;
-	int high;
-	int low;
-	int base;
-	int base1;
-//	int tri_gram=0;
-	int search;
-	int compare;
-
-	entries=pLts_t->lp[j].entries;
-	search=((((int)tri[0])&0x1F)<<10) |((((int)tri[1])&0x1F)<<5) |((((int)tri[2])&0x1F));
-
-	high=entries;
-	low=0;
-	
-	while (high>=low)
-	{
-		base=(high+low)>>1;
-		base1=base*3;
-		compare=((int)(pLts_t->lp[j].tri_grams[base1]))<<8|pLts_t->lp[j].tri_grams[base1+1];
-		if (search==compare)
-		{
-			return(pLts_t->lp[j].tri_grams[base1+2]);
-		}
-		if (search<compare)
-		{
-			high=base-1;
-		}
-		else
-		{
-			low=base+1;
-		}
-	}
-	if (search==compare)
-	{
-		return(pLts_t->lp[j].tri_grams[base1+2]);
-	}
-	else
-	{
-		return(0);
-	}
-	return(0);
-}
-
-#endif // #ifdef ACNA
-
-#ifndef NO_INCLUDED_C_FILES
-#include "ls_util.c"
 #endif
+
+#include "ls_util.c"

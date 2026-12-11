@@ -1,8 +1,7 @@
 /* 
  ***********************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2000-2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -30,36 +29,29 @@
  *	---	-----	-----------	--------------------------------------------
  *  001 MGS     06/18/1996  file created
  *	002	EDB		01/10/1997	let transition reduction apply to all language.		
- *  003 EAB		10/13/1997	edited for UK
- *  004 EAB		12/12/1997	add more code for UK
- *  005 EAB		03/31/1998	Code had more locus types than need just causing confusion
+ *  003 EAB		10/13/97	edited for UK
+ *  004 EAB		12/12/97	add more code for UK
+ *  005 EAB		3/31/98		Code had more locus types than need just causing confusion
 							effectively removed the low vowel type using back in stead. 
- *  006 EAB		06/28/2000	Unified Phoneme Set Changes
- *  007	MGS		10/05/2000	Redhat 6.2 and linux warning removal
- *  008 CAB		10/16/2000	Changed copyright info
- *	009	MGS		01/18/2001	Removed arg1 arg2 and arg3 from calculations
- * 	009	CAB		01/15/2001	Merged Michel Divay changes to French
- *	010	CAB		01/22/2001	Fixed compile error by removing extra }
- *	011	MGS		03/27/2001	Fixed spaces before #ifdef.....
- *	071	MGS		04/17/2002	ARM7 port
  */
 
-#include "dectalkf.h"
-#include "ph_def.h"
+#if defined (ENGLISH) || defined (GERMAN)
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 /* F.                      S E T L O C                              */
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */ 
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+ 
 /*
  *      Function Name:       
  *
  *  	Description: Set formant freq bouval and pDphsettar->durtran 
  *					 between obstruent and sonorant
  *
- *      Arguments:   short nfonobst, Segment thought to be an obstruent      
- *					 short nfonsonor, Segment thought to be a sonorant 
- *					 char initfinso, Set to 'i' if use init part of sonor 
- *					 short nfonvowel, Segment (vowel?) on other side of obst 
+ *      Arguments:   short nfonobst,	Segment thought to be an obstruent      
+ *					 short nfonsonor,	Segment thought to be a sonorant 
+ *					 char initfinso,	Set to 'i' if use init part of sonor 
+ *					 short nfonvowel,	Segment (vowel?) on other side of obst 
  *					 short feanex
  *
  *      Return Value: 
@@ -67,18 +59,17 @@
  *      Comments:
  *
  */
-//#define DEBUG_TARGETS
-short setloc (LPTTS_HANDLE_T phTTS,
-					 short nfonobst,	/* Segment thought to be an obstruent */
+
+static short setloc (LPTTS_HANDLE_T phTTS,
+					 short nfonobst,	/* Segment thought to be an obstruent      */
 					 short nfonsonor,	/* Segment thought to be a sonorant  */
 					 char initfinso,	/* Set to 'i' if use init part of sonor */
 					 short nfonvowel,	/* Segment (vowel?) on other side of obst */
 					 short feanex)
-
 {
 	/* Automatic variables */
 	short                   fonobst, fonsonor, fonvowel, typob, typso, f2backaffil, curval, tarvowel;
-	short                   sontyx, ploc=0, locus, prcnt, delta_freq,tmp;
+	short                   sontyx, ploc, locus, prcnt, delta_freq;
 	PDPH_T                  pDph_t = phTTS->pPHThreadData;
 	PKSD_T                  pKsd_t = phTTS->pKernelShareData;
 	PDPHSETTAR_ST           pDphsettar = pDph_t->pSTphsettar;
@@ -87,212 +78,77 @@ short setloc (LPTTS_HANDLE_T phTTS,
 	fonobst = get_phone (pDph_t, nfonobst);
 	fonsonor = get_phone (pDph_t, nfonsonor);
 	fonvowel = get_phone (pDph_t, nfonvowel);
-
-
 	/* Use values at beginning of the sonorant */
-	if (initfinso == 'i') 
+	if (initfinso == 'i')
 	{
-		typob = endtyp(fonobst);
-		typso = begtyp(fonsonor);
-	} 
-	else 
-	{	/* Or at the end of the sonorant */
-		typob = begtyp(fonobst);
-		typso = endtyp(fonsonor);
-	}
-#ifdef needs_completion //HELP
-	if ( fonobst == GRP_L
-		|| fonobst == USP_LL 
-		|| fonobst == USP_LX)
-	{
-		typob = OBSTRUENT;
-		if(typso == OBSTRUENT)
-			typso = BACK_UNROUNDED_VOWEL;
+		typob = endtyp[fonobst];
+		typso = begtyp[fonsonor];
 	}
 	else
-#endif
-	{	
-	if ((pDphsettar->np > &PF3) || (typob != OBSTRUENT) || (typso == OBSTRUENT)) 
+	{								   /* Or at the end of the sonorant */
+		typob = begtyp[fonobst];
+		typso = endtyp[fonsonor];
+	}
+
+	if ((pDphsettar->np > &PF3) || (typob != OBSTRUENT) || (typso == OBSTRUENT))
 	{
 		return (0);					   /* Not obstruent-sonorant tran, as assumed */
 	}
-	}
-	if (initfinso == 'i') 
+	if (initfinso == 'i')
 	{
-		// wrong! need to make language specific
-		f2backaffil = place(fonsonor )& F2BACKI;
+		f2backaffil = place[fonsonor] & F2BACKI;
 		curval = getbegtar (phTTS, nfonsonor);
-	} 
-	else 
-	{	/* Or at the end of the sonorant */
-		f2backaffil = place(fonsonor) & F2BACKF;
-		curval = getendtar(phTTS, nfonsonor);
+	}
+	else
+	{								   /* Or at the end of the sonorant */
+		f2backaffil = place[fonsonor] & F2BACKF;
+		curval = getendtar (phTTS, nfonsonor);
 	}
 	sontyx = typso;
-
-
+#ifdef ENGLISH
 	if (typso == ROUNDED_SONOR_CONS)   /* If sonorant is rounded conson, */
-		sontyx = BACK_ROUNDED_VOWEL;   /* use C locus for rounded vowel  */
+		sontyx = BACK_ROUNDED_VOWEL;   /* use C locus for rounded vowel */
+#endif
+#ifdef GERMAN
+	if (typso == ROUNDED_SONOR_CONS)
+	{								   /* If sonorant is rounded conson, */
+		/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+		/* use BACK_VOWEL instead of BACK_ROUNDED_VOWEL           
+		
 
-	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
-	/* 'low' class is fourth entry in plocu                                   */
-	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
-
-	//eab We can get rid of this if we eliminates low_vowels from german phrom
-	if (typso == 6) //LOW_VOWEL)
-	{								/* If sonorant is low vowel */
-		sontyx = 2;					/* use back instead */
+		/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+		sontyx = BACK_VOWEL;		   /* use locus for back vowel %%%%%%% */
 	}
-
-
-	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+	/* 'low' class is fourth entry in plocu              */
+	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+	if (typso == LOW_VOWEL)
+	{								   /* If sonorant is low vowel */
+		sontyx = 2;					   /* use back instead */
+	}
+	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 	/* Pointer into locus data comes from one of 4 tables for        */
-	/* front-unrounded, back, front-rounded, low vowels.             */
-	/* sontyx now equals 1, 2, 3, or 4                               */
-	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%*/
+	/* front-unrounded, back, front-rounded, low vowels.     */
+	/* sontyx now equals 1, 2, 3, or 4                   */
+	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+#endif
 
 	/* Pointer into locus data comes from one of 3 tables for front, back, */
-	/* and rounded vowels, sontyx now equals 1, 2, or 3 */
-	
-	tmp = fonobst & PFONT;
-	//fonobst = fonobst & PVALUE;
-	if(tmp == PFUSA<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (US_TOT_ALLOPHONES * (sontyx - 1) ) ) );
-		if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)us_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)us_femloc;	   	
-		}
-	}
-	else if(tmp == PFUK<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (UK_TOT_ALLOPHONES * (sontyx - 1) ) ) );
-		if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)uk_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)uk_femloc;	   	
-		}
-	}
-	else if(tmp == PFGR<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (GR_TOT_ALLOPHONES * (sontyx - 1) ) ) );
-			if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)gr_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)gr_femloc;	   	
-		}
-	}
-	else if(tmp == PFLA<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (LA_TOT_ALLOPHONES  * (sontyx - 1) ) ) );
-			if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)la_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)la_femloc;	   	
-		}
-	}
-	else if(tmp == PFSP<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (SP_TOT_ALLOPHONES * (sontyx - 1) ) ) );
-			if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)sp_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)sp_femloc;	   	
-		}
-	}
-	else if(tmp == PFFR<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (FR_TOT_ALLOPHONES * (sontyx - 1) ) ) );
-		//printf ("setloc  fonobst : %x, sontyx %d, ploc %d\n", 
-    	  //       fonobst, sontyx, ploc);
-		if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)fr_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)fr_femloc;	   	
-		}
-	}
-	else if(tmp == PFIT<<PSFONT)
-	{
-		ploc = plocu( (fonobst + (IT_TOT_ALLOPHONES * (sontyx - 1) ) ) );
-		//printf ("setloc  fonobst : %x, sontyx %d, ploc %d\n", 
-    	  //       fonobst, sontyx, ploc);
-		if(pDph_t->malfem == MALE)
-		{
-			pDph_t->p_locus = (short *)it_maleloc;
-		}
-		else
-		{
-			pDph_t->p_locus = (short *)it_femloc;	   	
-		}
-	}
-		
+	/* and rounded vowels, sontyx now equals 1,2, or 3 */
+	ploc = plocu[(fonobst + (SIZTARTAB * (sontyx - 1)))];
 	if (ploc == 0)					   /* Pointer to locus, zero means */
 		return (0);					   /* no locus, use default calc  */
 	ploc = ploc + (3 * (pDphsettar->np - &PF1));	/* Table has 3 entries/formant  */
-
 	locus = pDph_t->p_locus[ploc];	   /* First entry is locus freq   */
 	prcnt = pDph_t->p_locus[ploc + 1]; /* Second entry is % toward V  */
-#ifdef nnot_yet
-	if ((phone_feature( pDph_t,fonobst) & FPLOSV)
-		&& ((place(fonobst)) & BLADEAFFECTED)
-		&& (nfonobst > nfonsonor ))   
-	{
-		pDphsettar->durtran = mstofr(pDph_t->p_locus[ploc + 2])- 5;
-	//	printf("yikes\n");
-		if (pDphsettar->durtran < 0)
-			pDphsettar->durtran  =  0;
-	if((pDph_t->sentstruc[pDph_t->nphone ] & FBOUNDARY) == FWBNEXT)
-		{
-			if(fonsonor == USP_IY) //or other language equiv....
-			{
-				prcnt = 100;
-			}
-			else
-				prcnt +=10;
-	}
-	
-	}		
-	else
-#endif
-	pDphsettar->durtran = mstofr(pDph_t->p_locus[ploc + 2]);	/* 3rd is tran dur in msec  */
-
-
-#ifdef DEBGFRENCH
-    if (dbgphs) {
-      printf ("phsettar.c setloc ploc %d, locus %d, prcnt %d, pDphsettar->durtran %d\n",
-               ploc, locus, prcnt, pDphsettar->durtran);
-    }
-#endif
-
-	//printf ("phsettar.c setloc ploc %d, locus %d, prcnt %d, pDphsettar->durtran %d\n",
-      //         ploc, locus, prcnt, pDphsettar->durtran);
-/* #ifdef ENGLISH 1/3/97 eab I think this should apply generally*/
+	pDphsettar->durtran = mstofr (pDph_t->p_locus[ploc + 2]);	/* 3rd is tran dur in msec  */
+/*#ifdef ENGLISH 1/3/97 eab I think this should apply generally*/
 	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 	/* take transition reduction out for german DECtalk      */
 	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 	/* Reduce F2 and F3 transition in a sonor conson adj to nonpalatal obst */
-	// worng! make language specific or gnerneal 
 	if ((typso == ROUNDED_SONOR_CONS) && (pDphsettar->np > &PF1)
-		&& ((place(fonobst) & (FPALATL | FDENTAL)) IS_MINUS))
+		&& ((place[fonobst] & (FPALATL | FDENTAL)) IS_MINUS))
 	{
 		prcnt = (prcnt >> 1) + 50;
 	} 
@@ -310,34 +166,32 @@ short setloc (LPTTS_HANDLE_T phTTS,
 	/* delta_freq = (prcnt * (curval-locus)) >> 7;            */
 	/* bouval = locus + delta_freq + (delta_freq >> 2);    */
 	/* End of old approximation                              */
-	tmp = prcnt;
-
-	if( pKsd_t->lang_curr == LANG_british )
+	pDph_t->arg1 = prcnt;
+#ifdef ENGLISH_UK
+	
+	/*eab 11/19/97  first cut just for ch but probably should be for all plos*/
+	if (initfinso != 'i' && fonobst == 54)
 	{
-		/*eab 11/19/97  first cut just for ch but probably should be for all plos*/
-		if (initfinso != 'i' && fonobst == 54)
-		{
-			tmp = prcnt+40;
-			if(tmp >100 )
-				tmp=100;
-		}
+		pDph_t->arg1 = prcnt+40;
+		if(pDph_t->arg1 >100 )
+			pDph_t->arg1=100;
 	}
-
-	//pDph_t->arg2 = curval - locus;
-	//pDph_t->arg3 = 100;
-	delta_freq = muldv (tmp, (curval - locus), 100);
-  	pDphsettar->bouval = locus + delta_freq;
-
-#ifdef DEBUG_TARGETS
-    printf ("locus %d delta_freq %d \n", locus, delta_freq);
-    printf ("pDphsettar->bouval %d \n", pDphsettar->bouval);
 #endif
 
-/* V-V coarticulation across an obst consonant: */
-	if (((phone_feature( pDph_t,fonsonor) & FVOWEL) IS_PLUS)
-		&& ((phone_feature( pDph_t,fonvowel) & FVOWEL) IS_PLUS)
+	pDph_t->arg2 = curval - locus;
+	pDph_t->arg3 = 100;
+	delta_freq = muldv (pDph_t->arg1, pDph_t->arg2, pDph_t->arg3);
+	pDphsettar->bouval = locus + delta_freq;
+
+#ifdef   DEBUG_TARGETS
+	printf ("locus %d delta_freq %d \n", locus, delta_freq);
+	printf ("pDphsettar->bouval %d \n", pDphsettar->bouval);
+#endif
+	/* V-V coarticulation across an obst consonant: */
+	if (((featb[fonsonor] & FVOWEL) IS_PLUS)
+		&& ((featb[fonvowel] & FVOWEL) IS_PLUS)
 		&& (pDphsettar->np == &PF2))
-{
+	{
 		/* Find target values for both vowels */
 		if (initfinso == 'i')
 		{
@@ -352,10 +206,10 @@ short setloc (LPTTS_HANDLE_T phTTS,
 							 fonobst, pDph_t->allodurs[nfonobst]);
 		/* Now recompute boundary value taking into account this offset */
 		curval += pDphsettar->vvbouval;
-		//pDph_t->arg1 = prcnt;
-		//pDph_t->arg2 = curval - locus;
-		//pDph_t->arg3 = 100;
-		delta_freq = muldv (prcnt, (curval - locus), 100);
+		pDph_t->arg1 = prcnt;
+		pDph_t->arg2 = curval - locus;
+		pDph_t->arg3 = 100;
+		delta_freq = muldv (pDph_t->arg1, pDph_t->arg2, pDph_t->arg3);
 		pDphsettar->bouval = locus + delta_freq;
 		pDphsettar->bouval -= pDphsettar->vvbouval;		/* pDphsettar->vvbouval will be added in phdraw */
 	}
@@ -364,7 +218,7 @@ short setloc (LPTTS_HANDLE_T phTTS,
 	printf ("\t\t\t      (vtar = %4d  locus[%d] = %4d Hz  prcnt = %3d)\n",
 			curval, ploc, locus, pDph_t->p_locus[ploc + 1]);
 #endif
-	
+
 	return (1);						   /* Indicate success */
 }
 
@@ -392,7 +246,7 @@ short setloc (LPTTS_HANDLE_T phTTS,
  *
  */
 
-void vv_coartic_across_c (PDPH_T pDph_t, short remoteV, short remotetar,
+static void vv_coartic_across_c (PDPH_T pDph_t, short remoteV, short remotetar,
 					 			 short currentV, short currenttar, short middleC,
 					 			 short dur_cons)
 {
@@ -405,10 +259,10 @@ void vv_coartic_across_c (PDPH_T pDph_t, short remoteV, short remotetar,
 	}
 	else
 	{
-		//pDph_t->arg1 = (remotetar - currenttar) * (NF100MS - dur_cons);
-		//pDph_t->arg2 = 460;			   /* 45% of pDph_t->arg1, also divided by 16 frames */
-		pDphsettar->vvbouval = 0;//mlsh1 (((remotetar - currenttar) * (NF100MS - dur_cons)), 460);
-		pDphsettar->vvdurtran = 0;//NF80MS - (dur_cons >> 2);
+		pDph_t->arg1 = (remotetar - currenttar) * (NF100MS - dur_cons);
+		pDph_t->arg2 = 460;			   /* 45% of pDph_t->arg1, also divided by 16 frames */
+		pDphsettar->vvbouval = mlsh1 (pDph_t->arg1, pDph_t->arg2);
+		pDphsettar->vvdurtran = NF80MS - (dur_cons >> 2);
 	}
 
 #ifdef DEBUG_TARGETS
@@ -441,19 +295,19 @@ void vv_coartic_across_c (PDPH_T pDph_t, short remoteV, short remotetar,
  *
  */
 
-int shrdur (PDPH_T pDph_t, short durin, short inhdr_frames,
+static int shrdur (PDPH_T pDph_t, short durin, short inhdr_frames,
 				   short shrink)
 {
 	short halfinhdr, halfmaxdur, foldswitch, localinhdr;
-//	PDPHSETTAR_ST pDphsettar = pDph_t->pSTphsettar;
+	PDPHSETTAR_ST pDphsettar = pDph_t->pSTphsettar;
 
 	/* Convert from ms to number of frames * 64 */
 	durin = (durin * 10) + 5;
 	localinhdr = inhdr_frames * NSAMP_FRAME;
 	halfinhdr = inhdr_frames * NSAMP_FRAME >> 1;
-	//pDph_t->arg1 = halfinhdr;
-	//pDph_t->arg2 = shrink;
-	halfmaxdur = mlsh1 (halfinhdr, shrink);
+	pDph_t->arg1 = halfinhdr;
+	pDph_t->arg2 = shrink;
+	halfmaxdur = mlsh1 (pDph_t->arg1, pDph_t->arg2);
 
 	/* Fold durin over about halfinhdr */
 	foldswitch = 0;
@@ -466,9 +320,9 @@ int shrdur (PDPH_T pDph_t, short durin, short inhdr_frames,
 	durin = halfinhdr - durin;
 
 	/* Shrink this time by less than full requested shrinkage */
-	//pDph_t->arg2 = ((unsigned) shrink + FRAC_ONE) >> 1;
-	//pDph_t->arg1 = durin;
-	durin = mlsh1 ((((unsigned) shrink + FRAC_ONE) >> 1), durin);
+	pDph_t->arg2 = ((unsigned) shrink + FRAC_ONE) >> 1;
+	pDph_t->arg1 = durin;
+	durin = mlsh1 (pDph_t->arg1, pDph_t->arg2);
 
 	/* See that this time does not exceed halfmaxdur */
 	if (durin > halfmaxdur)
@@ -485,3 +339,6 @@ int shrdur (PDPH_T pDph_t, short durin, short inhdr_frames,
 
 	return (durin >> 6);
 }
+
+#endif /*#if defined ENGLISH || GERMAN */
+

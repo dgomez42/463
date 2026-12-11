@@ -1,9 +1,7 @@
 /*
  ***********************************************************************
  *
- *                           Coyright ©
- *    Copyright © 2002 Fonix Corporation. All rights reserved.
- *    Copyright © 2000 Force Computers Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1995. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -12,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -27,11 +25,7 @@
  *    in Direct Form II.
  *
  ***********************************************************************
- *   Revision History:
- * 	 Rev	Date		Who		Description
- *   ---   	----------	---		-------------
- *	 001	09/21/2000	CAB		Fixed copyright info
- *	 002	08/08/2002	CAB		Updated copyright info
+ *    Revision History:
  */
 
 #ifndef VFMFILTR_H
@@ -334,30 +328,9 @@
                          a1, \
                          a2, \
                          b0 ) \
-/*  Temp1 = a2 * Delay_2; \
-  Delay_2=Delay_1; \
-  Temp0=a1 * Delay_1; \
-  Temp1+=Temp0; \
-  Temp0=b0*Xin; \
-  Temp1+=Temp0; \
-  Delay_1=Temp1; \
-  Yout=Temp1; */ \
   Yout = a2 * Delay_2 + a1 * Delay_1 + b0 * Xin; \
   Delay_2 = Delay_1; \
   Delay_1 = Yout;
-#define TWO_POLE_FILTER_MATT( Xin, \
-                         Delay_1, \
-                         Delay_2, \
-                         a1, \
-                         a2, \
-                         b0 ) \
-  Temp1 = a2 * Delay_2; \
-  Delay_2=Delay_1; \
-  Temp0=a1 * Delay_1; \
-  Temp1+=Temp0; \
-  Temp0=b0*Xin; \
-  Temp1+=Temp0; \
-  Delay_1=Temp1;
 
 /**********************************************************************/
 /*                                                                    */
@@ -419,32 +392,9 @@
                                  Delay_2, \
                                  a1, \
                                  a2 ) \
-/*  Temp1 = a2 * Delay_2; \
-  Delay_2=Delay_1; \
-  Temp0=a1 * Delay_1; \
-  Temp1+=Temp0; \
-  Temp1+=Xin; \
-  Delay_1=Temp1; \
-  Yout=Temp1;  */ \
   Yout = a2 * Delay_2 + a1 * Delay_1 + Xin; \
   Delay_2 = Delay_1; \
-  Delay_1 = Yout; 
-
-#define MINIMUM_TWO_POLE_FILTER_MATT( Xin, \
-                                 Delay_1, \
-                                 Delay_2, \
-                                 a1, \
-                                 a2 ) \
-  Temp1 = a2 * Delay_2; \
-  Delay_2=Delay_1; \
-  Temp0=a1 * Delay_1; \
-  Temp1+=Temp0; \
-  Temp1+=Xin; \
-  Delay_1=Temp1; \
-/*  Yout = a2 * Delay_2 + a1 * Delay_1 + Xin; \
-  Delay_2 = Delay_1; \
-  Delay_1 = Yout; */
-
+  Delay_1 = Yout;
 
 /**********************************************************************/
 /*                                                                    */
@@ -498,10 +448,10 @@
 
 /**********************************************************************/
 /*                                                                    */
-/*  Macro: MINIMUM_ONE_ZERO_FILTER                                    */
+/*  Macro: MINIMUM_ONE_POLE_FILTER                                    */
 /*  Author: Bill Hallahan                                             */
 /*  Date: February 17, 1992                                           */
-/*	Eab changed to one zero filter 9/00								  */
+/*                                                                    */
 /*  Abstract:                                                         */
 /*                                                                    */
 /*    This macro defines a first order canonic section which          */
@@ -537,12 +487,12 @@
 /*                                                                    */
 /**********************************************************************/
 
-#define MINIMUM_ONE_ZERO_FILTER( Yout, \
+#define MINIMUM_ONE_POLE_FILTER( Yout, \
                                  Xin, \
                                  Delay_1, \
                                  a1 ) \
   Yout = a1 * Delay_1 + Xin; \
-  Delay_1 = Xin;
+  Delay_1 = Yout;
 
 /**********************************************************************/
 /*                                                                    */

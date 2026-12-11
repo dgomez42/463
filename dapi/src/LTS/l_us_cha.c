@@ -46,10 +46,8 @@
  * 005	GL		11/01/1996		rollback ls_fold[] to handle multi-national
  *								character.
  * 006	DR/GL	07/21/1997		UK BUILD: Use the ls_fold.tab for both UK and US
- * 007	MGS		04/11/2002		ARM7 port
  */
 
-#include "ls_def.h"
 #include "ls_char.h"
 
 /*
@@ -57,13 +55,9 @@
  *  folded to their lower-case 7 bit equivalents, multi-national character fold to
  *  something close to it.
  */
- 
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif //OS_PALM
 
 #ifdef ENGLISH
-const unsigned char ls_fold[] = {
+unsigned char ls_fold[] = {
 
 #include "ls_fold.tab"
 };
@@ -71,10 +65,10 @@ const unsigned char ls_fold[] = {
 
 /*
  *  lower-case folding table ... upper case 8 and 7 bit characters are
- *  folded to their lower-case 8 and 7 bit equivalents ...
+ *  folded to their lower-case 7 bit equivalents ...
  */
 
-const unsigned char ls_lower[] = {
+unsigned char ls_lower[] = {
 
 #include "ls_lower.tab"
 };
@@ -85,7 +79,7 @@ const unsigned char ls_lower[] = {
  *  kept.
  */
 
-const unsigned char ls_upper[] = {
+unsigned char ls_upper[] = {
 #include "ls_upper.tab"
 };
 
@@ -93,10 +87,6 @@ const unsigned char ls_upper[] = {
  *  Each letter that is read in has certain characteristics associated with
  *  it.
  */
-const unsigned char ls_char_feat[]= {
+unsigned char ls_char_feat[]= {
 #include "ls_feat.tab"
 };
-
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif //OS_PALM

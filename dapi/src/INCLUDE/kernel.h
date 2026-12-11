@@ -1,21 +1,19 @@
 /*
  ***********************************************************************
  *
- *                           Copyright ©
- *    Copyright © 2002 Fonix Corporation. All rights reserved. 
- *    Copyright © 2000-2001 Force Computers, a Solectron Company. All rights reserved. 
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
- *    Copyright, Digital Equipment Corporation, 1995
- * 
+ *		Copyright, Digital Equipment Corporation, 1995
+ *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -57,51 +55,17 @@
  * 021	MFG		06/18/1998		Added LANG_latin_american changed MAX_langages to 7 
  * 022	tek		24aug98			ConvertToPhoneme support
  * 023	ETT		10/12/1998		Added some linux code
- * 024	ETT		11/19/1998		fixed stuff for osf...
- * 025	MGS		03/08/1999		Added NEW_TRANSPORT code
- * 026  EAB		10/28/99		Modified to support Lookheed-Martin chnages with ifdef SW_VOLUME
- * 027	MGS		06/12/2000		Dictionary reduction
- * 028	MGS		07/14/2000		Sapi 5 additions
- * 029  MFG		07/29/2000		added fdicMapObject,fdicFileHandle and fdicMapStartAddr to share data struct
- * 030	MGS		10/05/2000		Redhat 6.2 and linux warning removal
- * 031 	CAB		10/16/00		Added copyright info
- * 032	MGS		01/11/2001		Added Foreigh langauge dictioanry
- * 033	MGS		02/28/2001		Merged in base changes needed for ACCESS32 merge
- *								Added volume attenuator
-
- * 033	CAB		03/01/2001		Updated copyright info.	
- * 034	MGs		03/27/2001		Fix compiler issues woth Tru64
- * 035	MGS		05/09/2001		Some VxWorks porting BATS#972
- * 036	MGS		06/19/2001		Solaris Port BATS#972
- * 037	MGS		02/25/2002		Trial SDK Noise
- * 038	MGS		03/20/2002		Single threaded vtm
- * 039	MGS		03/21/2002		Single threaded ph
- * 040	MGS		04/03/2002		Single threaded lts
- * 023	MGS		04/11/2002		ARM7 port
- * 024	CAB		05/21/2002		Updated copyright info
- * 025	CAB		05/20/2002		Fixed #ifndef MSDOS section
- * 026	CAB		05/22/2002		Comment out printf
+ * 024	ETT		11/19/1998	fixed stuff for osf...
+ *	
  ********************************************************************/
 
 #ifndef  kernel_defs
 #define  kernel_defs 1
 
-#include "dectalkf.h"
-
 #include "port.h"
-
 #ifdef MSDOS
 #include "libp.h"
 #include "kernp.h"
-#endif
-
-#if defined _UNIX_LIKE_
-#include "dtmmedefs.h"
-#endif
-
-#ifdef __osf__
-#include "mmsystem.h"
-#include "dtmmedefs.h"
 #endif
 
 #define VOID_FP volatile void _far *
@@ -111,6 +75,7 @@
  */
 
 typedef struct PCB_struct {
+
 	volatile        struct pcb _far *link;
 	volatile        struct pcb _far *priority;
 	volatile        unsigned int    saved_sp;
@@ -129,12 +94,12 @@ typedef struct PCB_struct {
  *   ... semaphore ...
  */
 
-typedef struct DT_SEMAPHORE_struct {
+typedef struct SEMAPHORE_struct {
   volatile        unsigned int value;
   P_PCB         queue;
-} DT_SEMAPHORE;
+} SEMAPHORE;
 
-#define P_SEMAPHORE     volatile DT_SEMAPHORE _far *
+#define P_SEMAPHORE     volatile SEMAPHORE _far *
 
 /*
  *  a queue semaphore ...
@@ -176,6 +141,7 @@ typedef struct GATE_struct {
 #define _PIPE
 
 typedef struct PIPE_struct {
+
 	volatile        void _far *             link;
 	P_PCB           get_queue;
 	P_PCB           put_queue;
@@ -195,11 +161,10 @@ typedef struct PIPE_struct {
 #ifndef _WINDOW_H
 #define _WINDOW_H
 #include <windows.h>
-#endif // _WINDOW_H
+#endif
 
 // tek 30apr97 some debugging stuff..
 #ifdef _DEBUG
-#include "pipe.h"
 extern FILE *fpODS_File;
 #undef OutputDebugString
 #define OutputDebugString(x) {\
@@ -220,7 +185,7 @@ extern FILE *fpODS_File;
 #endif //WIN32
 
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#if defined __osf__ || defined __linux__
 #define _PIPE
 #include "opthread.h"
 #include "pipe.h"
@@ -234,7 +199,7 @@ typedef struct PIPE_struct {
 #endif
 
 // tek 30apr97 some debugging stuff..
-#if defined _UNIX_LIKE_
+#if defined __osf__ || defined __linux__
 #ifdef _DEBUG
 #ifdef __linux__
 #define timeGetTime() (unsigned long)(time(NULL))
@@ -249,11 +214,15 @@ extern FILE *fpODS_File;
 #else //DEBUG
 #undef OutputDebugString
 #define OutputDebugString(x)
+#ifdef __linux__
+#undef timeGetTime()
+#define timeGetTime()
+#endif
 #endif // _DEBUG
-#endif // __osf__ || __linux__ || defined _SPARC_SOLARIS_
+#endif // __osf__ || __linux__
 
 /* GL 04/21/1997 add this for OSF build */
-#if defined (WIN32) || defined _UNIX_LIKE_
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
 typedef  PIPE_T  PIPE;
 typedef  LPPIPE_T  P_PIPE;
 #endif
@@ -266,9 +235,10 @@ typedef  LPPIPE_T  P_PIPE;
  *  ... a memory block ...
  */
 
-struct memory_block {
-	volatile  struct memory_block _far *link;
-	volatile  int    paras;
+struct memory_block     {
+
+	volatile        struct memory_block _far *link;
+	volatile        int                                                     paras;
 };
 
 #define NULL_MEM        ((struct memory_block _far *)0L)
@@ -277,36 +247,37 @@ struct memory_block {
  *  ... a ring buffer ...
  */
 
-typedef struct RING_struct {
-	volatile  void		_far   *put_que;
-	volatile  void		_far   *get_que;
-	volatile  void		_far   *lock_que;
-	volatile  int              size;
-	volatile  int              head;
-	volatile  int              tail;
-	volatile  int              count;
-	volatile  int              key;
-	volatile  unsigned	char   buff[1];
-} RING;
+typedef struct RING_struct      {
 
+	volatile        void    _far                            *put_que;
+	volatile        void    _far                            *get_que;
+	volatile        void    _far                            *lock_que;
+	volatile        int                                             size;
+	volatile        int                                             head;
+	volatile        int                                             tail;
+	volatile        int                                             count;
+	volatile        int                                             key;
+	volatile        unsigned char                   buff[1];
+
+} RING;
 #define P_RING          volatile RING _far *
 
 /*
  *  flush index max flag ...
  */
 
-#define PHONE_HUGE    (9999)           /* Bigger then NPHON_MAX   */
+#define HUGE    (9999)           /* Bigger then NPHON_MAX   */
 
 /*
  *  spc control structures, defines, etc ...
  */
-//#ifdef _WIN32 //tek 01aug97 bats 404 index transport
+#ifdef _WIN32 //tek 01aug97 bats 404 index transport
 // break the packet type field down into two parts; the 
 // low nibble is the actual packet type, and the high 
 // nibble is the subtype. Define the subtypes here, so we
 // don't lose track..
 #define SPC_TYPE_MASK			(0x00ff) 
-//#endif //_WIN32
+#endif //_WIN32
 
 #define SPC_type_voice                  0
 #define SPC_type_speaker                1
@@ -316,19 +287,18 @@ typedef struct RING_struct {
 #define SPC_type_digitized              5
 #define SPC_type_mixed                  6
 #define SPC_type_index                  7
-#if defined _WIN32 || defined _UNIX_LIKE_ || defined ARM7
-/* tek 01aug97 index subtypes for the new messages */
+#if defined _WIN32 || defined __osf__ || defined __linux__ /* tek 01aug97 index subtypes for the new messages */
 #define		SPC_subtype_bookmark	(0x0100) // this is already shifted.
 #define		SPC_subtype_wordpos		(0x0200)
 #define		SPC_subtype_start		(0x0300)
 #define		SPC_subtype_stop		(0x0400)
-#define		SPC_subtype_sentence	(0x0500) // this is already shifted.
-#define		SPC_subtype_volume		(0x0600) // this is already shifted.
-#define		SPC_subtype_noise		(0x0700) // this is already shifted.
-#define		SPC_subtype_replace_start	(0x0800) // this is already shifted.
-#define		SPC_subtype_replace_end	(0x0900) // this is already shifted.
-#endif //_WIN32 || defined _UNIX_LIKE_ || defined ARM7
-
+/* WRAPCOMPAT: index subtypes used by the 4.6x wrapper */
+#define		SPC_subtype_sentence	(0x0500)
+#define		SPC_subtype_volume		(0x0600)
+#define		SPC_subtype_noise		(0x0700)	/* WRAPCOMPAT (4.63) */
+#define		SPC_subtype_replace_start	(0x0800)
+#define		SPC_subtype_replace_end	(0x0900)
+#endif //_WIN32
 #define SPC_type_sync                   8
 #define SPC_type_flush                  9
 #define SPC_type_flush_sync            10
@@ -360,36 +330,36 @@ change to smaller number*/
 #define MAX_SPC_PACKETS 400 /* tek 8/9/95 */
 #else
 #define MAX_SPC_PACKETS 128
-#endif // DTEX
+#endif
 #else
 #define MAX_SPC_PACKETS 128
-#endif // MSDOS
+#endif
 
 #ifdef MSDOS
 
-struct spc_packet {
-	volatile  struct		spc_packet _far  *link;	/* thread to next */
-	volatile  unsigned int	high_addr;              /* high physical address */
-	volatile  unsigned int	low_addr;               /* low physical address */
-	volatile  unsigned int  length;                 /* length of data in packets */
-	volatile  unsigned int  type;                   /* type code for packet */
-	volatile  unsigned int  data[MAX_SPC_DATA];		/* caller supplied data */
+struct  spc_packet      {
+	volatile        struct spc_packet _far  *link;                                  /* thread to next */
+	volatile        unsigned int                            high_addr;                              /* high physical address */
+	volatile        unsigned int                            low_addr;                               /* low physical address */
+	volatile        unsigned int                            length;                                 /* length of data in packets */
+	volatile        unsigned int                            type;                                           /* type code for packet */
+	volatile        unsigned int                            data[MAX_SPC_DATA];     /* caller supplied data */
 };
 
 #else
 
-struct spc_packet {
-  volatile  struct			spc_packet _far *link;	/* thread to next */
-  volatile  void *			high_addr;				/* high physical address */
-  volatile  void *			low_addr;				/* low physical address */
-  volatile  unsigned int	length;					/* length of data in packets */
-  volatile  unsigned int	type;					/* type code for packet */
-  volatile  unsigned int	data[MAX_SPC_DATA];		/* caller supplied data */
+struct  spc_packet      {
+  volatile  struct spc_packet _far *link;                                       /* thread to next */
+  volatile  void *        high_addr;    /* high physical address */
+  volatile  void *        low_addr;     /* low physical address */
+  volatile  unsigned int  length;       /* length of data in packets */
+  volatile  unsigned int  type;         /* type code for packet */
+  volatile  unsigned int  data[MAX_SPC_DATA];  /* caller supplied data */
 };
 
-#endif // MSDOS
+#endif
 
-#define SPC_DATA_OFFSET (12)	/* offset to data array in struct in bytes */
+#define SPC_DATA_OFFSET (12)                            /* offset to data array in struct in bytes */
 #define SPC_PACKET_POOL ((sizeof(struct spc_packet)*(MAX_SPC_PACKETS/16))+1)
 #define NULL_SPC_PACKET ((struct spc_packet _far *)0L)
 
@@ -397,21 +367,22 @@ struct spc_packet {
  *  digitized data spc packets ...
  */
 
-#define MAX_DGT_PACKETS         16
-#define DGT_WORDS_PER_FRAME     65
-#define DGT_BYTES_PER_FRAME     130
-#define MAX_DGT_FRAMES			8
-#define MAX_DGT_DATA            (DGT_WORDS_PER_FRAME*MAX_DGT_FRAMES)
+#define MAX_DGT_PACKETS                         16
+#define DGT_WORDS_PER_FRAME                     65
+#define DGT_BYTES_PER_FRAME                     130
+#define MAX_DGT_FRAMES                                  8
+#define MAX_DGT_DATA                                    (DGT_WORDS_PER_FRAME*MAX_DGT_FRAMES)
 
-struct dgt_packet {
-	volatile  struct dgt_packet _far	*link;              /* thread to next */
-	volatile  unsigned int				high_addr;          /* high physical address */
-	volatile  unsigned int				low_addr;           /* low physical address */
-	volatile  unsigned int				length;             /* length of data in packets */
-	volatile  unsigned int				data[MAX_DGT_DATA];	/* caller supplied data */
+struct  dgt_packet      {
+
+	volatile        struct dgt_packet _far  *link;                                  /* thread to next */
+	volatile        unsigned int                            high_addr;                              /* high physical address */
+	volatile        unsigned int                            low_addr;                               /* low physical address */
+	volatile        unsigned int                            length;                                 /* length of data in packets */
+	volatile        unsigned int                            data[MAX_DGT_DATA];     /* caller supplied data */
 };
 
-#define DGT_DATA_OFFSET (12)	/* offset to data array in struct in bytes */
+#define DGT_DATA_OFFSET (12)                            /* offset to data array in struct in bytes */
 #define DGT_PACKET_POOL ((sizeof(struct dgt_packet)*(MAX_DGT_PACKETS/16))+1)
 #define NULL_DGT_PACKET ((struct dgt_packet _far *)0L)
 
@@ -421,24 +392,14 @@ struct dgt_packet {
 /* GL 09/25/1997 add LANG_british also change MAX_langages to 6 */
 /* added LANG_latin_american changed MAX_langages to 7 mfg 6/18/98 */
 #define LANG_english            0x0000
-#define LANG_french             0x0001
-#define LANG_german             0x0002
+#define LANG_french                     0x0001
+#define LANG_german                     0x0002
 #define LANG_spanish            0x0003
 #define LANG_japanese           0x0004
 #define LANG_british            0x0005
 #define LANG_latin_american		0x0006
-#define LANG_italian			0x0007
-#define LANG_none               0xffff
-
-#ifndef ARM7
+#define LANG_none                       0xffff
 #define MAX_languages           7
-#else
-#ifdef EPSON_ARM7
-#define MAX_languages           7
-#else
-#define MAX_languages           7
-#endif
-#endif
 
 #define LANG_lts_ready          0x1
 #define LANG_ph_ready           0x2
@@ -447,22 +408,21 @@ struct dgt_packet {
 #define LANG_both_ready         0x7
 
 
-struct dtpc_code_pages {
+struct  dtpc_code_pages {
+
 	struct  dtpc_code_pages _far     *link;
-	int                              dos_id;
+	int                               dos_id;
 	unsigned char _far               *translation_page;
 
 };
 
-struct dtpc_language_tables {
+struct  dtpc_language_tables    {
 	struct  dtpc_language_tables    _far    *link;
-
 #ifdef MSDOS
 	unsigned int							lang_id;
 #else
 	int                                     lang_id;
-#endif // MSDOS
-
+#endif
 	unsigned char _far *                    lang_ascky;
 	int                                     lang_ascky_size;
 	unsigned int _far *                     lang_reverse_ascky;
@@ -477,23 +437,24 @@ struct dtpc_language_tables {
 #define NULL_LT ((struct dtpc_language_tables _far *)0L)
 
 
-typedef struct language_tables {
-	unsigned char _far *        lang_ascky;
-	unsigned char _far * _far *	lang_arpa;
-	unsigned char _far *        char_map;
-	unsigned char _far *        char_types;
-	unsigned char _far *        char_lower;
-	unsigned char _far *        char_upper;
-	unsigned char _far *        char_feat;
-	unsigned char _far * _far *	type_table;
-	unsigned char _far * _far *	error_table;
+typedef struct language_tables  {
+
+	unsigned char _far *                            lang_ascky;
+	unsigned char _far * _far *     lang_arpa;
+	unsigned char _far *                            char_map;
+	unsigned char _far *                            char_types;
+	unsigned char _far *                            char_lower;
+	unsigned char _far *                            char_upper;
+	unsigned char _far *                            char_feat;
+	unsigned char _far * _far *     type_table;
+	unsigned        char _far * _far *      error_table;
 } LANG_TABLES;
 
-#define P_LANG volatile LANG_TABLES     _far *
+#define P_LANG  volatile        LANG_TABLES     _far *
 
 #define ASCKY_MAP               (*((*lang_tables[lang_curr]).lang_ascky))       
-#define ARPA_MAP                (*((*lang_tables[lang_curr]).lang_arpa))        
-#define CHAR_MAP                (*((*lang_tables[lang_curr]).char_map))
+#define ARPA_MAP                        (*((*lang_tables[lang_curr]).lang_arpa))        
+#define CHAR_MAP                        (*((*lang_tables[lang_curr]).char_map))
 #define CHAR_TYPES              (*((*lang_tables[lang_curr]).char_types))
 #define CHAR_LOWER              (*((*lang_tables[lang_curr]).char_lower))
 #define CHAR_UPPER              (*((*lang_tables[lang_curr]).char_upper))
@@ -506,19 +467,19 @@ typedef struct language_tables {
  * ASYNC change flags ...
  */
 
-#define ASYNC_voice         0x0001
-#define ASYNC_rate          0x0002
-#define ASYNC_period		0x0004
-#define ASYNC_comma         0x0008
-#define ASYNC_rate_delta    0x0010
+#define ASYNC_voice                             0x0001
+#define ASYNC_rate                              0x0002
+#define ASYNC_period                    0x0004
+#define ASYNC_comma                             0x0008
+#define ASYNC_rate_delta                0x0010
 
 /*
  *  phonemic modes ...
  */
 
-#define PHONEME_OFF         0x1		/* not parsing phonemes */
-#define PHONEME_ASCKY       0x2     /* parse type ascky or arpabet */
-#define PHONEME_SPEAK       0x4     /* phonemes are spoken */
+#define PHONEME_OFF                     0x1                     /* not parsing phonemes */
+#define PHONEME_ASCKY           0x2                     /* parse type ascky or arpabet */
+#define PHONEME_SPEAK           0x4                     /* phonemes are spoken */
 
 #ifdef DTEX
 #define VERSIONLEN (80)
@@ -539,10 +500,12 @@ typedef struct language_tables {
 #ifdef MSDOS
 typedef volatile unsigned int _far *DICT_REF;
 typedef volatile S32 DICT_SIZ;
-#else
+#endif
+
+#ifndef MSDOS
 typedef struct dic_entry **DICT_REF;
 typedef unsigned int DICT_SIZ;
-#endif // MSDOS
+#endif
 
 /****************************************************************/
 /*        KERNEL SHARE DATA STRUCTURE DEFINITION                */
@@ -558,165 +521,133 @@ struct share_data {
 /*
  * GL 06/19/1997 use array structure for all dictionary entry data
  */
-	volatile        S32                *fdic_index[MAX_languages];			/* pointer to installed dictionarys */
-	volatile        unsigned char      *fdic_data[MAX_languages];           /* pointer to installed dictionarys */
-	volatile        S32                fdic_entries[MAX_languages];         /*   total entries in dictionarys */
-	volatile        S32                fdic_bytes[MAX_languages];           /*   total entries in dictionarys */
-	volatile        S32                *fdic_fc_entry[MAX_languages];         /*   total entries in dictionarys */
-	volatile        S32                fdic_fc_entries[MAX_languages];         /*   total entries in dictionarys */
+	volatile        unsigned int far     *fdic[MAX_languages];                   /* pointer to installed dictionarys */
+#ifdef MSDOS
+	volatile        long                 fdic_entries[MAX_languages];            /*   total entries in dictionarys */
+#else
+	volatile        S32                  fdic_entries[MAX_languages];            /*   total entries in dictionarys */
+#endif
+	volatile        unsigned int far     *udic[MAX_languages];                   /* pointer to installed dictionarys */
+#ifdef MSDOS
+	volatile        long                 udic_entries[MAX_languages];            /*   total entries in dictionarys */
+#else
+	volatile        S32                  udic_entries[MAX_languages];            /*   total entries in dictionarys */
+#endif
+	volatile        unsigned int far     *adic[MAX_languages];                   /* pointer to installed dictionarys */
+#ifdef MSDOS
+    volatile		long 				 adic_entries[MAX_languages];
+#else
+	volatile        S32                  adic_entries[MAX_languages];             /*   total entries in dictionarys */
+#endif
 
-	volatile        S32                *udic_index[MAX_languages];          /* pointer to installed dictionarys */
-	volatile        unsigned char      *udic_data[MAX_languages];           /* pointer to installed dictionarys */
-	volatile        S32                udic_entries[MAX_languages];         /*   total entries in dictionarys */
-	volatile        S32                udic_bytes[MAX_languages];           /*   total entries in dictionarys */
-	
-	volatile        S32                *adic_index[MAX_languages];          /* pointer to installed dictionarys */
-	volatile        unsigned char      *adic_data[MAX_languages];           /* pointer to installed dictionarys */
-	volatile        S32                adic_entries[MAX_languages];         /*   total entries in dictionarys */
-	volatile        S32                adic_bytes[MAX_languages];           /*   total entries in dictionarys */
-	
-	volatile        S32                *foreigndic_index[MAX_languages];    /* pointer to installed dictionarys */
-	volatile        unsigned char      *foreigndic_data[MAX_languages];     /* pointer to installed dictionarys */
-	volatile        S32                foreigndic_entries[MAX_languages];   /*   total entries in dictionarys */
-	volatile        S32                foreigndic_bytes[MAX_languages];     /*   total entries in dictionarys */
-
-	volatile		DT_HANDLE fdicMapObject[MAX_languages];					// Handle for dictionary mapped object
-	volatile		DT_HANDLE fdicFileHandle[MAX_languages];				// File Handle for mapped dictionary	
-	volatile		LPVOID fdicMapStartAddr[MAX_languages];					// Starting address of mapped dictionary view
-
-	volatile		DT_HANDLE foreigndicMapObject[MAX_languages];			// Handle for dictionary mapped object
-	volatile		DT_HANDLE foreigndicFileHandle[MAX_languages];			// File Handle for mapped dictionary	
-	volatile		LPVOID foreigndicMapStartAddr[MAX_languages];			// Starting address of mapped dictionary view
-
-	short last_preamble_command;																	
 /*
  *  character i/o control ...
  */
 
-//	volatile				DT_SEMAPHORE	print_sem;	/* output sync */
-//	P_RING					in_ring;                    /* character input */
-//	P_RING					out_ring;                   /*   and output */
-//	volatile int			eight_bit;                  /* eight bit escape sequences */
+	volatile        SEMAPHORE                                       print_sem;                                      /* output sync */
+	P_RING                                                                  in_ring;                                                /* character input */
+	P_RING                                                                  out_ring;                                       /*   and output */
+	volatile        int                                                     eight_bit;                                      /* eight bit escape sequences */
 
-	volatile				DT_SEMAPHORE	isa_sem;    /* isa interface interrupt */
-	volatile				DT_SEMAPHORE    flush_sem;  /* flush synchronization */
-	volatile unsigned int   isa_status;					/* status of module on isa bus */
+	volatile        SEMAPHORE                                       isa_sem;                                                /* isa interface interrupt */
+	volatile        SEMAPHORE                                       flush_sem;                                      /* flush synchronization */
+	volatile unsigned int                           isa_status;                                     /* status of module on isa bus */
 /*
  *  current language interprocess pipes ...
  */
-#ifndef SINGLE_THREADED
 	P_PIPE          lts_pipe;               /* lts pipe input */
 	P_PIPE          ph_pipe;                /* ph pipe input */
-#endif
-
 /* GL 04/21/1997  change this for OSF build */
-#if defined (WIN32) || defined _UNIX_LIKE_
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
 	P_PIPE          cmd_pipe;               /* cmd input  */
-#ifndef SINGLE_THREADED
 	P_PIPE          vtm_pipe;               /* vtm input  */
-#endif
 	P_PIPE          sync_pipe;              /* sync input */
 	P_PIPE          buffer_pipe;            /* Used to pass buffers */
 /* MGS 09/08/1997 change this for the osf build */
-#ifdef NEW_TRNASPORT
-	P_PIPE	new_lts_pipe;
-#endif
-
-/* MGS 02/15/2001 for all now */
-//#ifdef WIN32
+#ifdef WIN32
 	// 16jun97 tek bats385 (delay return of "remaining buffers"
 	P_PIPE			buffer_delay_pipe;		/* holding tank for returning buffers */
 	// tek 21nov97 BATS 530 provide a secondary interlock on the
 	// pipe draining process to avoid deadlock
-#ifndef SINGLE_THREADED
 	volatile BOOL	bVtmDrainRequested;		/* EmptyVTMPipe wants the pipe.*/
 	volatile BOOL	bVtmIsReadingPipe;		/* VTM is in the pipe critical section */
 	LPCRITICAL_SECTION	pcsVtmPipeRead;		/* tek 16may97 for atomic read of vtm pkts*/
-#endif // SINGLE_THREADED
-	//#endif
-#endif // defined (WIN32) || defined _UNIX_LIKE_
+#endif
+#endif
 
 /*
  *  language specific pipes and enables ...
  */
 
-	volatile        int		lang_curr;      
-	volatile        int     lang_ready[MAX_languages];
-#ifndef SINGLE_THREADED
-	P_PIPE                  lang_lts[MAX_languages];
-	P_PIPE                  lang_ph[MAX_languages];
-#endif
-	P_LANG                  lang_tables[MAX_languages];
+	volatile        int                     lang_curr;      
+	volatile        int                     lang_ready[MAX_languages];
+	P_PIPE                                  lang_lts[MAX_languages];
+	P_PIPE                                  lang_ph[MAX_languages];
+	P_LANG                                  lang_tables[MAX_languages];
 
 /*
  *  process flush flags ...
  */
 
-	volatile        int		cmd_flush;	/* flush cmd output */
-	volatile int            text_flush;	/* flush text and phones but not commands */
-	volatile        int     halting;    /* panic halt */
-	volatile        int     pause;      /* spc output stalled */
+	volatile        int                                                     cmd_flush;                                      /* flush cmd output */
+	volatile int                                                    text_flush;                                     /* flush text and phones but not commands */
+	volatile        int                                                     halting;                                                /* panic halt */
+	volatile        int                                                     pause;                                          /* spc output stalled */
 #ifdef MSDOS
-	volatile 		int		spc_flush_reset;
-#else
+	volatile 		int												spc_flush_reset;
+#endif
 /*
  *  index control ...
  */
+#ifndef MSDOS
 	volatile        struct spc_packet * spc_pkt_save;
-#ifdef EPSON_ARM7
-	struct spc_packet *g_spc_packet;
-#endif
-//#ifdef WIN32
-#ifndef ARM7
+#ifdef WIN32
 	LPCRITICAL_SECTION	pcsSpcPktSave;	/* tek 6mar97 bats 278 protect this linked list */
 #endif
-//#endif
-#endif // MSDOS
-	volatile	QUEUE_SEMAPHORE	index_pending;	/* indexes waiting for flush */
-	volatile    QUEUE_SEMAPHORE index_active;   /* indexes waiting to print*/
-	volatile    unsigned int    lastindex;      /* last flushed index */
+#endif
+	volatile        QUEUE_SEMAPHORE                         index_pending;                          /* indexes waiting for flush */
+	volatile        QUEUE_SEMAPHORE                         index_active;                           /* indexes waiting to print*/
+	volatile        unsigned int                            lastindex;                                      /* last flushed index */
 
 /*
  *  spc flags ...
  */
 
-	volatile        int					spc_mode;			/* digital or text mode */
-	volatile int                        spc_flush;			/* flush all packets */
+	volatile        int                                                     spc_mode;                                               /* digital or text mode */
+	volatile int                                                    spc_flush;                                              /* flush all packets */
 #ifdef MSDOS
-    volatile		int					spc_ffinish;
-    volatile unsigned int				spc_flush_value;
+    volatile		int												spc_ffinish;
+    volatile unsigned int											spc_flush_value;
 #else
-	volatile        int                 spc_flush_value;	/* mask or search value */
+	volatile        int                                             spc_flush_value;                                /* mask or search value */
 #endif
 
-	volatile        int                 spc_flush_type;     /* style of flush */
-	volatile        QUEUE_SEMAPHORE     spc_pool;           /* free queue */
-	volatile        QUEUE_SEMAPHORE     spc_active;         /* packets queued to the spc */
-	volatile        QUEUE_SEMAPHORE     dgt_pool;           /* free queue */
-	volatile        QUEUE_SEMAPHORE     dgt_active;         /* packets queued to the spc */
+	volatile        int                                                     spc_flush_type;                         /* style of flush */
+	volatile        QUEUE_SEMAPHORE                         spc_pool;                                               /* free queue */
+	volatile        QUEUE_SEMAPHORE                         spc_active;                                             /* packets queued to the spc */
+	volatile        QUEUE_SEMAPHORE                         dgt_pool;                                               /* free queue */
+	volatile        QUEUE_SEMAPHORE                         dgt_active;                                             /* packets queued to the spc */
 
-	volatile        DT_SEMAPHORE        spc_sync;           /* where sync callers block ... */
-	volatile        DT_SEMAPHORE        spc_resume;         /* where spc process blocks for pauses */
-	volatile        DT_SEMAPHORE        spc_dma;                    /* dma0 semaphore */
-	volatile        DT_SEMAPHORE        text_sync;          /* where text to speech waits */
+	volatile        SEMAPHORE                                       spc_sync;                                               /* where sync callers block ... */
+	volatile        SEMAPHORE                                       spc_resume;                                             /* where spc process blocks for pauses */
+	volatile        SEMAPHORE                                       spc_dma;                                                        /* dma0 semaphore */
+	volatile        SEMAPHORE                                       text_sync;                                              /* where text to speech waits */
 #ifdef MSDOS
-	volatile		DT_SEMAPHORE		getc_empty;
+	volatile		SEMAPHORE								getc_empty;
 #endif
 
 /*
  *  misc settings ...
  */
 
-	volatile        unsigned int		modeflag;       /* current running mode */
-	volatile        unsigned int        logflag;        /* current logging mode */
-	volatile        unsigned int        sayflag;        /* how to break up input text */
-	volatile        unsigned int        pronflag;       /* how to say input text */
-	volatile        unsigned int        phoneme_mode;   /* how to interpret user phonemes */
-	volatile        unsigned int        wbreak;         /* generate wbound pauses */
-	volatile        unsigned int        input_timeout;  /*      input character timeout */
-	volatile        int                 volume;			/* current module volume */
-	volatile		int					vol_att;		/* attenuator volume */
-	volatile		int					vol_tone;		/* attenuator volume */
+	volatile        unsigned int                            modeflag;                                       /* current running mode */
+	volatile        unsigned int                            logflag;                                                /* current logging mode */
+	volatile        unsigned int                            sayflag;                                                /* how to break up input text */
+	volatile        unsigned int                            pronflag;                                       /* how to say input text */
+	volatile        unsigned int                            phoneme_mode;                                   /* how to interpret user phonemes */
+	volatile        unsigned int                            wbreak;                                         /* generate wbound pauses */
+	volatile        unsigned int                            input_timeout;                          /*      input character timeout */
+	volatile        int                                                     volume;                                         /* current module volume */
 
 #ifdef DTEX
 	/* things that only the express uses.. */
@@ -727,15 +658,15 @@ struct share_data {
 
 	volatile short int 					l_verbose;
 	volatile short int					power_interval;
-    volatile short int                  sleep_interval;
-	volatile long int					idleseconds;	/* how long we've been idle.. */
-	volatile short int					idleflag;		/* cleared when anything is done */
-	volatile short int					spc_sleeping;	/* spc has been shut down. */
-    volatile short int					spc_waking;		/* the spc is awakened, waiting for speakerdef. */
+        volatile short int                                      sleep_interval;
+	volatile long int					idleseconds;		   /* how long we've been idle.. */
+	volatile short int					idleflag;			   /* cleared when anything is done */
+	volatile short int					spc_sleeping;		   /* spc has been shut down. */
+        volatile short int                                      spc_waking;                         /* the spc is awakened, waiting for speakerdef. */
 
-	volatile unsigned char				version[VERSIONLEN];
-	volatile unsigned char				versionspeak[SPEAKLEN];
-	volatile unsigned short int			sc_flush;       /* single-char flush req. */
+	volatile unsigned char version[VERSIONLEN];
+	volatile unsigned char versionspeak[SPEAKLEN];
+	volatile unsigned short int			sc_flush;              /* single-char flush req. */
 	volatile unsigned short int			dleseq_OK;
 #endif /*DTEX*/
 
@@ -747,39 +678,24 @@ struct share_data {
 #ifdef MSDOS
     volatile short  sprate;
     volatile short  last_voice;
-
-#ifdef SW_VOLUME
-	//eab 10/7/99 re-eng into new code
-/* tek 05aug99
- * items for managing the software implementation of the volume control.
- * these are both linear 0-100 entities. The older "volume" field (above)
- * is also maintained for compatibility (I don't know if anybody uses it)
- */
-volatile unsigned int CurrentVolume;
-volatile unsigned int ToneVolume;
-/* this is the same as CurrentVolume, but in dB (0 to -40) for PH use */
-volatile int CurrentVolumeDB;
-volatile int mtone_running; /* flag to hold flushes until we see them */
-#endif /* SW_VOLUME */
-
 #else  
 	short           last_voice;         /* used by API,VTM,PH */
 	short           sprate;             /* used by API,PH */
-	short           uiCurrentSpeaker;	/* Current speaker,used by API,VTM*/
+	short           uiCurrentSpeaker;  /* Current speaker,used by API,VTM*/
 	DWORD           dwLastPhoneme;      /* used by VTM,PH */
-	U32             uiSampleRate;		/* used by vtm,ph,cmd*/
-	double          SamplePeriod;		/*Used by VTM,SYNC threads*/
-#endif // MSDOS
+	U32             uiSampleRate;      /* used by vtm,ph,cmd*/
+	double          SamplePeriod;     /*Used by VTM,SYNC threads*/
+#endif
 /*
  *  async change flags ...
  */
 
-	volatile int    async_change;		/* async speech change request */
-	volatile int    async_voice;
-	volatile int    async_rate;
-	volatile int    async_period;
-	volatile int    async_comma;
-	volatile int _far *  speaker;      /* current speaker def settings */
+	volatile int                                                            async_change;                           /* async speech change request */
+	volatile        int                                                             async_voice;
+	volatile        int                                                             async_rate;
+	volatile        int                                                             async_period;
+	volatile        int                                                             async_comma;
+	volatile int _far *                                             speaker;                                                /* current speaker def settings */
 /*
  *  quick changes  ...
  */
@@ -798,23 +714,22 @@ volatile int mtone_running; /* flag to hold flushes until we see them */
  *  common iso tables ...
  */
 
-	volatile unsigned char	iso_to_upper[256];
-	volatile unsigned char  iso_to_lower[256];
+	volatile        unsigned char          iso_to_upper[256];
+	volatile unsigned char                 iso_to_lower[256];
 
 /*
  *  language specific user interface tables ...
  */
-	struct dtpc_language_tables k_nlt;
 
-	volatile struct dtpc_language_tables _far	*loaded_languages;
-	volatile unsigned char _far *				ascky;
-	volatile int								ascky_size;
-	volatile unsigned int _far *				reverse_ascky;
-	volatile unsigned char _far *				arpabet;
-	volatile int								arpa_size;
-	volatile int								arpa_case;
-	volatile unsigned char _far * _far *		typing_table;
-	volatile unsigned char _far *   _far *		error_table;
+	volatile struct dtpc_language_tables _far *loaded_languages;
+	volatile unsigned char _far *        ascky;
+	volatile        int                  ascky_size;
+	volatile unsigned int _far *         reverse_ascky;
+	volatile unsigned char _far *        arpabet;
+	volatile int                         arpa_size;
+	volatile int                         arpa_case;
+	volatile unsigned char _far * _far *    typing_table;
+	volatile unsigned char _far *   _far *  error_table;
 	
 #ifdef DTPC2
 /* images of read-only registers */
@@ -847,26 +762,24 @@ volatile int mtone_running; /* flag to hold flushes until we see them */
 
 		volatile int *dbglog;
 #else 
-#ifndef ARM7_NOSWI
 		volatile FILE *dbglog;
 #endif
-#endif // MSDOS
 
 
 #ifdef WIN32
 		volatile unsigned short			ph_reload;
 		volatile unsigned short			ph_group;
 #endif
-
 #ifdef TYPING_MODE
 		volatile BOOL					bInTypingMode;
 #endif //TYPING_MODE
-
 #ifndef MSDOS
 	// tek 20aug98 this is needed so that ls_util_write_pipe can log phonemes
 	PVOID			phTTS;	// should be LPTTS_HANDLE_T, but we can't see that.
 #endif //MSDOS
-	int just_flushed;
+
+	int vol_att;			/* WRAPCOMPAT: output attenuation 0-100 set by TextToSpeechSetVolume (4.6x wrapper, NT/playaud.c) */
+	int vol_tone;			/* WRAPCOMPAT: tone attenuation (4.63 wrapper) */
 };    
 
 /* JDB: merges from DTPC/DTEX with Win95 code 8/16/96 */
@@ -893,14 +806,16 @@ extern struct share_data far *kernel_share;
 // extern void wait_semaphore(SEMAPHORE *);
 #endif  /* #ifdef MSDOS */
 
-#ifndef MSDOS
-#define CODEPAGE                (pKsd_t->code_page)
-#else
-#define CODEPAGE                (KS.code_page)
+#ifdef MSDOS
+#define IN_RING                         (*KS.in_ring)
+#define OUT_RING                        (*KS.out_ring)
+#define IN_RING_MAX                     (IN_RING.size-16)
 
-#define IN_RING                 (*KS.in_ring)
-#define OUT_RING                (*KS.out_ring)
-#define IN_RING_MAX				(IN_RING.size-16)
+#ifdef MSDOS
+#define CODEPAGE                (KS.code_page)
+#else
+#define CODEPAGE                (pKsd_t->code_page)
+#endif
 /*
  *  misc macros ...
  */
@@ -917,6 +832,7 @@ extern struct share_data far *kernel_share;
 /*
  *  queueing routines ...
  */
+
 
 kernel_enqueue(VOID_FP,VOID_FP);
 void _far *kernel_dequeue(VOID_FP);
@@ -943,7 +859,7 @@ gate_entry(P_GATE);
 
 #ifdef MSDOS
 flush_pipe();
-#endif // #ifdef MSDOS
+#endif
 
 #define TICKS_PER_SECOND        100
 
@@ -963,7 +879,7 @@ void _far *malloc();
 void _far *free(VOID_FP);
 unsigned int max_block();
 
-#endif // MSDOS
+#endif
 
 /*
  * character pipe ...
@@ -973,16 +889,17 @@ unsigned int max_block();
 #undef _DEF_PIPES
 #endif
 
-
 #ifdef MSDOS
+
 #define _DEF_PIPES
-P_PIPE create_pipe(int, int);
-write_pipe(P_PIPE, VOID_FP, int);
-read_pipe(P_PIPE, VOID_FP, int);
+P_PIPE  create_pipe(int,int);
+write_pipe(P_PIPE, VOID_FP,int);
+read_pipe(P_PIPE, VOID_FP,int);
 int test_pipe(P_PIPE);
-#else
-//int printf(VOID_FP,);
-#endif // MSDOS
+#ifndef MSDOS
+int printf(VOID_FP,);
+#endif
+#endif
 
 #ifdef WIN32
 #define _DEF_PIPES
@@ -998,47 +915,46 @@ void read_pipe( PIPE *, PIPE_ITEM_T *, UINT );
 void reset_pipe( PIPE * );
 void destroy_pipe( PIPE * );
 */
-#endif // WIN32
+#endif
 
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
 #define _DEF_PIPES
 #include "opthread.h"
 #endif
+#ifdef __linux__
+#define _DEF_PIPES
+#include "opthread.h"
+#endif
+
 
 #ifndef _DEF_PIPES
 #define _DEF_PIPES
 
 /* Pipe function prototypes for OSF1 go here. */
-#ifndef ARM7
-P_PIPE  create_pipe(int,int);
-#endif
-#endif // _DEF_PIPES
 
-#ifndef ARM7
+P_PIPE  create_pipe(int,int);
+
+#endif
 
 #ifndef MSDOS
 #ifndef WIN32
-
 /*
  * over-ride the getc function in cmd_get.c
  */
-#if !defined VXWORKS && !defined _SPARC_SOLARIS_
 #ifdef getc
 #undef getc
 #endif
-
 #define getc    cmd_read_char
 #ifdef putc
 #undef putc
 #endif
-
 #ifdef __linux__
 #define putc(c)      putc(c,stderr)
 #else
 #define putc(c)
-#endif // __linux__
-#endif // !defined VXWORKS && !defined _SPARC_SOLARIS_
+#endif
+
 /* Volume control */
 
 /*
@@ -1055,8 +971,8 @@ P_PIPE  create_pipe(int,int);
 #define set_gpio(x)
 */
 
-#endif // WIN32
-#endif // MSDOS
+#endif
+#endif
 
 /*
  *  ring stuff ..
@@ -1081,12 +997,11 @@ char port_in(int);
 #ifndef DTEX
 set_gpio(int);
 clr_gpio(int);
-#endif // DTEX
-#endif // DTPC2
-#endif // MSDOS
-
+#endif 
+#endif  
+#endif
 #ifdef DTEX
-extern DT_SEMAPHORE isa_port_sem;
+extern SEMAPHORE isa_port_sem;
 #endif /* DTEX */
 
 /*
@@ -1095,34 +1010,34 @@ extern DT_SEMAPHORE isa_port_sem;
 
 #define IO_BASE         0x400
 
-#define ISA_STATUS      (IO_BASE+0x00)   /* posted isa status */
-#define ISA_COMMAND     (IO_BASE+0x00)   /* command data from isa */
+#define ISA_STATUS              (IO_BASE+0x00)                  /* posted isa status */
+#define ISA_COMMAND             (IO_BASE+0x00)                  /* command data from isa */
 
 /* JDB: common code pool merge */
 #ifndef DTPC2
-#define ISA_DO          (IO_BASE+0x80)   /* data out to isa */
-#define ISA_DI          (IO_BASE+0x80)   /* data in from isa */
+#define ISA_DO                  (IO_BASE+0x80)                  /* data out to isa */
+#define ISA_DI                  (IO_BASE+0x80)                  /* data in from isa */
 #endif
 
-#define SPCIO			(IO_BASE+0x100)
+#define SPCIO                   (IO_BASE+0x100)
 #define ISA_INT         (IO_BASE+0x180)
 #define IN_VOL          (IO_BASE+0x200)
-#define DMA_BUFF        (IO_BASE+0x280)
+#define DMA_BUFF                (IO_BASE+0x280)
 
 /* JDB: common code pool merge */
 #ifndef DTPC2
 #define RAM_ENABLE      (IO_BASE+0x300)
-#endif // DTPC2
+#endif
 
-#define		GPIO_VINC    0x02
-#define		GPIO_VDIR    0x04
-#define		GPIO_VCS     0x08
-#define		GPIO_RESET   0x10
-#define		GPIO_STOP    0x20
+#define    GPIO_VINC    0x02
+#define   GPIO_VDIR             0x04
+#define   GPIO_VCS              0x08
+#define    GPIO_RESET   0x10
+#define    GPIO_STOP    0x20
 
-#define ANY_CHANGE       0
-#define LOW_CHANGE       1
-#define HIGH_CHANGE      2
+#define ANY_CHANGE              0
+#define LOW_CHANGE              1
+#define HIGH_CHANGE             2
 
 /*
  *  dictionary load   (return type is to be changed to kernel_share_data far * for MI :MVP)
@@ -1146,5 +1061,4 @@ struct share_data far *get_share();
     _asm    mov     where, ax \
     }
 
-#endif // ARM7
-#endif // kernel_defs
+#endif

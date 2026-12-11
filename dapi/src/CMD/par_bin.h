@@ -1,8 +1,7 @@
 /*
  ***********************************************************************
  *
- *                           Copyright © 
- *    Copyright © 2001 Force Computers Inc. A Solectron company. All rights reserved.
+ *                           Copyright (c)
  *    (c) Digital Equipment Corporation 1996, 1997, 1998. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -30,9 +29,6 @@
  *	Rev	Who		Date		Description
  *	---	-----	-----------	---------------------------------------
  *	001	MGS		05/20/1998	Added BIN_COMP_BREAK state
- *	002	MGS		05/18/2001	VxWorks porting BATS#972
- * 	003	CAB		05/25/2001	Added copyright info
- *	016	MGS		06/19/2001	Solaris Port BATS#972
  */
 
 /* defines for the the binary format */
@@ -132,19 +128,6 @@
 #define BIN_DICT_MISS			0x0040
 
 
-#ifdef _BIGENDIAN_
-#define get_short(ptr) ((U16)\
-                       ((((U8 *)(ptr))[0] << 8)  | \
-                        (((U8 *)(ptr))[1])))
-
-
-#define get_long(ptr) ((U32)\
-                       ((((U8 *)(ptr))[0] << 24)  | \
-                        (((U8 *)(ptr))[1] << 16)  | \
-                        (((U8 *)(ptr))[2] << 8)  | \
-                        (((U8 *)(ptr))[3])))
-
-#else
 #define get_short(ptr) ((U16)\
                        ((((U8 *)(ptr))[1] << 8)  | \
                         (((U8 *)(ptr))[0])))
@@ -155,9 +138,8 @@
                         (((U8 *)(ptr))[2] << 16)  | \
                         (((U8 *)(ptr))[1] << 8)  | \
                         (((U8 *)(ptr))[0])))
-#endif
 
-#ifndef PARSER_DEBUG
+#ifndef DEBUG
 #define  par_copy_return_value(dest,src) memcpy(dest,src,sizeof(return_value_t))
 #endif
 

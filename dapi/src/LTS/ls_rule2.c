@@ -30,12 +30,11 @@
  *
  * Rev	Who		Date			Description                    
  * ---	-----	-----------		---------------------------------------
- * 001	MGS		02/25/2002		Removed unused index code
  *      
  * 
  */
 
-#include "ls_def.h"
+
 /*
  *	Function Name:
  *	ls_rule_add_phone
@@ -58,8 +57,6 @@
  *	Comments:
  *
  */
-
-#if defined ENGLISH || defined GERMAN || defined FRENCH
 void ls_rule_add_phone(PLTS_T pLts_t,int sph, int uph)
 {
 	PHONE	*fp;
@@ -70,7 +67,7 @@ void ls_rule_add_phone(PLTS_T pLts_t,int sph, int uph)
 		pp->p_fp   = fp;
 		fp->p_bp   = pp;
 		pp->p_bp   = &pLts_t->phead;
-//		pp->p_ip   = NULL;		/* No index chain	*/
+		pp->p_ip   = NULL;		/* No index chain	*/
 		pp->p_flag = 0;
 		pp->p_sphone = sph;
 		pp->p_uphone = uph;
@@ -78,4 +75,3 @@ void ls_rule_add_phone(PLTS_T pLts_t,int sph, int uph)
 	}
 	/* return (0); */	/* unused return value */
 }
-#endif

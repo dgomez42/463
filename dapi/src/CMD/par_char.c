@@ -1,8 +1,7 @@
 /*
- ************************************************************************************
+ ***********************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2001 Force Computers Inc. A Solectron company. All rights reserved.
+ *                           Coryright (c)
  *    _ Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,12 +10,12 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
- *************************************************************************************
+ ***********************************************************************
  *    File Name:	par_char.c
  *    Author:
  *    Creation Date:
@@ -27,11 +26,11 @@
  *    ambiguous_char[][] is used in the parser for look ahead to check the
  *    data type ambiguity.
  *
- *************************************************************************************
+ ***********************************************************************
  *    Revision History:
  *
  *	Rev	Who		Date    	Description
- *	---	-----	-----------	----------------------------------------------------------
+ *	---	-----	-----------	-----------------------------------------------
  *	001	MGS		04/12/1999	modify from nchar_types[] of cmd_char.c
  *  002 MGS     06/24/1996	Added types TYPE_punct_some and TYPE_vowel_non_y
  *  003 MGS     06/27/1996	removed - from TYPE_clause
@@ -50,22 +49,16 @@
  *  013 GL		10/11/1996  Add par_illegal_cluster[] table.
  *  014 GL		04/07/1997  For BATS#341
  *                          "y" should be a vowel.
- *  015	MGS		11/13/1997	BATS #520, undid BATS #341, it was wrong
- *  016	MGS		07/09/1998	BATS #710 Fixed the type of ß, it was very wrong
- *  017	MFG		05/29/2001	Included dectalkf.h
- *  018	CAB		06/01/2001	Add Force copyright info
- *  021	MGS		04/11/2002		ARM7 port
+ *	015	MGS		11/13/1997	BATS #520, undid BATS #341, it was wrong
+ *	016	MGS		07/09/1998	BATS #710 Fixed the type of ß, it was very wrong
  */
 
-#include "dectalkf.h"
 #include	"port.h"
 
 #ifndef VOCAL
 #include	"par_def.h"
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif
-const unsigned short parser_char_types[]= {
+
+unsigned short parser_char_types[]= {
 /* dec    hex     printable  char          non-printable char   */
 /* num    num     char       type          description          */
 /*                                                              */
@@ -199,8 +192,8 @@ const unsigned short parser_char_types[]= {
 /*127     7F      		*/	TYPE_any_char,
 /*128     80       		*/	TYPE_any_char,
 /*129     81       		*/	TYPE_any_char,
-/*130     82       		*/	TYPE_any_char,
-/*131     83       		*/	TYPE_any_char|TYPE_white,
+/*130     82       		*/	TYPE_any_char|TYPE_white,
+/*131     83       		*/	TYPE_any_char,
 /*132     84       		*/	TYPE_any_char,
 /*133     85       		*/	TYPE_any_char,	
 /*134     86       		*/	TYPE_any_char,
@@ -334,7 +327,8 @@ const unsigned short parser_char_types[]= {
  *  lower-case folding table ... upper case 8 bit characters are
  *  folded to their lower-case 7 bit equivalents ...
  */
-const unsigned char par_lower[] = {
+
+unsigned char par_lower[] = {
 #include "ls_lower.tab"
 };
 
@@ -343,18 +337,12 @@ const unsigned char par_lower[] = {
  *  lower case ascii is folded to upper and the full eight bits are
  *  kept.
  */
-const unsigned char par_upper[] = {
+
+unsigned char par_upper[] = {
 #include "ls_upper.tab"
 };
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif
 
-#ifdef OS_PALM
-const unsigned char * par_illegal_cluster[] = {
-#else
-const unsigned char * const par_illegal_cluster[] = {
-#endif
+unsigned char *par_illegal_cluster[] = {
 "bn",
 "bt",
 "db",

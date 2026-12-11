@@ -30,7 +30,6 @@
  *
  * 001	MFG		06/17/1998		Copied from l_la_sp1.c
  */
-#include "ls_def.h"
  
  /*
  *	Function Name:	

@@ -3,8 +3,6 @@
  ***********************************************************************
  *
  *                           Copyright (c)
- *	  Copyright © 2002 Fonix Corporation. All rights reserved.
- *	  Copyright © 2000-2001 Force Computers, Inc., a Solectron Company. All rights reserved.
  *    (c) Digital Equipment Corporation 1996, 1997, 1998. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -13,9 +11,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -69,19 +67,19 @@
  *                          they are 'Y' and 'T' respectively 
  *	025	MGS		06/25/1996	Added GM# anf GH#, subroutine callling from the hit or miss of a rule
  *							The subroutine hit/miss (GH/GM) is called before the hit/miss (H/M) rule
- *	026	MGS     07/01/1996	Added rule Macros, syntax p/R##/
+ *	026 MGS     07/01/1996	Added rule Macros, syntax p/R##/
  *	027	MGS		07/10/1996	Added domain dictionary searching to the parser
  *							h/dict_name,matching/hit_action|miss_action/
  *	028	MGS		07/12/1996	Added word state w/matching/
- *	029	MGS     07/19/1996	Fixed a bug with sets and more than 1 match
+ *	029 MGS     07/19/1996	Fixed a bug with sets and more than 1 match
  *                          the length was returned wrong
- *	030	MGS     07/23/1996	Fixed another bug with sets and multiple matching
+ *	030 MGS     07/23/1996	Fixed another bug with sets and multiple matching
  *                          the character matched before the min was always the first chracter
  *                          not the following characters 
  *	031	MGS		07/26/1996	Updated to use the binary rule file
  *	032	MGS		07/26/1996	Moved the rule file to par_rule.c and added extern's for the variables
  *	033	MGS		07/29/1996	Cleaned up and added missing headers
- *	034	MGS     08/06/1996  Fixed a bug in set matching involving a set that matches nothing
+ *	034 MGS     08/06/1996  Fixed a bug in set matching involving a set that matches nothing
  *                          a thing that has no length but is successful at matching that
  *                          thing.  it used to return a failure, but now it succeedes.
  *	035	MGS		08/08/1996	Added new indexing code, affected functions
@@ -99,7 +97,7 @@
  *	039	GL		02/08/1997	Added STATUS_STATE and releated code.
  *	040	GL		04/21/1997	BATS#357  Add the code for __osf__ build 
  *	041	GL		04/21/1997	BATS#360  remove spaces before "#define" or "#if" 
- *	042	TQL		05/02/1997	Removed form-feed characters.  Needed for stipper to work properly.
+ *	042 TQL		05/02/1997	Removed form-feed characters.  Needed for stipper to work properly.
  *	043	MGS		08/22/1997	BATS #449 (long words)
  *	044	MGS		09/24/1997	BATS#469 Fix for NWS parser problem
  *	045	MGS		04/06/1998	Fixed problem with macro state
@@ -110,23 +108,12 @@
  *							the compound noun breaker code to be capatilized 
  *	050	MGS		06/15/1998	Made the compound breaker put a - between the words so lts 
  *							could put the compound noun markers there.
- *	051	ETT		10/12/1998	Added some linux stuff, changes for data union change
+ *	051 ETT		10/12/1998	Added some linux stuff, changes for data union change
  *							in compnoun.h
  *	052	MGS		11/09/1998	Added debug 8200 code for rules tested
- *	053	MGS		03/03/1998	BATS 874 fixed word state 
+ *	053	MGS		03/03/1998  BATS 874 fixed word state 
  *	054	MGS		06/02/1999	BATS 895 Fixed problem with spanish phone numbers with 9 
  *	055	MGS		10/14/1999	BATS#900 Fixed indexing in spanish phone numbers
- *	056	MGS		04/05/2000	fixed problem with "this is com2" pronounced as "this is c om 2" with indexing
- *	057	NAL		06/12/2000	Warning removal
- *	058	CAB		10/16/2000	Changed copyright info
- *	059	MFG		12/21/2000	fixed Windows CE warning 
- *	060	MFG		01/16/2001	omited Wince 300 from Windows CE warning 
- *  061	MGS		05/09/2001	Some VxWorks porting BATS#972
- *  062	MGS		05/21/2001	More VxWorks porting BATS#972
- * 	063	MGS		06/19/2001	Solaris Port BATS#972
- *	064	MGS		02/22/2002	Added Abbreviation processing
- *	065	MGS		04/11/2002	ARM7 port
- *	066	CAB		05/20/2002	Removed warning by typecast
  */
 
 /*
@@ -142,11 +129,7 @@
  *          set operations like intersection and union deletion addition 
  *											
  */
-
-#include "dectalkf.h"
-
 #ifndef PARSER_STANDALONE_DEBUG
-#include "port.h"
 
 #ifdef WIN32
 #include <windows.h>
@@ -157,35 +140,20 @@
 #ifdef __osf__
 #include "tts.h"
 #endif
-#if defined _UNIX_LIKE_
-#include <stdlib.h>
+#ifdef __linux__
 #include "tts.h"
 #endif
-#ifdef ARM7
-#ifndef OS_PALM
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
-#endif //OS_PALM
-#include "tts.h"
-#endif
-
-void cm_util_flush_init(LPTTS_HANDLE_T); // NAL warning removal
 
 #endif /* PARSER_STANDALONE_DEBUG */
 
 #ifdef PARSER_STANDALONE_DEBUG
-#if !defined OS_PALM && !defined CASIO_SH3
 #include <stdio.h>
-#endif
-#ifndef OS_PALM
 #include <stdlib.h>
 #include <string.h>
-#endif //OS_PALM
 #include <limits.h>
 
 #if defined (WIN32) && defined (PRINTFDEBUG)
-#include "dbgwins.h"
+#include		"dbgwins.h"
 #define printf WINprintf
 #endif 
 
@@ -200,6 +168,7 @@ struct kernel_share
 #ifdef TIMING
 #include <time.h>
 #endif
+
 
 typedef struct kernel_share *PKSD_T;	
 typedef struct kernel_share KSD_T;
@@ -216,14 +185,7 @@ PKSD_T pKsd_t;
 
 #else    /* #ifdef PARSER_STANDALONE_DEBUG */
 
-#ifdef VXWORKS
-#include <ctype.h>
-#endif
-
-#ifndef OS_PALM
-#include <stdlib.h>
 #include <string.h>
-#endif //OS_PALM
 #include <limits.h>
 
 #include "defs.h"
@@ -238,54 +200,48 @@ PKSD_T pKsd_t;
 #endif
 
 #include "cm_data.h"
-#endif // PARSER_STANDALONE_DEBUG
+#endif
 
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
 
 //#define DISPLAY_RULES_HIT
-//#define PARSER_DEBUG       
+//#define DEBUG       
 //#define LOOK_DEBUG
 //#define DIGIT_DEBUG
 //#define INDEX_DEBUG
 //#define NEW_DEBUG
 //#define DEBUG_RULES
 
+
+
 /* the externs from the rule table */
-extern const int num_rule_sections;
-extern const int rule_sections[];
-extern const int num_rules;
-extern const int rule_index_table[];
-extern const unsigned char rule_data_table[];
-extern const dict_pointers_t dict_point[];
-extern const int dict_index_table[];
-extern const unsigned char dict_data_table[];
+extern int num_rule_sections;
+extern int rule_sections[];
+extern int num_rules;
+extern int rule_index_table[];
+extern unsigned char rule_data_table[];
+extern dict_pointers_t dict_point[];
+extern int dict_index_table[];
+extern unsigned char dict_data_table[];
 
 /* from par_char.c */
-
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif
-extern const unsigned short parser_char_types[];
-extern const unsigned char par_lower[];
-extern const unsigned char par_upper[];
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif
-
+extern unsigned short parser_char_types[];
+extern unsigned char par_lower[];
+extern unsigned char par_upper[];
 
 #ifdef GERMAN_COMPOUND_NOUNS
 /* from comp_dict.h or comp_dummy.h */
-extern const int noun_num_character_in_mapping;
-extern const int noun_character_mapping_table[];
-extern const int noun_number_of_conjunctions;
-extern const comp_noun_conjunction noun_conjunction[];
-extern const int noun_index_table[];
-extern const char noun_data_table[];
+extern int noun_num_character_in_mapping;
+extern int noun_character_mapping_table[];
+extern int noun_number_of_conjunctions;
+extern comp_noun_conjunction noun_conjunction[];
+extern int noun_index_table[];
+extern char noun_data_table[];
 #endif
 
-const unsigned int char_type_table[16] = {
+unsigned int char_type_table[16] = {
 	TYPE_null,
 	TYPE_alpha_num,
 	TYPE_alpha,
@@ -303,39 +259,6 @@ const unsigned int char_type_table[16] = {
 	TYPE_white,
 	TYPE_digit
 };
-
-#ifdef UNDER_CE
-#if	(UNDER_CE == 200) || (UNDER_CE == 211)
-_stricmp(const char *, const char *);
-#endif
-#endif
-
-/* ******************************************************************
- *      Function Name:_stricmp()
- *
- *      Description: 
- *
- *      Arguments:
- *
- *      Return Value: int
- *
- *      Comments:
- *
- * *****************************************************************/
-#if defined VXWORKS || defined ARM7
-int _stricmp(const char *string1, const char *string2)
-{
-	int cnt;
-
-	for (cnt = 0; cnt < ((int)strlen(string1)); cnt++) 
-	{
-		if (toupper(string1[cnt]) != toupper(string2[cnt]))	return 1;
-	}
-	if (cnt != ((int)strlen(string2)))		return 1;
-	return 0;
-}
-#endif
-
 
 /* function prototypes */ 
 int par_match_set(unsigned char *current_rule,
@@ -368,7 +291,7 @@ int par_match_standard(unsigned char *current_rule,
 					   preturn_value_t ret_value,
 					   int lookahead,
 					   int break_on_min_match);
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 void par_copy_return_value(preturn_value_t dest, 
 						   preturn_value_t src);
 #endif
@@ -666,11 +589,7 @@ void ERROR_func2(unsigned char *current_rule,
 	return;
 }
 
-#ifdef OS_PALM
-const void (*(perform_action_funcs[0x20]))(unsigned char *current_rule,
-#else
-const void (*const(perform_action_funcs[0x20]))(unsigned char *current_rule,
-#endif
+void (*(perform_action_funcs[0x20]))(unsigned char *current_rule,
 									 unsigned char *input_array,
 									 unsigned char *output_array,
 									 pindex_data_t input_indexes,
@@ -755,22 +674,11 @@ void par_print_output(unsigned char *output_array,
 					  pindex_data_t output_indexes);
 int par_read_input(unsigned char *input_array); 
 
-/* ******************************************************************
- *      Function Name: main()
- *
- *      Description: 
- *
- *      Arguments:
- *
- *      Return Value: int
- *
- *      Comments: It is here for the testing only version of the text parser
- *
- * *****************************************************************/
+/* this is the main function. it is here for the testing only version of the text parser */
 int main(void)
 {
 	unsigned char input_array[PAR_MAX_INPUT_ARRAY];			/* the input array */
-	unsigned char new_input_array[PAR_MAX_INPUT_ARRAY];		/* the input array */
+	unsigned char new_input_array[PAR_MAX_INPUT_ARRAY];			/* the input array */
 	unsigned char output_array[PAR_MAX_OUTPUT_ARRAY];		/* the ouput array */
 	unsigned char dict_hit_array[PAR_MAX_INPUT_ARRAY];		/* the dictionar hit array */
 	index_data_t input_indexes[PAR_MAX_INPUT_ARRAY];
@@ -796,7 +704,7 @@ int main(void)
 	pKsd_t->lang_curr=0xAAAAAAAA;
 	
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering	\n");
 #endif
 	memset(input_indexes,0,PAR_MAX_INPUT_ARRAY*sizeof(index_data_t));
@@ -855,7 +763,7 @@ int main(void)
 #ifndef NO_PRINT
 		par_print_output(output_array,output_indexes);						/* print the results of the matching */
 #endif
-#endif // SINGLE_PRINT
+#endif
 		
 		memset(input_array,0,PAR_MAX_INPUT_ARRAY);
 		memset(new_input_array,0,PAR_MAX_INPUT_ARRAY);
@@ -872,7 +780,7 @@ int main(void)
 #ifndef NO_PRINT
 		par_print_output(output_array,output_indexes);						/* print the results of the matching */
 #endif
-#endif // SINGLE_CALL
+#endif
 		memset(new_input_array,0,PAR_MAX_INPUT_ARRAY);
 		memset(input_indexes,0,PAR_MAX_INPUT_ARRAY*sizeof(index_data_t));
 		memset(new_input_indexes,0,PAR_MAX_INPUT_ARRAY*sizeof(index_data_t));
@@ -886,7 +794,7 @@ int main(void)
 	fprintf(stderr,"difference =%d\n",end-start);
 	fprintf(stderr,"seconds =%6.3f\n",(double)(end-start) / CLOCKS_PER_SEC);
 #endif
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving main\n");
 #endif
 	return(0);
@@ -895,18 +803,18 @@ int main(void)
 int par_read_input(unsigned char *input_array)	/* read input from the keyboard */
 /* this is temporary */
 {
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_read_input\n");
 #endif
 	if ((fgets(input_array,PAR_MAX_INPUT_ARRAY-1,stdin))==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_read_input 0\n");
 #endif
 		return(0);
 	}
 	input_array[strlen(input_array)-1]='\0';
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_read_input 1\n");
 #endif
 	return(1);
@@ -936,11 +844,10 @@ void par_print_output(unsigned char *output_array,pindex_data_t output_indexes)	
 	printf("\n");
 #endif
 #endif	
-}
-
-/* ******************************************************************
+}		                
+/*
  *	Function Name:
- *		par_initialize_variables()
+ *		par_initialize_variables
  *
  *	Description:
  *		this function initializes the input and output arrays
@@ -951,29 +858,29 @@ void par_print_output(unsigned char *output_array,pindex_data_t output_indexes)	
  *		I/O		unsigned char *dict_hit_array	the dictionary hit array
  *
  *	Return Value:
- *		void
+ *		None.
  *
  *	Comments:
  *
- * *****************************************************************/
+ */
 /* initialize the input and output arrays used in the matching */
-void par_initialize_variables(unsigned char *input_array, unsigned char *output_array, unsigned char *dict_hit_array)
+void par_initialize_variables(unsigned char *input_array,unsigned char *output_array, unsigned char *dict_hit_array)
 {
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_initialize_variables\n");
 #endif
 	memset(input_array,0,PAR_MAX_INPUT_ARRAY);
 	memset(output_array,0,PAR_MAX_OUTPUT_ARRAY);
 	memset(dict_hit_array,0,PAR_MAX_INPUT_ARRAY);
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_initialize_variables\n");
 #endif
 }                             
 #endif /* #ifdef PARSER_STANDALONE_DEBUG */
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_initialize_arrays()
+ *		par_initialize_arrays
  *
  *	Description:	
  *		This function initializes the temporary matching arrays for shuffle
@@ -982,26 +889,25 @@ void par_initialize_variables(unsigned char *input_array, unsigned char *output_
  *		INPUT/OUTPUT	match_arrays	the structure of arrays for shuffle
  *
  *	Return Value:
- *		void
+ *		none
  *
  *	Comments:
  *
- * *****************************************************************/
+ */
 __inline void par_initialize_arrays(pmatch_arrays_t match_arrays)
 {                               
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_initialize_arrays\n");
 #endif
 	memset(match_arrays,0,sizeof(match_arrays_t));
-
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_initialize_arrays\n");
 #endif
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_process_input()
+ *		par_process_input
  *
  *	Description:
  *		this is the top level text processing function in the matching
@@ -1024,7 +930,7 @@ __inline void par_initialize_arrays(pmatch_arrays_t match_arrays)
  *		This function currently does not check for overrunning the output array with data
  *		
  *
- * *****************************************************************/
+ */ 
 #ifdef PARSER_STANDALONE_DEBUG
 preturn_value_t par_process_input(PKSD_T pKsd_t,
 #else
@@ -1060,7 +966,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 #endif
 	U8 *		 		current_rule;	/* a pointer to the current rule */
 #if (defined DISPLAY_RULES_HIT) || !(defined PARSER_STANDALONE_DEBUG)
-	unsigned int		current_rule_R_value=0;
+	unsigned int		current_rule_R_value;
 #endif
 	int 				cur_rule_next_hit;
 	int					cur_rule_next_miss;
@@ -1091,7 +997,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 	pKsd_t=phTTS->pKernelShareData;
 #endif
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_process_input\n");
 #endif
 	new_ret.input_pos=ret_value->input_pos+ret_value->input_offset;	
@@ -1110,9 +1016,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 	
 	if (rule>num_rule_sections)
 	{
-#ifndef ARM7_NOSWI
 		printf("par_process_input; no such rule section %d\n",rule);
-#endif
 		strcpy(output_array,"Invalid rule section. ");
 		return(ret_value);
 	}
@@ -1121,9 +1025,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 	input_length=strlen(input_array);
 	
 	strcpy(new_input,input_array);
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	memcpy(new_input_indexes,input_indexes,input_length*sizeof(index_data_t));
-#endif
 	
 	input_length=(input_length*2)/3; /* input_length * 2/3 */
 	/* copy the input array to a temporary location for hit next rules */
@@ -1150,7 +1052,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 		current_rule=NULL;                     
 		current_rule_number=rule_sections[rule];
 		last_rule_was_hit=0;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		par_print_rule_error("par_process_input;1 the input is",new_input,new_ret.input_pos+new_ret.input_offset);
 		par_print_rule_error("par_process_input;1 the output is",output_array,new_ret.output_pos+new_ret.output_offset);
 #endif
@@ -1167,10 +1069,9 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 			/* MGS commented out for speed */
 			//			par_initialize_arrays(match_array);
 //			memset(match_array->array_lengths,0,sizeof(match_array->array_lengths));
-			// CAB	05/20/02	Removed warnings by typecast
-			current_rule=(unsigned char*)&(rule_data_table[(rule_index_table[current_rule_number])]); /* this line will change for the new rule tables */
+			current_rule=&(rule_data_table[rule_index_table[current_rule_number]]); /* this line will change for the new rule tables */
 			rule_p=0;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			par_print_rule_error("par_process_input;2 the input is",new_input,new_ret.input_pos+new_ret.input_offset);
 			par_print_rule_error("par_process_input;2 the output is",output_array,new_ret.input_pos+new_ret.output_offset);
 #endif
@@ -1213,9 +1114,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 // 					current_rule_number=(*((U16 *)(current_rule+2)));
 					continue;
 				default:
-#ifndef ARM7_NOSWI
 					printf("special rule value is out of range\n");
-#endif
 					break;
 				}
 				break;
@@ -1248,7 +1147,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 			/* check the language tag */
 			/* get the language flag */
 			rule_modes=(U32 *)(current_rule+rule_p);
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("the language flag is 0x%08X\n",*rule_modes);
 #endif
 			/* check the language flag against the kernel langauge flag for the correct langauage */
@@ -1261,7 +1160,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 				continue;
 			}                                          
 			/* check the rule mode here */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("the mode flag is 0x%08X\n",rule_modes[1]);
 #endif
 			/*	044	MGS		09/24/1997	BATS#469 Fix for NWS parser problem */
@@ -1279,39 +1178,29 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 			rule_p+=8;
 			if ((current_value & (BIN_DICT_HIT | BIN_DICT_MISS)))
 			{
-				if ((current_value & BIN_DICT_HIT) && (current_value & BIN_DICT_MISS) &&
-					(dict_hit_array[new_ret.input_pos+new_ret.input_offset]==DICT_ABBREV_VALUE))
+				if ((current_value & BIN_DICT_HIT) && 
+					(dict_hit_array[new_ret.input_pos+new_ret.input_offset]!=DICT_MISS_VALUE))
 				{
-#ifdef PARSER_DEBUG
-					printf("processing rule because of dictionary ABBREV on the word\n");
-#endif			
+#ifdef DEBUG
+					printf("processing rule because of dictionary HIT on the word\n");
+#endif				
 				}
 				else
-				{	
-					if ((current_value & BIN_DICT_HIT) && 
-						(dict_hit_array[new_ret.input_pos+new_ret.input_offset]!=DICT_MISS_VALUE))
+				{
+					if ((current_value & BIN_DICT_MISS) && 
+						(dict_hit_array[new_ret.input_pos+new_ret.input_offset]==DICT_MISS_VALUE))
 					{
-#ifdef PARSER_DEBUG
-						printf("processing rule because of dictionary HIT on the word\n");
-#endif				
+#ifdef DEBUG
+						printf("processing rule because of dictionary MISS on the word\n");
+#endif
 					}
 					else
 					{
-						if ((current_value & BIN_DICT_MISS) && 
-							(dict_hit_array[new_ret.input_pos+new_ret.input_offset]==DICT_MISS_VALUE))
-						{
-#ifdef PARSER_DEBUG
-							printf("processing rule because of dictionary MISS on the word\n");
-#endif
-						}
+						current_rule_number++;
+						if (current_rule_number>=num_rules)		
+							done=1;
 						else
-						{
-							current_rule_number++;
-							if (current_rule_number>=num_rules)		
-								done=1;
-							else
-								done= -1;
-						}
+							done= -1;
 					}
 				}
 			} /* if (current_rule->dict_flag!=UNSET_PARAM) */
@@ -1391,15 +1280,13 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 #ifndef PARSER_STANDALONE_DEBUG
 			if (DT_DBG(CMD_DBG,0x0200))
 			{
-#ifndef ARM7_NOSWI
 				printf("rule number is R%d\n",current_rule_R_value);
-#endif
 				//par_print_rule_error("input before match",new_input,new_ret.input_pos+new_ret.input_offset);
 			}
 #endif
 
 			
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			par_print_rule_error("par_process_input; before par_match_rule",current_rule,new_ret.rule);
 #endif
 			
@@ -1441,7 +1328,11 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 				       ((new_input[temp+1]=='\0') || 
 				        (parser_char_types[new_input[temp+1]] & (TYPE_white))!=0)) ||
 				      (((parser_char_types[output_array[new_ret.output_pos+new_ret.output_offset-1]] & (TYPE_white))!=0) &&
-					   /*((parser_char_types[new_input[temp]] & (TYPE_white))==0) && */ (do_not_copy_next_word=1))					 
+					   /*((parser_char_types[new_input[temp]] & (TYPE_white))==0) && */ (do_not_copy_next_word=1))
+					 
+					 
+					 
+					 
 					 ))
 
 
@@ -1516,9 +1407,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 #ifndef PARSER_STANDALONE_DEBUG
 					if (DT_DBG(CMD_DBG,0x0010))
 					{
-#ifndef ARM7_NOSWI
 						printf("Rule hit:R%d\n",current_rule_R_value);
-#endif
 					}
 #endif
 #ifdef DISPLAY_RULES_HIT
@@ -1535,18 +1424,15 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 					printf("the rule hit was R%d\n",current_rule_R_value);
 #endif
 
-#endif // DISPLAY_RULES_HIT
+#endif
 					 
-/* ****************************** NOT USED **************************/
 #if 0
 					if (((parser_char_types[output_array[new_ret.output_pos+new_ret.output_offset-1]] & (TYPE_white))!=0) &&
 					   ((temp1 & (TYPE_white))==0))
 					{
 						do_not_copy_next_word=1;
 					}
-#endif // 0
-/* *****************************************************************/
-
+#endif
 					if (cur_rule_copy_hit!=-1)
 					{
 						last_rule_was_hit=1;
@@ -1562,7 +1448,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 						output_size=new_ret.output_offset-save_ret.output_offset;
 						if (output_size>input_size)
 						{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							printf("par_process_input;the output is larger than the input\n");
 #endif
 							size_diff=output_size-input_size;
@@ -1577,8 +1463,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 							{
 								memcpy(new_input+(save_ret.input_pos+save_ret.input_offset-size_diff),output_array+(save_ret.output_offset+save_ret.output_pos),output_size);
 								/* copy the index data */
-								// MGS 04/05/2000 fixed problem with "this is com2" pronounced as "this is c om 2" with indexing
-								par_copy_index_list(new_input_indexes,(save_ret.input_pos+save_ret.input_offset-size_diff),output_indexes,(save_ret.output_offset+save_ret.output_pos),output_size);
+								par_copy_index_list(new_input_indexes,(save_ret.input_pos+save_ret.input_pos-size_diff),output_indexes,(save_ret.output_offset+save_ret.output_pos),output_size);
 								/* hit_ret.input_offset+=size_diff; */
 								new_ret.input_offset=save_ret.input_offset-size_diff;
 								new_ret.output_offset=save_ret.output_offset;
@@ -1590,7 +1475,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 								for (i=strlen(new_input)+size_diff;i>j;i--)
 								{
 									k=i-size_diff;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 									printf("process_input;copying new_input[%d]%c(%0X)=new_input[%d]%c(%0X)\n",i,new_input[i],new_input[i],k,new_input[k],new_input[k]);
 #endif
 									new_input[i]=new_input[k];
@@ -1599,7 +1484,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 									
 								}
 								new_input_diff+=size_diff;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 								par_print_rule_error("111 input",new_input,new_ret.input_pos+new_ret.input_offset);
 								par_print_rule_error("111 output",output_array,new_ret.output_pos+new_ret.output_offset);
 #endif
@@ -1611,7 +1496,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 								new_ret.input_offset=save_ret.input_offset;
 								new_ret.output_offset=save_ret.output_offset;
 							}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							par_print_rule_error("222 input",new_input,new_ret.input_pos+new_ret.input_offset);
 							par_print_rule_error("222 output",output_array,new_ret.output_pos+new_ret.output_offset);
 #endif
@@ -1624,7 +1509,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 						{
 							if (input_size==output_size)
 							{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 								printf("par_process_input;the output is the same size as the input\n");
 #endif              
 								/* overwrite the input with the output */
@@ -1636,7 +1521,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 							} /* if (input_size==output_size) */
 							else
 							{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 								printf("par_process_input;the output is smaller than the input\n");
 #endif                                   
 								/* 
@@ -1714,7 +1599,7 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 			*/
 			if ((current_rule_number>=num_rules) || (current_rule_number<0))
 				done=1;         
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("process_input done = %d\n",done);
 #endif
 			
@@ -1745,15 +1630,15 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
 	
 	ret_value->input_offset=new_ret.input_offset-new_input_diff;	 /* the offsets are the change from the current pos */
 	ret_value->output_offset=new_ret.output_offset; /* so add the values to the callers offsets */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_process_input\n");
 #endif
 	return(ret_value);
 }                       
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_get_return_level()
+ *		par_get_return_level
  *
  *	Description:
  *		this function gets a value out of the return_rule array
@@ -1764,19 +1649,18 @@ preturn_value_t par_process_input(PKSD_T pKsd_t,
  *		INPUT	short   current_rule_number		the_rule_number that is being processed now
  *
  *	Return Value:
- *		#ifdef PARSER_DEBUG
- *			int		the rule number to process next
- *		#else
- *			_inline int
+ *		short		the rule number to process next
  *
  *	Comments:                       
  *		This function checks for no data in the array
  *			on a underflow condition the return value is the current rule number plus one
  *		
  *
- * *****************************************************************/
-#ifdef PARSER_DEBUG
-int par_get_return_level(int *return_rule, int *return_level, int current_rule_number)
+ */
+#ifdef DEBUG
+int par_get_return_level(int *return_rule,
+						   int *return_level,
+						   int current_rule_number)
 {
 	if (*return_level>0)
 	{   
@@ -1800,17 +1684,14 @@ __inline int par_get_return_level(int *return_rule,
 	}
 	else
 	{
-#ifndef ARM7_NOSWI
 		printf("par_get_return_level;no place to go to, going to next rule %d\n",current_rule_number);
-#endif
 		return(current_rule_number+1);
 	}
 }
-#endif // PARSER_DEBUG
-
-/* ******************************************************************
+#endif
+/*
  *	Function Name:
- *		par_set_return_level()
+ *		par_set_return_level
  *
  *	Description:
  *		this function places a value into the return_rule array 
@@ -1821,26 +1702,28 @@ __inline int par_get_return_level(int *return_rule,
  *		INPUT	short   go_rule					The value to save in the retrun_rule array
  *
  *	Return Value:
- *		void
+ *		None
  *
  *	Comments:                       
  *		This function checks for data overflow in the array
  *		
  *
- * *****************************************************************/
-#ifdef PARSER_DEBUG
-void par_set_return_level(int *return_rule, int *return_level, int go_rule)
+ */
+#ifdef DEBUG
+void par_set_return_level(int *return_rule,
+						  int *return_level,
+						  int go_rule)
 {
 	if (*return_level<PAR_MAX_RETURN_LEVEL)
 	{
-		//#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("par_set_return_level;saving rule %d in level %d\n",go_rule,*return_level);
-		//#endif
+#endif
 		return_rule[(*return_level)++]=go_rule;
 	}
 	else
 	{
-		//#ifdef PARSER_DEBUG
+		//#ifdef DEBUG
 		printf("par_set_return_level;too many levels of gorets throwing away %d\n",go_rule);
 		//#endif
 	}
@@ -1856,14 +1739,12 @@ __inline void par_set_return_level(int *return_rule,
 	}
 	else
 	{
-#ifndef ARM7_NOSWI
 		printf("par_set_return_level;too many levels of gorets throwing away %d\n",go_rule);
-#endif
 	}
 }
-#endif // PARSER_DEBUG
+#endif
 
-/* ******************************************************************
+/*
  *	Function Name:
  *		par_copy_index_list
  *
@@ -1878,49 +1759,43 @@ __inline void par_set_return_level(int *return_rule,
  *		INPUT	short			 length			The number of entries to copy
  *
  *	Return Value:
- *		void
+ *		None
  *
  *	Comments:                       
  *		
  *
- * *****************************************************************/
-#ifdef PARSER_DEBUG
+ */
+#ifdef DEBUG
 void par_copy_index_list(pindex_data_t dest_index,
 						 int		   dest_pos,
 						 pindex_data_t src_index,
 						 int		   src_pos,
 						 int		   length)
 {
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	//	int i;
 	memcpy(dest_index[dest_pos].index,src_index[src_pos].index,length*sizeof(index_data_t));
 	//	for (i=0;i<length;i++)
 	//	{
 	//		par_copy_index(dest_index,dest_pos+i,src_index,src_pos+i);
 	//	}
-#endif
 }
-#else // PARSER_DEBUG
+#else
 __inline void par_copy_index_list(pindex_data_t dest_index,
 								  int		    dest_pos,
 								  pindex_data_t src_index,
 								  int		    src_pos,
 								  int		    length)
 {
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	//	int i;
 	memcpy(dest_index[dest_pos].index,src_index[src_pos].index,length*sizeof(index_data_t));
 	//	for (i=0;i<length;i++)
 	//	{
 	//		par_copy_index(dest_index,dest_pos+i,src_index,src_pos+i);
 	//	}
-#else
-;
-#endif // ARM7
 }
-#endif // PARSER_DEBUG
+#endif
 
-/* ******************************************************************
+/*
  *	Function Name:
  *		par_copy_index
  *
@@ -1934,39 +1809,33 @@ __inline void par_copy_index_list(pindex_data_t dest_index,
  *		INPUT	short			 src_pos		The source position in src_index
  *
  *	Return Value:
- *		void
+ *		None
  *
  *	Comments:                       
  *		
  *
- * *****************************************************************/
-#ifdef PARSER_DEBUG
+ */
+#ifdef DEBUG
 void par_copy_index(pindex_data_t dest_index,
 					int			  dest_pos,
 					pindex_data_t src_index,
 					int		  src_pos)
 {
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	memcpy(dest_index[dest_pos].index,src_index[src_pos].index,sizeof(index_data_t));
-#endif
 }
-#else // PARSER_DEBUG
+#else
 __inline void par_copy_index(pindex_data_t dest_index,
 							 int		   dest_pos,
 							 pindex_data_t src_index,
 							 int		   src_pos)
 {
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	memcpy(dest_index[dest_pos].index,src_index[src_pos].index,sizeof(index_data_t));
-#else
-;
-#endif
 }
-#endif // PARSER_DEBUG
+#endif
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_is_index_set()
+ *		par_is_index_set
  *
  *	Description:
  *		this function checks to see if thewre is an index marker in indexes at
@@ -1983,35 +1852,32 @@ __inline void par_copy_index(pindex_data_t dest_index,
  *	Comments:                       
  *		
  *
- * *****************************************************************/
-#ifdef PARSER_DEBUG
-int par_is_index_set(pindex_data_t indexes, int pos)
+ */
+#ifdef DEBUG
+int par_is_index_set(pindex_data_t indexes,
+					   int pos)
 {
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	if (indexes[pos].index[0]!=0 || indexes[pos].index[1]!=0 || indexes[pos].index[2]!=0)
 	{
 		return(1);
 	}
-#endif
 	return(0);
 }
 #else
 __inline int par_is_index_set(pindex_data_t indexes,
 								int pos)
 {
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 	if (indexes[pos].index[0]!=0 || indexes[pos].index[1]!=0 || indexes[pos].index[2]!=0)
 	{
 		return(1);
 	}
-#endif
 	return(0);
 }
-#endif // PARSER_DEBUG
+#endif
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_match_rule()
+ *		par_match_rule
  *
  *	Description:  
  *		This function does all the work for matching one action state. 
@@ -2034,14 +1900,19 @@ __inline int par_is_index_set(pindex_data_t indexes,
  *	Comments:
  *		this function is recursive.
  *
- * ******************************************************************/
-void par_match_rule(unsigned char *current_rule, int state,
-					unsigned char *input_array, unsigned char *output_array,
-					pindex_data_t input_indexes, pindex_data_t output_indexes,
-					pmatch_arrays_t match_array, preturn_value_t ret_value, int dict_state_flag)
+ */
+void par_match_rule(unsigned char *current_rule,
+					int state,
+					unsigned char *input_array,
+					unsigned char *output_array,
+					pindex_data_t input_indexes,
+					pindex_data_t output_indexes,
+					pmatch_arrays_t match_array,
+					preturn_value_t ret_value,
+					int dict_state_flag)
 {
 	
-	//	int end_marker=End_Is_Slash;		/* used to store the end of state marker for comparison */
+	//	int end_marker=End_Is_Slash;			/* used to store the end of state marker for comparison */
 	return_value_t	new_ret;				/* the return_value data */
 	int new_operation=BIN_END_OF_RULE;		/* the current_operation */
 	int num_chars_matched=0; 				/* the number of characters matched by par_match_string */
@@ -2053,26 +1924,24 @@ void par_match_rule(unsigned char *current_rule, int state,
 											*/
 	U8 *new_rule;
 	int in_rule_index;
-	int next_rule_number,rule_p;
-	//int length=0;
+	int next_rule_number,rule_p,length=0;
 	int length_of_input;
 	int temp;
 #ifdef GERMAN_COMPOUND_NOUNS
-	int insert_operation_flags=0;
+	int insert_operation_flags;
 #endif
-	U8 end_of_match=0;
+	U8 end_of_match;
 //	U8 end_of_action;
 //	U8 end_of_hit;
 											
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_match_rule state=%d\n",state);
 #endif
-
 #ifdef SANITY_CHECKING
 	/* check the inputs or bail out at this point */                                      
 	if (ret_value==NULL) /* there was no input structure,  bail and return NULL */
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_rule ret_value is NULL\n");
 #endif
 		return;
@@ -2080,12 +1949,12 @@ void par_match_rule(unsigned char *current_rule, int state,
 	if (current_rule==NULL || input_array==NULL || output_array==NULL || match_array==NULL)
 	{	/* return a failed value */
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_rule some input is NULL returning FAIL\n");
 #endif
 		return;
 	}
-#endif // SANITY_CHECKING
+#endif
 	length_of_input=strlen(input_array);
 
 	/* update the state information and pointer to ret_value for par_look_ahead */                   
@@ -2114,7 +1983,7 @@ void par_match_rule(unsigned char *current_rule, int state,
 	/* set the optional flag if the state is optional */
 	if (state==BIN_OPTIONAL)
 	{                                         
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("set optional to 1\n");
 #endif
 		new_ret.optional=1;
@@ -2154,8 +2023,8 @@ void par_match_rule(unsigned char *current_rule, int state,
 		rule_p++; /* skip state identifier */
 		next_rule_number=get_short(&current_rule[rule_p]);
 		rule_p+=2;
-		// CAB	05/20/02	Removed warnings by typecast
-		new_rule= (unsigned char*)(&(rule_data_table[rule_index_table[next_rule_number]]));
+		
+		new_rule=(&(rule_data_table[rule_index_table[next_rule_number]]));
 		new_ret.rule=0;
 		if (new_rule[0] & BIN_NEXT_HIT)	 new_ret.rule+=2;
 		if (new_rule[0] & BIN_NEXT_MISS)  new_ret.rule+=2;
@@ -2232,13 +2101,12 @@ void par_match_rule(unsigned char *current_rule, int state,
 		* decide whether the string in the position being processed is another rule 
 		* or if it is a character type or string to be matched.
 		*/
-/* ************************ NOT USED *******************************/
 #if 0
 		while ((current_rule[new_ret.rule]!=0) && (new_ret.rule <= end_of_match) && (new_ret.optional!=-1) &&
 			(new_ret.value!=FATAL_FAIL) && (new_ret.value!=FAIL) && (new_ret.value!=END_OF_STRING)) /* && */
-#endif // 0
-/*******************************************************************/
+#endif
 
+		
 		while ((new_ret.rule <= end_of_match) && ((temp=current_rule[new_ret.rule])!=0) &&  (new_ret.value==SUCCESS))
 			/*(new_ret.input_pos+new_ret.input_offset < (int)strlen(input_array))*/ 	/* slow ?? */
 			/* process all the data in this action state that is before the ending slash */
@@ -2251,7 +2119,7 @@ void par_match_rule(unsigned char *current_rule, int state,
 				/* copy matched data to the output string */
 				if (num_chars_matched== -1)
 				{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_match_rule; end of string reached in string\n");
 #endif
 					if (new_ret.optional==1)
@@ -2270,7 +2138,7 @@ void par_match_rule(unsigned char *current_rule, int state,
 					new_ret.value=OPT_FAIL;
 					break;
 				}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				par_print_rule_error("after par_match_string",current_rule,new_ret.rule);
 #endif
 				par_copy_string_data(input_array,input_indexes,output_array,output_indexes,num_chars_matched,&new_ret);
@@ -2283,12 +2151,12 @@ void par_match_rule(unsigned char *current_rule, int state,
 					/* recursively call the par_match_rule function with the new action state */
 				par_match_rule(current_rule,new_operation,input_array,output_array,input_indexes,output_indexes,match_array,&new_ret,0);
 				
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				par_print_rule_error("after par_match_rule",current_rule,new_ret.rule);
 #endif
 				if (new_ret.value==END_OF_STRING)
 				{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_match_rule; end of string reached in rule\n");
 #endif
 					if (new_ret.optional==1)
@@ -2330,10 +2198,8 @@ void par_match_rule(unsigned char *current_rule, int state,
 #ifdef INDEX_DEBUG2
 		printf("cleared indexes from %d to %d in the output, failure\n",new_ret.output_pos,new_ret.output_pos+new_ret.output_offset);
 #endif
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 		memset(output_indexes+new_ret.output_pos,0,new_ret.output_offset*sizeof(index_data_t));
-#endif
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_rule failure of the rule\n");
 #endif
 		
@@ -2345,11 +2211,9 @@ void par_match_rule(unsigned char *current_rule, int state,
 #ifdef INDEX_DEBUG2
 		printf("cleared indexes from %d to %d in the output, end_of_string\n",new_ret.output_pos,new_ret.output_pos+new_ret.output_offset);
 #endif
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 		memset(output_indexes+new_ret.output_pos,0,new_ret.output_offset*sizeof(index_data_t));
-#endif
 		ret_value->value=END_OF_STRING;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_rule; the end of the string was encountered\n");
 #endif
 		return;
@@ -2368,7 +2232,7 @@ void par_match_rule(unsigned char *current_rule, int state,
 			}
 		}
 		/* performing the action of this state */  
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("the current output is:%s\n",output_array);
 		printf("output_pos=%d output_offset=%d\n",new_ret.output_pos,new_ret.output_offset);
 #endif
@@ -2388,13 +2252,13 @@ void par_match_rule(unsigned char *current_rule, int state,
 		/* updating ret_value */
 		/* only the value of offset is updated with the change in the offset */
 		/* pos values have the value of what they were at the beginning of the rule matching */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("par_match_rule;the output after the action has been performed\n is %s\n",output_array);
 #endif
 		if (new_ret.value==FATAL_FAIL)
 		{
 			ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_match_rule fatal failure of the rule\n");
 #endif
 			return;
@@ -2404,11 +2268,9 @@ void par_match_rule(unsigned char *current_rule, int state,
 #ifdef INDEX_DEBUG2
 			printf("cleared indexes from %d to %d in the output, fail-fail\n",new_ret.output_pos,new_ret.output_pos+new_ret.output_offset);
 #endif
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 			memset(output_indexes+new_ret.output_pos,0,new_ret.output_offset*sizeof(index_data_t));
-#endif
 			ret_value->value=FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_match_rule failure of the rule\n");
 #endif
 			return;
@@ -2427,15 +2289,13 @@ void par_match_rule(unsigned char *current_rule, int state,
 	}
 	else
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("par_match_rule;optional set to OPT_FAIL\n");
 #endif
 #ifdef INDEX_DEBUG2
 		printf("cleared indexes from %d to %d in the output, opt_fail\n",new_ret.output_pos,new_ret.output_pos+new_ret.output_offset);
 #endif
-#if !defined ARM7 || (defined ARM7 && defined EMB_INDEX_MARKS)
 		memset(output_indexes+new_ret.output_pos,0,new_ret.output_offset*sizeof(index_data_t));
-#endif
 		if (state==BIN_OPTIONAL)
 		{
 			ret_value->rule=end_of_match+1;
@@ -2446,14 +2306,14 @@ void par_match_rule(unsigned char *current_rule, int state,
 	}
 	/* ret_value->rule should be pointing to the character afterh the rule now */
 	ret_value->rule=new_ret.rule;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_match_rule success\n");
 #endif
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_perform_action()
+ *		par_perform_action
  *
  *	Description:
  *		this function performs the action specified by state on the characters
@@ -2474,33 +2334,38 @@ void par_match_rule(unsigned char *current_rule, int state,
  *												if 1 just return success or failure in the dict
  *
  *	Return Value:                                
- *		void
+ *		None
  *
  *	Comments:
  *		this function just calls other finction that really do the actions
  *		the rule index is left at the position just after the ending slash in the action state
  *
- * *****************************************************************/
-/* ***************************** NOT USED ***************************/
+ */
 #if 0
 
-void par_perform_action(unsigned char *current_rule, int state, unsigned char *input_array,
-						unsigned char *output_array, pindex_data_t input_indexes,
-						pindex_data_t output_indexes, pmatch_arrays_t match_array,
-						preturn_value_t ret_value, prange_value_t range_value,
-						int save_num, int dict_state_flag, int in_rule_index)
+void par_perform_action(unsigned char *current_rule,
+						int state,
+						unsigned char *input_array,
+						unsigned char *output_array,
+						pindex_data_t input_indexes,
+						pindex_data_t output_indexes,
+						pmatch_arrays_t match_array,
+						preturn_value_t ret_value,
+						prange_value_t range_value,
+						int save_num,
+						int dict_state_flag,
+						int in_rule_index)
 {                                                                                            
 	int length=0;
 	unsigned char buf[10];
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering perform action\n");
 #endif
-
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving perform action ret_value is NULL\n");
 #endif
 		return;
@@ -2508,12 +2373,12 @@ void par_perform_action(unsigned char *current_rule, int state, unsigned char *i
 	if ((current_rule==NULL) || (output_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving perform action inputs are NULL\n");
 #endif
 		return;
 	}
-#endif // SANITY_CHECKING
+#endif
 
 //#if 0
 	if (state<=BIN_BEFORE)
@@ -2565,7 +2430,6 @@ void par_perform_action(unsigned char *current_rule, int state, unsigned char *i
 
 //#endif
 
-/* **************************** NOT USED ***************************/
 #if 0
 	switch(state)
 	{
@@ -2607,20 +2471,17 @@ void par_perform_action(unsigned char *current_rule, int state, unsigned char *i
 		//printf("A parser_flag is %d\n",ret_value->parser_flag);
 		return;
 	}
-#endif // 0
-/* *****************************************************************/
-
-#ifdef PARSER_DEBUG
+#endif
+#ifdef DEBUG
 	printf("leaving perform action;the action is done\n");
 #endif
 }
 
-#endif // 0
-/* *****************************************************************/
+#endif
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_delete_string()
+ *		par_delete_string
  *
  *	Description:
  *		this function deletes the string inthe range of ret_value->output_pos
@@ -2631,26 +2492,32 @@ void par_perform_action(unsigned char *current_rule, int state, unsigned char *i
  *		I/O		preturn_value_t	ret_value		the return value strucutre
  *
  *	Return Value:                                                         
- *		void
+ *		none
  *
  *	Comments:
  *
- * *****************************************************************/
-void par_delete_string(unsigned char *current_rule, unsigned char *input_array,
-					   unsigned char *output_array, pindex_data_t input_indexes,
-					   pindex_data_t output_indexes, pmatch_arrays_t match_array,
-					   preturn_value_t ret_value, prange_value_t range_value,
-					   int save_num, int dict_state_flag,
+ */
+void par_delete_string(unsigned char *current_rule,
+					   unsigned char *input_array,
+					   unsigned char *output_array,
+					   pindex_data_t input_indexes,
+					   pindex_data_t output_indexes,
+					   pmatch_arrays_t match_array,
+					   preturn_value_t ret_value,
+					   prange_value_t range_value,
+					   int save_num,
+					   int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	int	i,j,save_offset=0;
 //055	MGS		10/14/1999	BATS#900 Fixed indexing in spanish phone numbers
 	index_data_t temp_index;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_delete_string\n");
 #endif
 	/*
@@ -2659,7 +2526,7 @@ void par_delete_string(unsigned char *current_rule, unsigned char *input_array,
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_delete_string ret_value is NULL\n");
 #endif
 		return;
@@ -2667,12 +2534,12 @@ void par_delete_string(unsigned char *current_rule, unsigned char *input_array,
 	if ((output_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_delete_string input is NULL\n");
 #endif
 		return;
 	}                 
-#endif // SANITY_CHECKING 
+#endif
 	//055	MGS		10/14/1999	BATS#900 Fixed indexing in spanish phone numbers
 	save_offset=ret_value->output_offset+ret_value->output_pos;             
 	/* blank out the data being deleted */
@@ -2695,12 +2562,12 @@ void par_delete_string(unsigned char *current_rule, unsigned char *input_array,
 			ret_value->output_offset++;
 		}
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_delete_string string deleted\n");
 #endif
 }
 						
-/* ******************************************************************
+/*
 *	Function Name:
 *		par_replace_string
 *
@@ -2718,20 +2585,26 @@ void par_delete_string(unsigned char *current_rule, unsigned char *input_array,
 * 												conditional replacements
 *
 *	Return Value:                                                         
-*		void
+*		preturn_value_t		a pointer to the return value structure passed
 *
 *	Comments:
 *
-* ******************************************************************/
-void par_replace_string(unsigned char *current_rule, unsigned char *input_array,
-						unsigned char *output_array, pindex_data_t input_indexes,
-						pindex_data_t output_indexes, pmatch_arrays_t match_array,
-						preturn_value_t ret_value, prange_value_t range_value,
-						int save_num, int dict_state_flag,
+*/
+void par_replace_string(unsigned char *current_rule,
+						unsigned char *input_array,
+						unsigned char *output_array,
+						pindex_data_t input_indexes,
+						pindex_data_t output_indexes,
+						pmatch_arrays_t match_array,
+						preturn_value_t ret_value,
+						prange_value_t range_value,
+						int save_num,
+						int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	int length;
@@ -2740,7 +2613,7 @@ void par_replace_string(unsigned char *current_rule, unsigned char *input_array,
 	index_data_t  temp_index[100];
 	
 	
-#if defined (PARSER_DEBUG) || defined (INDEX_DEBUG)
+#if defined (DEBUG) || defined (INDEX_DEBUG)
 	printf("entering par_replace_string\n");
 #endif
 	
@@ -2751,7 +2624,7 @@ void par_replace_string(unsigned char *current_rule, unsigned char *input_array,
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_replace_string ret_value is NULL\n");
 #endif
 		return;
@@ -2759,12 +2632,12 @@ void par_replace_string(unsigned char *current_rule, unsigned char *input_array,
 	if ((current_rule==NULL) || (output_array==NULL) || (match_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_replace_string inputs are invalid\n");
 #endif
 		return;
 	}
-#endif // SANITY_CHECKING
+#endif
 	/* 
 	*	build the string that is going to replace the current string bounded by
 	*	by output_pos and output_offset
@@ -2809,12 +2682,12 @@ void par_replace_string(unsigned char *current_rule, unsigned char *input_array,
 	/* 
 	* the output offset is now the length of of the new output string 
 	*/
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("par_replace_string; length=%d\n",length);
 #endif	
 	ret_value->output_offset=length;
 	//	ret_value->rule++;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving replace_state replacement is successful\n");
 #endif
 }
@@ -2837,13 +2710,13 @@ void par_compound_break(unsigned char *current_rule,
 	char new_input[100];
 	char new_output[100];
 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_compound_break\n");
 #endif
 
 	if (noun_num_character_in_mapping==0)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_compound_break, no table loaded\n");
 #endif
 		return;
@@ -2867,14 +2740,14 @@ void par_compound_break(unsigned char *current_rule,
 
 		if (ret_value->optional==1)
 		{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("set optional to opt_fail\n");
 #endif
 			ret_value->value=OPT_FAIL;
 		}
 	}
 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_compound_break\n");
 #endif
 
@@ -2898,13 +2771,13 @@ int par_break_down_word(unsigned char *input,unsigned char *output)
 	int positions[10];
 	int result;
 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_break_down_word %s\n",input);
 #endif
 	result=par_find_word_in_dict(head,input,positions,0,&number_of_pos);
 	if (result==0)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_break_down_word no matches\n");
 #endif
 		return(-1);
@@ -2930,7 +2803,7 @@ int par_break_down_word(unsigned char *input,unsigned char *output)
 					if (result>0)
 					{
 						output[positions[i]]='-';
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("leaving par_break_down_word no conj %s %s %d\n",input,output,result+positions[i]+1);
 #endif
 						return(result+positions[i]+1);
@@ -2946,7 +2819,7 @@ int par_break_down_word(unsigned char *input,unsigned char *output)
 							memcpy(output+positions[i],noun_conjunction[j].conj,noun_conjunction[j].length);
 							output[positions[i]+noun_conjunction[j].length]='-';
 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							printf("leaving par_break_down_word conj %s %s %d\n",input,output,result+positions[i]+1);
 #endif
 							return(result+positions[i]+noun_conjunction[j].length+1);
@@ -2958,7 +2831,7 @@ int par_break_down_word(unsigned char *input,unsigned char *output)
 		/* insert code for connecting characters here */
 		/* remove the connections in reverse order from longest to shortest */
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_break_down_word failure %s %s\n",input,output);
 #endif
 	return(-1);
@@ -2968,7 +2841,7 @@ int par_break_down_word(unsigned char *input,unsigned char *output)
 int par_find_word_in_dict(int head, unsigned char *word, int *positions, int depth,int *num_pos)
 {
 	//removed unused vairable 
-	int i;
+	//int i;
 	comp_noun_table_entry *cur;
 	if (head==NOUN_UNUSED_ENTRY)
 	{
@@ -3035,24 +2908,6 @@ int par_find_word_in_dict(int head, unsigned char *word, int *positions, int dep
 			return(0);
 		}
 	}
-	if (cur->word_ending & 4)
-	{
-		for (i=0;i<cur->length;i++)
-		{
-			if (word[0]==(cur->foo.sentry[i].character))
-			{
-				return(par_find_word_in_dict(cur->foo.sentry[i].entry,word+1,positions,depth+1,num_pos));
-			}
-		}
-		if (*num_pos>0)
-		{
-			return(1);
-		}
-		else
-		{
-			return(0);
-		}		
-	}
 	if (noun_character_mapping_table[word[0]]>(cur->length))
 	{
 		if (*num_pos>0)
@@ -3069,9 +2924,9 @@ int par_find_word_in_dict(int head, unsigned char *word, int *positions, int dep
 
 #endif // GERMAN_OMPOUND_NOUNS
 
-/* ******************************************************************
+/*
 *	Function Name:
-*		par_insert_string()
+*		par_insert_string
 *
 *	Description:
 *		this function inserts the string build from current_rule between every character
@@ -3079,35 +2934,36 @@ int par_find_word_in_dict(int head, unsigned char *word, int *positions, int dep
 *
 *	Arguments:                                 
 *		INPUT	unsigned char 	*current_rule	pointer to the current rule
-*				unsigned char	*input_array
 *		I/O		unsigned char 	*output_array	a pointer to the output array
-*				pindex_data_t	input_indexes
-*				pindex_data_t	output_indexes
 *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle                
 *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and 
 * 												ending points of the matching, and exit conditions
 *		INPUT	prange_value_t	range_value		The structure that passes information about 
 * 												conditional replacements
-*				int save_num
-*				int dict_state_flag
 *
 *	Return Value:                                                         
-*		void
+*		None
 *
 *	Comments:
 *		this function does the insert in a reverse method and therefoor does not need
 *		a temporory array for the insert
 *
-* ******************************************************************/
-void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
-					   unsigned char *output_array, pindex_data_t input_indexes,
-					   pindex_data_t output_indexes, pmatch_arrays_t match_array,
-					   preturn_value_t ret_value, prange_value_t range_value,
-					   int save_num, int dict_state_flag,
+*/
+void par_insert_string(unsigned char *current_rule,
+					   unsigned char *input_array,
+					   unsigned char *output_array,
+					   pindex_data_t input_indexes,
+					   pindex_data_t output_indexes,
+					   pmatch_arrays_t match_array,
+					   preturn_value_t ret_value,
+					   prange_value_t range_value,
+					   int save_num,
+					   int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	unsigned char buf[100];
@@ -3115,7 +2971,7 @@ void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
 	int pos,new_loc,off;
 	//055	MGS		10/14/1999	BATS#900 Fixed indexing in spanish phone numbers
 	int i;
-	index_data_t temp_index={{0,0,0}};
+	index_data_t temp_index={0,0,0};
 	
 #ifdef GERMAN_COMPOUND_NOUNS
 	if (insert_operation_flags & BIN_AFTER_FLAG)
@@ -3129,7 +2985,7 @@ void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
 		return;
 	}
 #endif
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_insert_string\n");
 #endif
 	/* 
@@ -3138,7 +2994,7 @@ void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_insert_string ret_value is NULL\n");
 #endif
 		return;
@@ -3146,7 +3002,7 @@ void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
 	if ((current_rule==NULL) || (output_array==NULL) || (match_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_insert_string; inputs are invalid\n");
 #endif
 		return;
@@ -3194,15 +3050,15 @@ void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
 	/* the output offset is equal to the total length of the new string */
 	ret_value->output_offset=new_length;
 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_insert_string; insert is done\n");
 #endif
 	return;
 }
 
-/* ******************************************************************
+/*
 *	Function Name:
-*		par_insert_string_after()
+*		par_insert_string_after
 *
 *	Description:           
 *		this function inserts the string built from current_rule into output_array 
@@ -3210,39 +3066,40 @@ void par_insert_string(unsigned char *current_rule, unsigned char *input_array,
 *
 *	Arguments:
 *		INPUT	unsigned char 	*current_rule	pointer to the current rule
-*				unsigned char	*input_array
 *		I/O		unsigned char 	*output_array	a pointer to the output array
-*				pindex_data_t	input_indexes
-*				pindex_data_t	output_indexes
 *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
 *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and 
 * 												ending points of the matching, and exit conditions
 *		INPUT	prange_value_t	range_value		The structure that passes information about
 * 												conditional replacements
-*				int save_num
-*				int dict_state_flag
 *
 *	Return Value:                                                         
-*		void
+*		None
 *
 *	Comments:
 *
-* ******************************************************************/
-void par_insert_string_after(unsigned char *current_rule, unsigned char *input_array,
-							 unsigned char *output_array, pindex_data_t input_indexes,
-							 pindex_data_t output_indexes, pmatch_arrays_t match_array,
-							 preturn_value_t ret_value, prange_value_t range_value,
-							 int save_num, int dict_state_flag,
+*/
+void par_insert_string_after(unsigned char *current_rule,
+							 unsigned char *input_array,
+							 unsigned char *output_array,
+							 pindex_data_t input_indexes,
+							 pindex_data_t output_indexes,
+							 pmatch_arrays_t match_array,
+							 preturn_value_t ret_value,
+							 prange_value_t range_value,
+							 int save_num,
+							 int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	int length;
 	unsigned char buf[100];
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_insert_string_after\n");
 #endif
 	/*
@@ -3251,7 +3108,7 @@ void par_insert_string_after(unsigned char *current_rule, unsigned char *input_a
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_insert_string_after ret_value is NULL\n");
 #endif
 		return;
@@ -3259,12 +3116,12 @@ void par_insert_string_after(unsigned char *current_rule, unsigned char *input_a
 	if ((current_rule==NULL) || (output_array==NULL) || (match_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_insert_string_after inputs are invalid\n");
 #endif
 		return;
 	}
-#endif // SANITY_CHECKING
+#endif
 	/*
 	*	build the string for the insert after 
 	*/
@@ -3279,15 +3136,15 @@ void par_insert_string_after(unsigned char *current_rule, unsigned char *input_a
 	memcpy((output_array+(ret_value->output_pos+ret_value->output_offset)),buf,length);
 	/* add the length of the inserted atring to the offset */
 	ret_value->output_offset+=length;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_insert_string_after insert after is done\n");
 #endif
 	return;
 }                                                                             
 
-/* ******************************************************************
+/*
 *	Function Name:
-*		par_insert_string_before()
+*		par_insert_string_before
 *
 *	Description:
 *		this function inserts the string built from the rule into the output array before
@@ -3295,42 +3152,43 @@ void par_insert_string_after(unsigned char *current_rule, unsigned char *input_a
 *
 *	Arguments:
 *		INPUT	unsigned char 	*current_rule	pointer to the current rule
-*				unisgned char	*input_array
 *		I/O		unsigned char 	*output_array	a pointer to the output array
-*				pindex_data_t	input_indexes
-*				pindex_data_t	output_indexes
 *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
 *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
 * 												ending points of the matching, and exit conditions
 *		INPUT	prange_value_t	range_value		The structure that passes information about
 * 												conditional replacements
-*			
-*				int save_num
-*				int dict_state_flag
+*
 *	Return Value:
-*		void
+*		None
 *
 *	Comments:
 *		the current string in the output array is moved to its final location before 
 *		the new string is placed into the array
 *
-* ******************************************************************/
-void par_insert_string_before(unsigned char *current_rule, unsigned char *input_array,
-							  unsigned char *output_array, pindex_data_t input_indexes,
-							  pindex_data_t output_indexes, pmatch_arrays_t match_array,
-							  preturn_value_t ret_value, prange_value_t range_value,
-							  int save_num, int dict_state_flag,
+*/
+void par_insert_string_before(unsigned char *current_rule,
+							  unsigned char *input_array,
+							  unsigned char *output_array,
+							  pindex_data_t input_indexes,
+							  pindex_data_t output_indexes,
+							  pmatch_arrays_t match_array,
+							  preturn_value_t ret_value,
+							  prange_value_t range_value,
+							  int save_num,
+							  int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	int length;
 	int i,j;
 	unsigned char buf[100];           
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_insert_string_before\n");
 #endif
 	/*
@@ -3339,7 +3197,7 @@ void par_insert_string_before(unsigned char *current_rule, unsigned char *input_
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_insert_string_before ret_value is NULL\n");
 #endif
 		return;
@@ -3347,12 +3205,12 @@ void par_insert_string_before(unsigned char *current_rule, unsigned char *input_
 	if ((current_rule==NULL) || (output_array==NULL) || (match_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_insert_string_before; inputs are invalid\n");
 #endif
 		return;
 	}
-#endif // SANITY_CHECKING
+#endif
 	
 	/* build the string to be inserted before the input string */
 #ifndef GERMAN_COMPOUND_NOUNS
@@ -3376,7 +3234,7 @@ void par_insert_string_before(unsigned char *current_rule, unsigned char *input_
 	/* add the length of the inserted string to the offset */
 	ret_value->output_offset+=length;
 	//	ret_value->rule++;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_insert_string_before; insert before is done\n");
 #endif
 	return;
@@ -3391,37 +3249,37 @@ void par_insert_string_before(unsigned char *current_rule, unsigned char *input_
 *		and ret_value->output_offset into the num'th element of match_array
 *
 *	Arguments:                                 
-*				unsigned char	*current_rule
-*				unsgined char	*input_array
 *		I/O		unsigned char 	*output_array	a pointer to the output array
-*				pindex_data_t	input_indexes
-*				pindex_data_t	output_indexes
 *		INPUT	int				num				the nubmer of the array to copy the data to
 *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
 *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
 * 												ending points of the matching, and exit conditions
-*				int save_num
-*				int dict_state_flag
 *
 *	Return Value:
-*		void
+*		preturn_value_t		a pointer to the return value structure passed
 *
 *	Comments:
 *
-* ******************************************************************/
-void par_save_string(unsigned char *current_rule, unsigned char *input_array,
-					 unsigned char *output_array, pindex_data_t input_indexes,
-					 pindex_data_t output_indexes, pmatch_arrays_t match_array,
-					 preturn_value_t ret_value, prange_value_t range_value,
-					 int save_num, int dict_state_flag,
+*/
+void par_save_string(unsigned char *current_rule,
+					 unsigned char *input_array,
+					 unsigned char *output_array,
+					 pindex_data_t input_indexes,
+					 pindex_data_t output_indexes,
+					 pmatch_arrays_t match_array,
+					 preturn_value_t ret_value,
+					 prange_value_t range_value,
+					 int save_num,
+					 int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	/* this should be the last thing in the output array, but to be sure strncpy is used */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_save_string\n");
 #endif
 	/* 
@@ -3430,7 +3288,7 @@ void par_save_string(unsigned char *current_rule, unsigned char *input_array,
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_save_string ret_value is NULL\n");
 #endif
 		return;
@@ -3438,20 +3296,18 @@ void par_save_string(unsigned char *current_rule, unsigned char *input_array,
 	if ((output_array==NULL) || (match_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_save_string; inputs are invalid\n");
 #endif
 		return;
 	}
 	if (save_num<0 || save_num >PAR_MAX_ARRAYS)
 	{
-#ifndef ARM7_NOSWI
 		printf("$%d is out of range\n",save_num);
-#endif
 		ret_value->value=FATAL_FAIL;
 		return;
 	}
-#endif // SANITY_CHECKING
+#endif
 	
 	/* MGS BATS #449 */
 	if (ret_value->output_offset>=PAR_MAX_MATCH_ARRAY)
@@ -3464,15 +3320,15 @@ void par_save_string(unsigned char *current_rule, unsigned char *input_array,
 	match_array->array_lengths[save_num]=ret_value->output_offset;
 	/* null terminate the string */
 	match_array->array[save_num][ret_value->output_offset]='\0';
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_save_string; string is saved in array %d\n",save_num);
 #endif
 	return;
 }
 
-/* ******************************************************************
+/*
 *	Function Name:
-*      par_dom_dict_search()
+*      par_dom_dict_search
 *
 *	Description:
 *      this function searches the domain dictionary dict_num for the word in the current output
@@ -3481,17 +3337,14 @@ void par_save_string(unsigned char *current_rule, unsigned char *input_array,
 *		INPUT	unsigned char 	*current_rule	pointer to the current rule
 *		I/O		unsigned char 	*input_array	a pointer to the input array
 *		I/O		unsigned char 	*output_array	a pointer to the output array
-*				pindex_data_t	input_indexes
-*				pindex_data_t	output_indexes
 *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
+*		INPUT	short			dict_num		The number of the domian dictionary
 *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
 * 												ending points of the matching, and exit conditions
-*				prange_value_t	range_value
-*		INPUT	short			dict_num		The number of the domian dictionary
 *		INPUT	short			dict_state_flag	if 0 do the entire search and return te value in $9
 *												if 1 just return success or failure in the dict
 *	Return Value:
-*		void
+*		None
 *
 *	Comments:                                          
 *		$7 is used to store the actual string in the input
@@ -3499,21 +3352,27 @@ void par_save_string(unsigned char *current_rule, unsigned char *input_array,
 *		$9 is used to store the outgoing string 
 *		ret_value->input_offset is moved back to the beginning of the state
 *
-* ******************************************************************/
-void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array,
-					 unsigned char *output_array, pindex_data_t input_indexes,
-					 pindex_data_t output_indexes, pmatch_arrays_t match_array,
-					 preturn_value_t ret_value, prange_value_t range_value,
-					 int dict_num, int dict_state_flag,
+*/
+void par_dom_dict_search(unsigned char *current_rule,
+					 unsigned char *input_array,
+					 unsigned char *output_array,
+					 pindex_data_t input_indexes,
+					 pindex_data_t output_indexes,
+					 pmatch_arrays_t match_array,
+					 preturn_value_t ret_value,
+					 prange_value_t range_value,
+					 int dict_num,
+					 int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	int	ipos,opos;
 	int	result=FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_dom_dict_search\n");
 #endif
 	ipos=ret_value->input_pos;
@@ -3523,7 +3382,7 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 	if (ret_value->input_offset>=PAR_MAX_MATCH_ARRAY)
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_dom_dict_search fatal failure of the rule\n");
 #endif
 		return;
@@ -3531,7 +3390,7 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 	if (ret_value->output_offset>=PAR_MAX_MATCH_ARRAY)
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_dom_dict_search fatal failure of the rule\n");
 #endif
 		return;
@@ -3547,13 +3406,13 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 	{
 		if (result)
 		{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_dom_dict_search 1 success\n");
 #endif
 			ret_value->value=SUCCESS;
 			return;
 		}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_dom_dict_search 1 failure\n");
 #endif
 		return;		
@@ -3566,7 +3425,7 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 			ret_value->value=FAIL;
 			if (ret_value->optional==1)
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("par_dom_dict_search hit set optinal to -1\n");
 #endif
 //				ret_value->optional= -1;
@@ -3575,7 +3434,7 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 			}
 			else
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				par_print_rule_error("",current_rule,ret_value->rule);
 				printf("leaving par_dom_dict_search because of a fail hit_action\n");
 #endif
@@ -3585,7 +3444,7 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 		ret_value->input_offset=0;	/* reset for rematching */
 		ret_value->output_offset=0; /* reset for rematching */
 		par_match_rule(current_rule,BIN_COPY,input_array,output_array,input_indexes,output_indexes,match_array,ret_value,dict_state_flag);
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("input_off = %d output_off =%d\n",ret_value->input_offset,ret_value->output_offset);
 #endif
 		/* skip the miss_action */ /* copy the code for this from the compiler */
@@ -3601,14 +3460,14 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 			ret_value->value=FAIL;
 			if (ret_value->optional==1)
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("par_dom_dict_search miss set optinal to -1\n");
 #endif
 //				ret_value->optional= -1;
 				ret_value->value=OPT_FAIL;
 				return;
 			}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_dom_dict_search because of a fail miss_action\n");
 			par_print_rule_error("",current_rule,ret_value->rule);
 #endif
@@ -3618,15 +3477,15 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
 		ret_value->output_offset=0; /* reset for rematching */
 		par_match_rule(current_rule,BIN_COPY,input_array,output_array,input_indexes,output_indexes,match_array,ret_value,dict_state_flag);
 	}       
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_dom_dict_search\n");
 	par_print_rule_error("",current_rule,ret_value->rule);
 #endif
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_look_ahead_dictionary()
+ *		par_look_ahead_dictionary
  *
  *	Description:  
  *		this function handles calling match_rule for lookahead for dictionary searching
@@ -3645,13 +3504,15 @@ void par_dom_dict_search(unsigned char *current_rule, unsigned char *input_array
  *	Comments:
  *	
  *
- * *****************************************************************/
-int par_look_ahead_dictionary(unsigned char *current_rule, unsigned char *input_array,
-							  pmatch_arrays_t match_array, preturn_value_t ret_value)
+ */
+int par_look_ahead_dictionary(unsigned char *current_rule,
+							  unsigned char *input_array,
+							  pmatch_arrays_t match_array,
+							  preturn_value_t ret_value)
 {           
 	unsigned char temp_output[100];
 	index_data_t temp_indexes[100]; 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_look_ahead_dictionary\n");
 #endif
 	ret_value->output_pos=0;
@@ -3660,20 +3521,20 @@ int par_look_ahead_dictionary(unsigned char *current_rule, unsigned char *input_
 	par_match_rule(current_rule,BIN_DICTIONARY,input_array,temp_output,temp_indexes,temp_indexes,match_array,ret_value,1);
 	if (ret_value->value==SUCCESS)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_look_ahead_dictionary success\n");
 #endif
 		return(1);
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_look_ahead_dictionary failure\n");
 #endif                                                    
 	return(0);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *      par_search_for_word()
+ *      par_search_for_word
  *
  *	Description:
  *		This function searches the dictionary for the input word and 
@@ -3682,7 +3543,6 @@ int par_look_ahead_dictionary(unsigned char *current_rule, unsigned char *input_
  *
  *	Arguments:
  *      INPUT   unsigned char 	*input			The current action state of the parser
- *				int				input_length
  *      OUTPUT  unsigned char 	*output			The length of the string placed into buf
  *		IUPUT	short			dict_num		the number of the citionary to search in
  *		INPUT	short			dict_state_flag	0 do the entire search
@@ -3694,17 +3554,21 @@ int par_look_ahead_dictionary(unsigned char *current_rule, unsigned char *input_
  *
  *	Comments:
  *
- * *****************************************************************/
+ */
 
-int par_search_for_word( unsigned char *input, int input_length, unsigned char *output,
-						 int dict_num, int dict_state_flag)
+int par_search_for_word(unsigned char *input,
+						  int input_length,
+						  unsigned char *output,
+						  int dict_num,
+						  int dict_state_flag)
+						  
 {
-	int high,low,pos=0;
+	int high,low,pos;
 	int dict_number;
-	int value=0;
-	int rev_same=0,for_same=0,npos=0;
+	int value;
+	int rev_same=0,for_same=0,npos;
 	int save_for;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_search_for_word\n");
 #endif                        
 	dict_number=dict_num-1;	
@@ -3715,7 +3579,7 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
 	while (rev_same<=for_same)
 	{
 		pos=((rev_same+for_same)>>1); /* divide the offset by 2 */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("comparing %s to %d %s\n",input,pos,(unsigned char *)(dict_data_table+dict_index_table[pos]));
 #endif
 		if ((value=_stricmp(input,(unsigned char *)(dict_data_table+dict_index_table[pos])))==0)
@@ -3738,7 +3602,7 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
 	{
 		if (value==0)
 		{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_search_for_word in dict and short search\n");
 #endif
 			return(1);
@@ -3746,7 +3610,7 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
 	}                                    
 	if (value!=0)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_search_for_word not in dic\n");
 #endif
 		return(0);
@@ -3776,7 +3640,7 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
 		while (rev_same<=for_same)
 		{
 			npos=((rev_same+for_same)>>1); /* divide the offset by 2 */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("comapring case %s to %d %s\n",input,npos,(unsigned char *)(dict_data_table+dict_index_table[npos]));
 #endif
 			if ((value=strcmp(input,(unsigned char *)(dict_data_table+dict_index_table[npos])))==0)
@@ -3803,7 +3667,7 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
 		{
 			if ((parser_char_types[dict_data_table[dict_index_table[save_for]]] & TYPE_upper))
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("leaving par_dom_dict_search capitilization doesn't match\n");
 #endif
 				return(0);
@@ -3814,20 +3678,20 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
 	{
 //		strcpy(output,((unsigned char *)(dict_data_table+dict_index_table[save_for]))+(strlen((unsigned char *)(dict_data_table+dict_index_table[save_for]))+1));
 		strcpy(output,((unsigned char *)(dict_data_table+dict_index_table[save_for]))+(input_length+1));
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_search_for_word success\n");
 #endif
 		return(1);
 	}             
 	return(0);
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_search_for_word failure\n");
 #endif
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_check_word_string()
+ *		par_check_word_string
  *
  *	Description:
  *		this function checks the string in the range of ret_value->output_pos
@@ -3836,38 +3700,36 @@ int par_search_for_word( unsigned char *input, int input_length, unsigned char *
  *		alpha charcters
  *
  *	Arguments:
- *				unsigned char	*current_rule
- *				unsigned char	*input_array
- *		I/O		unsigned char	*output_array		a pointer to the output array
- *				pindex_data_t	input_indexes
- *				pindex_data_t	output_indexes
- *				pmatch_arrays_t match_array
+ *		I/O		unsigned char 	*output_array	a pointer to the output array
  *		I/O		preturn_value_t	ret_value		the return value strucutre
- *				prange_value_t	range_value
- *				int save_num
- *				int dict_state_flag
  *
  *	Return Value:                                                         
  *		preturn_value_t		a pointer to the return value structure passed
  *
  *	Comments:
  *
- * *****************************************************************/
-void par_check_word_string(unsigned char *current_rule, unsigned char *input_array,
-						   unsigned char *output_array, pindex_data_t input_indexes,
-						   pindex_data_t output_indexes, pmatch_arrays_t match_array,
-						   preturn_value_t ret_value, prange_value_t range_value,
-						   int save_num, int dict_state_flag,
+ */
+void par_check_word_string(unsigned char *current_rule,
+						   unsigned char *input_array,
+						   unsigned char *output_array,
+						   pindex_data_t input_indexes,
+						   pindex_data_t output_indexes,
+						   pmatch_arrays_t match_array,
+						   preturn_value_t ret_value,
+						   prange_value_t range_value,
+						   int save_num,
+						   int dict_state_flag,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	register int i;
 	int has_cons=0,has_vowel=0;
 	int temp;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_check_word_string\n");
 #endif
 	/*
@@ -3876,7 +3738,7 @@ void par_check_word_string(unsigned char *current_rule, unsigned char *input_arr
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_check_word_string ret_value is NULL\n");
 #endif
 		return;
@@ -3884,12 +3746,12 @@ void par_check_word_string(unsigned char *current_rule, unsigned char *input_arr
 	if ((output_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_check_word_string input is NULL\n");
 #endif
 		return;
 	}                 
-#endif // SANITY_CHECKING
+#endif
 	i=ret_value->output_pos;		
 	/* BATS 874 MGS 03/03/1999 fixed word state */
 	while (i<(ret_value->output_offset+ret_value->output_pos) && ((has_cons & has_vowel)==0))
@@ -3913,7 +3775,7 @@ void par_check_word_string(unsigned char *current_rule, unsigned char *input_arr
 			{	
 				ret_value->value=FAIL;
 			}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("the output is not a word\n");
 #endif
 			return;
@@ -3923,7 +3785,7 @@ void par_check_word_string(unsigned char *current_rule, unsigned char *input_arr
 	/* BATS 874 MGS 03/03/1999 fixed word state */
 	if (has_cons && has_vowel && (ret_value->output_offset)>=2)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("the output may be a word\n");
 #endif
 	}         
@@ -3937,11 +3799,11 @@ void par_check_word_string(unsigned char *current_rule, unsigned char *input_arr
 		{	
 			ret_value->value=FAIL;
 		}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("the output is not a word\n");
 #endif
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_check_word_string\n");
 #endif
 	return;
@@ -3961,7 +3823,8 @@ void par_status_string(unsigned char *current_rule,
 #ifndef GERMAN_COMPOUND_NOUNS
 					   int in_rule_index)
 #else
-					   int in_rule_index, int insert_operation_flags)
+					   int in_rule_index,
+					   int insert_operation_flags)
 #endif
 {
 	int length=0;
@@ -3974,9 +3837,9 @@ void par_status_string(unsigned char *current_rule,
 
 
 
-/* ******************************************************************
+/*
  *	Function Name:
- *      par_build_string_from_rule()
+ *      par_build_string_from_rule
  *
  *	Description:
  *      This function builds the replacement string from the current rule. it
@@ -3994,7 +3857,6 @@ void par_status_string(unsigned char *current_rule,
  * 												conditional replacements
  *      INPUT   int             state           The current action state of the parser
  *      OUTPUT  int             *length         The length of the string placed into buf
- *				int	in_rule_index
  *
  *	Return Value:
  *      unsigned char *     a pointer to buf
@@ -4012,11 +3874,16 @@ void par_status_string(unsigned char *current_rule,
  *      when conditionals are encountered, the conditional with number 0 is already built
  *      so it doesn't have to be built
  *
- * *****************************************************************/
-unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned char *buf,
-										  unsigned char *output_array, pmatch_arrays_t match_array,
-										  preturn_value_t ret_value, prange_value_t range_value,
-										  int state, int *length, int in_rule_index)
+ */
+unsigned char *par_build_string_from_rule(unsigned char *current_rule,
+										  unsigned char *buf,
+										  unsigned char *output_array,
+										  pmatch_arrays_t match_array,
+										  preturn_value_t ret_value,
+										  prange_value_t range_value,
+										  int state,
+										  int *length,
+										  int in_rule_index)
 {
 	int is_cond=0;						/* is the current replacement conditional */
 	int cond_num=0;						/* what number conditioal thing to replace with */
@@ -4027,7 +3894,7 @@ unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned 
 	U8 end_of_action;
 	U8 end_of_build;
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_build_string_from_rule\n");
 #endif
 	/*
@@ -4036,7 +3903,7 @@ unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned 
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_build_string_from_rule ret_value is NULL\n");
 #endif
 		return(NULL);
@@ -4044,18 +3911,18 @@ unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned 
 	if ((current_rule==NULL) || (buf == NULL) || (match_array == NULL) ||
 		(state == BIN_END_OF_RULE) || (length==NULL))
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_build_string_from_rule; inputs are invalid\n");
 #endif
 		ret_value->value=FATAL_FAIL;
 		return(NULL);
 	}
-#endif // SANITY_CHECKING
+#endif
 	
 	rule_p=ret_value->rule;
 	end_of_action=current_rule[in_rule_index+2];
 	end_of_build=end_of_action;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("current_rule[%d]=%c\n",rule_p,current_rule[rule_p]);
 	if (current_rule[rule_p]==BIN_EXACT)
 		printf("found an exact character delimiter\n");
@@ -4192,7 +4059,7 @@ unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned 
 			break;
 		default:
 			/* the current character is not a recognized type */
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			par_print_rule_error("build_string;unrecognized delimiter",current_rule,rule_p);
 #endif
 			ret_value->value=FATAL_FAIL;
@@ -4206,15 +4073,15 @@ unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned 
 #ifdef DEBUG2
 	par_print_rule_error("no error, just debugging output position",current_rule,rule_p);
 #endif
-#ifdef 	PARSER_DEBUG
+#ifdef 	DEBUG
 	printf("leaving par_build_string_from_rule buf=%s\n",buf);
 #endif
 	return(buf);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *      par_match_string()
+ *      par_match_string
  *
  *	Description:
  *      this function takes care of the details involved in matching all the different
@@ -4246,11 +4113,15 @@ unsigned char *par_build_string_from_rule(unsigned char *current_rule, unsigned 
  *      leave the rule pointer pointing to the character after the first character type definition
  *      this character will be a rule type, a character type, a single quote, or a slash
  *
- * *****************************************************************/
-int par_match_string(register unsigned char *current_rule, int char_type,
-					 unsigned char *input_array, pmatch_arrays_t match_array,
-					 preturn_value_t ret_value,prange_value_t range_value,
-					 int lookahead, int break_on_min_match)
+ */
+int par_match_string(register unsigned char *current_rule,
+					 int char_type,
+					 unsigned char *input_array,
+					 pmatch_arrays_t match_array,
+					 preturn_value_t ret_value,
+					 prange_value_t range_value,
+					 int lookahead,
+					 int break_on_min_match)
 {
 	register int rule_p;
 	register int ipos;
@@ -4258,7 +4129,7 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 	int value;
 	
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_match_string\n");
 #endif
 	
@@ -4299,12 +4170,12 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 					{
 						if (par_lower[current_rule[rule_p]]!=par_lower[input_array[ipos+length]])
 						{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							printf("leaving par_match_string; exact characters dont match\n");
 #endif
 							if (ret_value->optional==1)
 							{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 								printf("par_match_string; exact optional set to -1\n");
 #endif
 //								ret_value->optional= -1;
@@ -4324,12 +4195,12 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 				{
 					if (current_rule[rule_p]!=input_array[ipos])
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("leaving par_match_string; exact characters dont match\n");
 #endif
 						if (ret_value->optional==1)
 						{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							printf("par_match_string; exact optional set to -1\n");
 #endif
 							//ret_value->optional= -1;
@@ -4343,12 +4214,12 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 					}
 					if (memcmp(input_array+ipos,current_rule+rule_p,value)!=0)
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("leaving par_match_string; exact characters dont match\n");
 #endif
 						if (ret_value->optional==1)
 						{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							printf("par_match_string; exact optional set to -1\n");
 #endif
 			//				ret_value->optional= -1;
@@ -4373,7 +4244,7 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 				{
 					if (ret_value->optional==1)
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("par_match_string; hex optional set to -1\n");
 #endif
 		//				ret_value->optional= -1;
@@ -4383,7 +4254,7 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 					{
 						ret_value->value=FAIL;
 					}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_match_string hexadecimal value %02X mismatch\n",value);
 #endif
 					return(0);
@@ -4403,7 +4274,7 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 				{
 					if (ret_value->optional==1)
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("par_match_string; save optional set to -1\n");
 #endif
 //						ret_value->optional= -1;
@@ -4453,7 +4324,7 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 		length=0;
 	}
 	ret_value->rule=rule_p;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_match_string length = %d ret_value->value=%d\n",length,ret_value->value);
 #endif
 	return(length);
@@ -4462,9 +4333,9 @@ int par_match_string(register unsigned char *current_rule, int char_type,
 
 
 
-/* ******************************************************************
+/*
  *	Function Name:
- *      par_copy_string_data()
+ *      par_copy_string_data
  *
  *	Description:
  *      this function copies num_chars bytes of dat from the input_array
@@ -4472,47 +4343,46 @@ int par_match_string(register unsigned char *current_rule, int char_type,
  *
  *	Arguments:
  *		INPUT	unsigned char 	*input_array	the input array
- *				pindex_data_t	input_indexes
  *		OUTPUT	unsigned char 	*output_array	the output array
- *				pindex_data_t	output_indexes
  *      INPUT   int             num_chars       The number of characters to copy
  *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
  * 												ending points of the matching, and exit conditions
  *
  *	Return Value:
- *      void
+ *      None
  *
  *	Comments:
  *
- * *****************************************************************/
-void par_copy_string_data(unsigned char *input_array, pindex_data_t input_indexes,
-						  unsigned char *output_array, pindex_data_t output_indexes,
-						  int num_chars, preturn_value_t ret_value)
+ */
+void par_copy_string_data(unsigned char *input_array,
+						  pindex_data_t input_indexes,
+						  unsigned char *output_array,  
+						  pindex_data_t output_indexes,
+						  int num_chars,
+						  preturn_value_t ret_value)
 {
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_copy_string_data\n");
 #endif
 	memcpy(&output_array[ret_value->output_pos+ret_value->output_offset],&input_array[ret_value->input_pos+ret_value->input_offset],num_chars);
 	
 	par_copy_index_list(output_indexes,ret_value->output_pos+ret_value->output_offset,input_indexes,ret_value->input_pos+ret_value->input_offset,num_chars);
 	/* turn this into two memcpy's */
-/* *********************** NOT USED ********************************/
 #if 0
 	for (i=0;i<num_chars;i++)
 	{
 		output_array[ret_value->output_pos+ret_value->output_offset+i]=input_array[ret_value->input_pos+ret_value->input_offset+i];
 		par_copy_index(output_indexes,ret_value->output_pos+ret_value->output_offset+i,input_indexes,ret_value->input_pos+ret_value->input_offset+i);
 	}
-#endif // 0
-/* *****************************************************************/
-
-#ifdef PARSER_DEBUG
+#endif
+#ifdef DEBUG
 	printf("leaving par_copy_string_data\n");
 #endif
 }
 
 
-/* ******************************************************************
+
+/*
  *	Function Name:
  *      par_convert_number
  *
@@ -4530,8 +4400,8 @@ void par_copy_string_data(unsigned char *input_array, pindex_data_t input_indexe
  *	Comments:
  *      testing shows that this function is about 10%-20% faster than atoi()
  *
- * *****************************************************************/
-int par_convert_number(unsigned char *string, int num)
+ */
+int par_convert_number(unsigned char *string,int num)
 {
 	register int i,total=0,temp;
 	
@@ -4545,9 +4415,13 @@ int par_convert_number(unsigned char *string, int num)
 	return(total);
 }
 
-/* ******************************************************************
+
+
+
+
+/*
  *	Function Name:
- *      par_convert_number_new2()
+ *      par_convert_number_new2
  *
  *	Description:
  *      this function converts a decimal number to a short
@@ -4563,7 +4437,7 @@ int par_convert_number(unsigned char *string, int num)
  *      testing shows that this function is about 10%-20% faster than atoi()
  *      this function converts the number until a non number is found
  *
- * *****************************************************************/
+ */
 int par_convert_number_new2(unsigned char *string)
 {
 	register int i,total=0,temp;
@@ -4578,24 +4452,24 @@ int par_convert_number_new2(unsigned char *string)
 	return(total);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *      par_get_int_length()
+ *      par_get_int_length
  *
  *	Description:
  *      this function calculates the length of a decimal integer
  *
  *	Arguments:
- *      INPUT short i	the number to calculate the length of
+ *      INPUT   short           i       the number to calculate the length of
  *
  *	Return Value:
- *      short	The length of i
+ *      short       The length of i
  *
  *	Comments:
  *      the number zero has a length of 1
  *      this function only converts positive numbers correctly
  *
- * *****************************************************************/
+ */
 int par_get_int_length(register int i)
 {
 	if (i<10)
@@ -4609,33 +4483,31 @@ int par_get_int_length(register int i)
 	else
 		return(5);
 
-/* **************** NOT USED ***************************************/
+
 #if 0
 	register int j;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_get_int_length\n");
 #endif
-
 	if (i==0)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_get_int_length length=1\n");
 #endif
 		return(1);
 	}
 	for (j=0;i;j++)
 		i/=10;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_get_int_length length=%d\n",j);
 #endif
 	return(j);
-#endif // 0
-/* *****************************************************************/
+#endif
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *      par_look_ahead()
+ *      par_look_ahead
  *
  *	Description:
  *      this function tries to resolve ambigous rules by looking ahead in
@@ -4645,7 +4517,11 @@ int par_get_int_length(register int i)
  *		INPUT	unsigned char 	*current_rule	pointer to the current rule
  *		I/O		unsigned char 	*input_array	a pointer to the input array
  *      INPUT   int             ipos			The current input position
- *		I/O		int				*find_index		The position of the chracter type found in the rule
+ *		INPUT	int				rule_p			the current position in the rule
+ *		INPUT	int				cur_type		The current type in the matching
+ *		I/O		int				*find_type		The position of the chracter type found in the rule
+ *												or -1 for the end of the rule
+ *												starts out life at -2
  *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
  *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
  * 												ending points of the matching, and exit conditions
@@ -4658,10 +4534,13 @@ int par_get_int_length(register int i)
  *		this function will either succeed in lookahead
  *		or it will fail quietly in all other cases (including bad syntax in rules)
  *
- * *****************************************************************/
-int par_look_ahead( register unsigned char *current_rule, unsigned char *input_array,
-					register int ipos, int find_index, pmatch_arrays_t match_array,
-					preturn_value_t ret_value)
+ */
+int par_look_ahead(register unsigned char *current_rule,
+					 unsigned char *input_array,
+					 register int ipos,
+					 int find_index,
+					 pmatch_arrays_t match_array,
+					 preturn_value_t ret_value)
 {
 #ifndef NEW_PARSER_FILE_LOADING
 	return_value_t		new_ret = { 0,0,0,0,0,0,0,0 };
@@ -4675,7 +4554,7 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 	int char_type;
 
 	rule_p=find_index;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_look_ahead\n");
 	par_print_rule_error("par_look_ahead; the current position is",current_rule,ret_value->rule);
 #endif
@@ -4688,9 +4567,9 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 		rule_p++;
 		if (current_rule[find_index] & BIN_CASE_INSEN)
 		{
-			if (par_lower[current_rule[rule_p]]!=par_lower[input_array[ipos]])			
+			if (par_lower[current_rule[rule_p]]!=par_lower[input_array[ipos]])
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("leaving par_look_ahead; exact failure\n");
 #endif
 				return(0);
@@ -4699,7 +4578,7 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 			{
 				if (par_lower[current_rule[rule_p]]!=par_lower[input_array[ipos]])
 				{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_look_ahead; exact failure\n");
 #endif
 					return(0);
@@ -4707,7 +4586,7 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 				ipos++;
 				rule_p++;
 			}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_look_ahead; exact success\n");
 #endif
 			return(1);
@@ -4716,7 +4595,7 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 		{
 			if (current_rule[rule_p]!=input_array[ipos])
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("leaving par_look_ahead; exact failure\n");
 #endif
 				return(0);
@@ -4726,7 +4605,7 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 			{
 				if (current_rule[rule_p]!=input_array[ipos])
 				{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_look_ahead; exact failure\n");
 #endif
 					return(0);
@@ -4734,12 +4613,12 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 				ipos++;
 				rule_p++;
 			}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("leaving par_look_ahead; exact success\n");
 #endif
 			return(1);
 		}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_look_ahead; exact failure\n");
 #endif
 		return(0);
@@ -4761,13 +4640,13 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 				{
 					if (char_length>0)
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("leaving par_look_ahead;digit range success\n");
 #endif
 						return(1);
 					}
 				}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("leaving par_look_ahead;digit range fail\n");
 #endif
 				return(0);
@@ -4783,13 +4662,13 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 				{
 					if (char_length>0)
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("leaving par_look_ahead;standard success\n");
 #endif
 						return(1);
 					}
 				}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("leaving par_look_ahead;standard fail\n");
 #endif
 				return(0);
@@ -4803,12 +4682,12 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 				rule_p++;
 				if (input_array[ipos]==current_rule[rule_p])
 				{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_look_ahead; hex number success\n");
 #endif
 					return(1);
 				}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("leaving par_look_ahead; hex number failure\n");
 #endif
 				return(0);
@@ -4824,36 +4703,14 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 					{
 						if (match_array->array[value][0]!='\0')
 						{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 							printf("leaving par_look_ahead; par_save_string success\n");
 #endif
 							return(1);
 						}
 					}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("leaving par_look_ahead; par_save_string failure\n");
-#endif
-					return(0);
-				}
-				else if (char_type==BIN_SETS)
-				{
-					new_ret.rule= find_index;
-					new_ret.value=SUCCESS;
-					new_ret.input_pos=ipos;
-					char_length=par_match_sets_with_ranges(current_rule,input_array,match_array,&new_ret,&range_value,0,1);
-					
-					if (new_ret.value==SUCCESS)
-					{
-						if (char_length>0)
-						{
-#ifdef PARSER_DEBUG
-							printf("leaving par_look_ahead;sets success\n");
-#endif
-							return(1);
-						}
-					}
-#ifdef PARSER_DEBUG
-					printf("leaving par_look_ahead;sets fail\n");
 #endif
 					return(0);
 				}
@@ -4863,12 +4720,12 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 					new_ret.input_pos=ipos;
 					if (par_look_ahead_dictionary(current_rule,input_array,match_array,&new_ret))
 					{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 						printf("par_look_ahead;dictionary_state dict entry found\n");
 #endif
 						return(1);
 					}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("par_look_ahead;dictionary_state dict entry not found\n");
 #endif
 					return(0);			   
@@ -4878,16 +4735,16 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
 		} /* if (char_type<=BIN_DIGIT) */
 	} /* if (char_type==BIN_EXACT) */
 
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_look_ahead; how did it get here??\n");
 #endif
 	return(0);
 	
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_copy_word_to_output()
+ *		par_copy_word_to_output
  *
  *	Description:
  *      this function copies the next word in the input_array to
@@ -4896,8 +4753,6 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
  *	Arguments:
  *		INPUT	unsigned char 	*input_array	a pointer to the input_array
  *		OUTPUT	unsigned char	*output_array	a pointer to the output_array
- *				pindex_data_t	input_indexes
- *				pindex_data_t	output_indexes
  *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
  * 												ending points of the matching, and exit conditions
  *
@@ -4907,19 +4762,21 @@ int par_look_ahead( register unsigned char *current_rule, unsigned char *input_a
  *
  *	Comments:
  *
- * *****************************************************************/
-int par_copy_word_to_output(unsigned char *input_array, unsigned char *output_array,
-							pindex_data_t input_indexes, pindex_data_t output_indexes,
+ */
+int par_copy_word_to_output(unsigned char *input_array,
+							unsigned char *output_array,
+							pindex_data_t input_indexes,
+							pindex_data_t output_indexes,
 							preturn_value_t ret_value)
 {
 	int i,ipos,opos;
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_copy_word_to_output\n");
 #endif
 	if ((ret_value==NULL) || (input_array==NULL) || (output_array==NULL))
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_copy_word_to_output a 0\n");
 #endif
 		return(0);
@@ -4933,7 +4790,7 @@ int par_copy_word_to_output(unsigned char *input_array, unsigned char *output_ar
 		output_array[opos+i]=input_array[ipos+i];        
 		/* copy the index anyway even if it isn't there */
 		par_copy_index(output_indexes,opos+i,input_indexes,ipos+i);
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("output_array[%d]=%c ",opos+i,output_array[opos+i]);
 #endif
 		i++;
@@ -4942,20 +4799,20 @@ int par_copy_word_to_output(unsigned char *input_array, unsigned char *output_ar
 	ret_value->output_offset+=i;
 	if (input_array[ipos+i]=='\0')
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_copy_word_to_output b -1\n");
 #endif
 		return(-1);
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_copy_word_to_output b \n");
 #endif
 	return(0);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_skip_white_space()
+ *		par_skip_white_space
  *
  *	Description:
  *		this function skips the whitespace in the input and only copies the
@@ -4963,9 +4820,7 @@ int par_copy_word_to_output(unsigned char *input_array, unsigned char *output_ar
  *
  *	Arguments:
  *		INPUT	unsigned char 	*input_array	a pointer to the input_array
- *				pindex_data_t	input_indexes
  *		OUTPUT	unsigned char	*output_array	a pointer to the output_array
- *				pindex_data_t	output_indexes
  *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
  * 												ending points of the matching, and exit conditions
  *
@@ -4976,19 +4831,21 @@ int par_copy_word_to_output(unsigned char *input_array, unsigned char *output_ar
  *	Comments:
  *		if the starting position ret_value->rule is not whitespace,
  *		no action is taken
- * *****************************************************************/
-int par_skip_white_space(unsigned char *input_array, pindex_data_t input_indexes,
-						 unsigned char *output_array, pindex_data_t output_indexes,
+ */
+int par_skip_white_space(unsigned char *input_array,
+						 pindex_data_t input_indexes,
+						 unsigned char *output_array,  
+						 pindex_data_t output_indexes,
 						 preturn_value_t ret_value)
 {
 	int i,ipos,opos,j;
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_skip_white_space\n");
 #endif
 	if ((ret_value==NULL) || (input_array==NULL) || (output_array==NULL))
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_skip_white_space a 0\n");
 #endif
 		return(0);
@@ -5029,20 +4886,20 @@ int par_skip_white_space(unsigned char *input_array, pindex_data_t input_indexes
 		ret_value->output_offset+=j;
 	if (input_array[ipos+i]=='\0')
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_skip_white_space b -1\n");
 #endif
 		return(-1);
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_skip_white_space b 0\n");
 #endif
 	return(0);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_print_rule_error()
+ *		par_print_rule_error
  *
  *	Description:
  *		this function prints an error in a rule by printing the message,
@@ -5055,14 +4912,15 @@ int par_skip_white_space(unsigned char *input_array, pindex_data_t input_indexes
  *		INPUT	int				pos				the position he error occurred at
  *
  *	Return Value:
- *		void
+ *		None
  *
  *	Comments:
  *
- * ******************************************************************/
-void par_print_rule_error(char *message, unsigned char *current_rule, int pos)
+ */
+void par_print_rule_error(char *message,
+						  unsigned char *current_rule,
+						  int pos)
 {
-#ifndef ARM7_NOSWI
 	int i;
 	printf("%s\n",message);
 	printf("error in rule at position %d\n",pos);
@@ -5073,12 +4931,11 @@ void par_print_rule_error(char *message, unsigned char *current_rule, int pos)
 		printf(" ");
 	}
 	printf("^\n");
-#endif
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		copy_return_value()
+ *		copy_return_value
  *
  *	Description:
  *		the function copies one return_value strictire to another
@@ -5088,21 +4945,22 @@ void par_print_rule_error(char *message, unsigned char *current_rule, int pos)
  *		INPUT	preturn_value_t		src			the source of the copy
  *
  *	Return Value:
- *		void
+ *		None
  *
  *	Comments:
  *
- * *****************************************************************/
-#ifdef PARSER_DEBUG
-void par_copy_return_value(preturn_value_t dest, preturn_value_t src)
+ */
+#ifdef DEBUG
+void par_copy_return_value(preturn_value_t dest,
+						   preturn_value_t src)
 {
 	memcpy(dest,src,sizeof(return_value_t));
 }
 #endif
 
-/* *****************************************************************
+/*
  *	Function Name:
- *		par_match_standard()
+ *		par_match_standard
  *
  *	Description:
  *		this function matches most of the charcter types
@@ -5110,14 +4968,14 @@ void par_copy_return_value(preturn_value_t dest, preturn_value_t src)
  *			A<3> A~<3>
  *
  *	Arguments:
- *		INPUT	unsigned char 	*current_rule		pointer to the current rule
- *      INPUT   int             char_type			The current character type being matched
- *		INPUT	unsigned char 	*input_array		the input array
- *		I/O		pmatch_arrays_t match_array			the array of temporary arrays for shuffle
- *		I/O		preturn_value_t ret_value			the return value which controls and signals starting and
- * 													ending points of the matching, and exit conditions
- *      INPUT   int             lookahead			If this is 1 perform lookahead
- *													if this is 0 do not perform lookahead and fail quietly
+ *		INPUT	unsigned char 	*current_rule	pointer to the current rule
+ *      INPUT   int             char_type       The current character type being matched
+ *		INPUT	unsigned char 	*input_array	the input array
+ *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
+ *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
+ * 												ending points of the matching, and exit conditions
+ *      INPUT   int             lookahead       If this is 1 perform lookahead
+ *                                              if this is 0 do not perform lookahead and fail quietly
  *      INPUT   int             break_on_min_match  if 1 stop processing the type on the minimum 
  *                                                  matched string
  *
@@ -5128,10 +4986,14 @@ void par_copy_return_value(preturn_value_t dest, preturn_value_t src)
  *
  *	Comments:
  *
- * *****************************************************************/
-int par_match_standard(unsigned char *current_rule, int char_type,
-					   unsigned char *input_array, pmatch_arrays_t match_array,
-					   preturn_value_t ret_value, int lookahead, int break_on_min_match)
+ */
+int par_match_standard(unsigned char *current_rule,
+					   int char_type,
+					   unsigned char *input_array,
+					   pmatch_arrays_t match_array,
+					   preturn_value_t ret_value,
+					   int lookahead,
+					   int break_on_min_match)
 {
 	int rule_p;
 	int length=0;
@@ -5151,14 +5013,13 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 	int large_desc=0;
 	
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_match_standard\n");
 #endif
-
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_standard a 0\n");
 #endif
 		return(0);
@@ -5166,12 +5027,12 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 	if ((current_rule==NULL) || (input_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_standard b 0\n");
 #endif
 		return(0);
 	}
-#endif // SANITY_CHECKING
+#endif
 	rule_p=ret_value->rule;
 	in_rule_p=rule_p;
 	ipos=ret_value->input_pos+ret_value->input_offset;
@@ -5180,7 +5041,7 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 	if (current_rule[rule_p] & BIN_LOOK_FROM_DISABLE)
 	{
 		lookahead=0;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("match_standard set no lookahead\n");
 #endif
 	}
@@ -5188,7 +5049,7 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 	temp=current_rule[rule_p];
 	if (temp & BIN_COMPLIMENT)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("match_standard set to non matches\n");
 #endif
 		match_non_match=0;
@@ -5196,7 +5057,7 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 	if (temp & BIN_LARGE_DESC)
 	{
 		large_desc=1;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("match_standard using large descriptors\n");
 #endif
 	}
@@ -5353,7 +5214,7 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 			}
 		}
 	}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("par_match_standard;rule_p=%d\n",rule_p);
 #endif
 	/* look for the next format type specifier */
@@ -5401,32 +5262,32 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 		rule_p=temp;
 	}
 	ret_value->rule=rule_p;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_match_standard length=%d ret_value->value=%d\n",length,ret_value->value);
 #endif
 	return(length);
 }
 
-/* ******************************************************************
+/*
 *	Function Name:
-*		par_match_digits()
+*		par_match_digits
 *
 *	Description:
 *		this function matches the digit charaacter types of the form
 *		D[4-20]
 *
 *	Arguments:
-*		INPUT	unsigned char 	*current_rule		pointer to the current rule
-*		INPUT	unsigned char 	*input_array		the input array
-*		I/O		pmatch_arrays_t match_array			the array of temporary arrays for shuffle
-*		I/O		preturn_value_t ret_value			the return value which controls and signals starting and
-* 													ending points of the matching, and exit conditions
-*		INPUT   int             lookahead			If this is 1 perform lookahead
-*													if this is 0 do not perform lookahead and fail quietly
-*		INPUT	prange_value_t	range_value			The structure that passes information about
-* 													conditional replacements
-*		INPUT   int             break_on_min_match  if 1 stop processing the type on the minimum 
-*													matched string
+*		INPUT	unsigned char 	*current_rule	pointer to the current rule
+*		INPUT	unsigned char 	*input_array	the input array
+*		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
+*		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
+* 												ending points of the matching, and exit conditions
+*      INPUT   int             lookahead       If this is 1 perform lookahead
+*                                              if this is 0 do not perform lookahead and fail quietly
+*		INPUT	prange_value_t	range_value		The structure that passes information about
+* 												conditional replacements
+*      INPUT   int             break_on_min_match  if 1 stop processing the type on the minimum 
+*                                                  matched string
 *
 *	Return Value:
 *      int     the length of the string matched
@@ -5434,10 +5295,14 @@ int par_match_standard(unsigned char *current_rule, int char_type,
 *
 *	Comments:
 *
-* ******************************************************************/
-int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
-					 pmatch_arrays_t match_array, preturn_value_t ret_value,
-					 prange_value_t range_value, int lookahead, int break_on_min_match)
+*/
+int par_match_digits(unsigned char *current_rule,
+					 unsigned char *input_array,
+					 pmatch_arrays_t match_array,
+					 preturn_value_t ret_value,
+					 prange_value_t range_value,
+					 int lookahead,
+					 int break_on_min_match)
 {
 	int rule_p;							/* a temproary rule pointer */
 	int	length=0;						/* the length of the matched characters */
@@ -5449,10 +5314,10 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 										* is still in the range found so far */
 	int	satisfied_start= -1;			/* holds the starting value of the number in satisfied_min_cond */
 	int temp_num=0;						/* a temporary variable to hold the current number being processes */
-	//int end_of_type=0;				/* flag that signals the end of the type specifier has been reached in the rule */
+	int end_of_type=0;					/* flag that signals the end of the type specifier has been reached in the rule */
 	register int i=0;
 	int counter;          
-	//int find_type= -2;				/* the type that par_look_ahead found */
+	//int find_type= -2;						/* the type that par_look_ahead found */
 	int temp;
 	int in_rule_p;
 	int next_type=0;
@@ -5461,14 +5326,13 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 	int large_desc=0;
 	
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_match_digits\n");
-#endif
-	
+#endif            
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_digits a 0\n");
 #endif
 		return(0);
@@ -5477,12 +5341,12 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 		(range_value==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_digits b 0\n");
 #endif
 		return(0);
 	}
-#endif // SANITY_CHECKING
+#endif
 	
 	rule_p=ret_value->rule;
 	in_rule_p=rule_p;
@@ -5492,7 +5356,7 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 	if (current_rule[rule_p] & BIN_LOOK_FROM_DISABLE)
 	{
 		lookahead=0;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("match_standard set no lookahead\n");
 #endif
 	}
@@ -5500,7 +5364,7 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 	if (current_rule[rule_p] & BIN_LARGE_DESC)
 	{
 		large_desc=1;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("match_standard using large descriptors\n");
 #endif
 	}
@@ -5637,7 +5501,7 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 	printf("take 2 length=%d match_is_over=%d satisfied_min_cond=%d\n",length,match_is_over,satisfied_min_cond);
 	printf("take 2 min_range=%d max_range=%d\n",min_range,max_range);
 #endif
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("par_match_digits;rule_p=%d\n",rule_p);
 #endif
 	if (counter!=num_desc)
@@ -5682,34 +5546,33 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
 #ifdef DIGIT_DEBUG    
 	par_print_rule_error("par_match_digits;testing the rule_p index",current_rule,rule_p);
 #endif
-
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_match_digits length=%d\n",length);
 #else
 #ifdef DIGIT_DEBUG
 	printf("leaving par_match_digits length=%d ret_value->value=%d\n",length,ret_value->value);
 #endif
-#endif // PARSER_DEBUG
+#endif
    	return(length);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_match_sets_with_ranges()
+ *		par_match_sets_with_ranges
  *
  *	Description:
  *		this function matches sets that have numbers of occurrances
  *
  *	Arguments:
- *		INPUT	unsigned char 	*current_rule		pointer to the current rule
- *		INPUT	unsigned char 	*input_array		the input array
- *		I/O		pmatch_arrays_t match_array			the array of temporary arrays for shuffle
- *		I/O		preturn_value_t ret_value			the return value which controls and signals starting and
- * 													ending points of the matching, and exit conditions
- *		INPUT	prange_value_t	range_value			The structure that passes information about
- * 													conditional replacements
- *      INPUT   int             lookahead			If this is 1 perform lookahead
- *													if this is 0 do not perform lookahead and fail quietly
+ *		INPUT	unsigned char 	*current_rule	pointer to the current rule
+ *		INPUT	unsigned char 	*input_array	the input array
+ *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
+ *		I/O		preturn_value_t ret_value		the return value which controls and signals starting and
+ * 												ending points of the matching, and exit conditions
+ *		INPUT	prange_value_t	range_value		The structure that passes information about
+ * 												conditional replacements
+ *      INPUT   int             lookahead       If this is 1 perform lookahead
+ *                                              if this is 0 do not perform lookahead and fail quietly
  *      INPUT   int             break_on_min_match  if 1 stop processing the type on the minimum 
  *                                                  matched string
  *
@@ -5720,10 +5583,14 @@ int par_match_digits(unsigned char *current_rule, unsigned char *input_array,
  *
  *	Comments:
  *
- * *****************************************************************/
-int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input_array,
-							   pmatch_arrays_t match_array, preturn_value_t ret_value,
-							   prange_value_t range_value, int lookahead, int break_on_min_match)
+ */
+int par_match_sets_with_ranges(unsigned char *current_rule,
+							   unsigned char *input_array,
+							   pmatch_arrays_t match_array,
+							   preturn_value_t ret_value,
+							   prange_value_t range_value,
+							   int lookahead,
+							   int break_on_min_match)
 {
 	int rule_p;
 	int times=0,length=0,ipos,total_length=0;
@@ -5745,14 +5612,13 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
 	return_value_t		new_ret = { 0,0,0,0,0,0,0,0,NULL }; 
 #endif
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_match_sets_and_ranges\n");
 #endif
-
 #ifdef SANITY_CHECKING	
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_sets_and_ranges a 0\n");
 #endif
 		return(0);
@@ -5760,12 +5626,12 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
 	if ((current_rule==NULL) || (input_array==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_sets_and_ranges b 0\n");
 #endif
 		return(0);
 	}
-#endif // SANITY_CHECKING
+#endif
 	rule_p=ret_value->rule;
 	ipos=ret_value->input_pos+ret_value->input_offset;
 	
@@ -5899,7 +5765,7 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
 			{
 				if (total_length==0)
 				{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 					printf("set satisfied_min_cond to -2\n");
 #endif
 					satisfied_min_cond= -2;
@@ -5939,7 +5805,7 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
 			}
 			
 		}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("par_match_sets_and_ranges;rule_p=%d\n",rule_p);
 #endif
 	}	/* while loop inner */
@@ -5975,23 +5841,15 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
 		}                                        
 	}
 	ret_value->rule=rule_p;
-	if (total_length>=1)
-	{
-		memcpy(match_array->array[8],(input_array+(ret_value->input_pos)),total_length);
-		match_array->array_lengths[8]=total_length;
-		/* null terminate the string */
-		match_array->array[8][total_length]='\0';
-	}
-
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_match_sets_and_ranges length=%d total_length=%d ret_value->value=%d\n",length,total_length,ret_value->value);
 #endif
    	return(total_length);
 }
 
-/* ******************************************************************
+/*
  *	Function Name:
- *		par_match_set()
+ *		par_match_set
  *
  *	Description:
  *		this function matches a set that is between { and }
@@ -5999,8 +5857,8 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
  *	Arguments:
  *		INPUT	unsigned char 	*current_rule	pointer to the current rule
  *		INPUT	unsigned char 	*input_array	the input array
+ *		INPUT	int				save_p			The number of sections marker
  *		INPUT	int				rule_p          The start of the types in the sections
- *		INPUT	int				sect_p			The number of sections marker
  *		INPUT	int				ipos			The current position in the input
  *		I/O		pmatch_arrays_t match_array		the array of temporary arrays for shuffle
  *		INPUT	prange_value_t	range_value		The structure that passes information about
@@ -6017,12 +5875,16 @@ int par_match_sets_with_ranges(unsigned char *current_rule, unsigned char *input
  *
  *	Comments:
  *
- * *****************************************************************/
-int par_match_set(unsigned char *current_rule, unsigned char *input_array,
+ */
+int par_match_set(unsigned char *current_rule,
+					unsigned char *input_array,
 					int rule_p, 					/* the position of the sections marker*/
 					int sect_p,						/* the position of the start of the types */
-					int ipos, pmatch_arrays_t match_array,
-					prange_value_t range_value, preturn_value_t ret_value, int lookahead)
+					int ipos,
+					pmatch_arrays_t match_array,
+					prange_value_t range_value,
+					preturn_value_t ret_value,
+					int lookahead)
 {
 #ifndef NEW_PARSER_FILE_LOADING
 	return_value_t		new_ret = { 0,0,0,0,0,0,0,0 }; 	/* for par_match_string to use */
@@ -6040,13 +5902,13 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 	int num_sections;
 	int end_of_all_sections;
 	
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("entering par_match_set\n");
 #endif
 #ifdef SANITY_CHECKING
 	if (ret_value==NULL)
 	{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_set ret_value is NULL\n");
 #endif
 		return(0);
@@ -6055,12 +5917,12 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 		(match_array==NULL) || (range_value==NULL))
 	{
 		ret_value->value=FATAL_FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("leaving par_match_set, inputs are bad\n");
 #endif
 		return(0);
 	}
-#endif // SANITY_CHECKING
+#endif
 	new_ret.rule=sect_p;
 	new_ret.input_pos=ipos;
 	new_ret.optional=ret_value->optional;
@@ -6078,7 +5940,7 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 		rule_p++; /* go to the next section */
 		while ((new_ret.rule<=current_rule[rule_p]) && (a_success==FAIL))
 		{
-			if ((new_char_type=(current_rule[new_ret.rule] & BIN_OPERATION_MASK)))
+			if (new_char_type=(current_rule[new_ret.rule] & BIN_OPERATION_MASK))
 			{
 				num_chars_matched=par_match_string(current_rule,new_char_type,input_array,match_array,&new_ret,range_value,0,0);
 				length+=num_chars_matched;
@@ -6087,7 +5949,7 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 				{	/* changed for speed */
 					return(-1);
 				}
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				par_print_rule_error("par_match_set;after par_match_string",current_rule,new_ret.rule);
 #endif
 			}
@@ -6102,7 +5964,7 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 			}
 			if (new_ret.value==FAIL)
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("par_match_set;this section has failed, look for the next section\n");
 #endif
 				this_success=FAIL;
@@ -6110,18 +5972,18 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 			} 
 			else
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("this type has succeeded, matching next type\n");
 #endif
 			}
 		}    
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		par_print_rule_error("par_match_set;after a comma or brace has been found",current_rule,new_ret.rule);
 #endif
 		if (this_success==SUCCESS)
 		{
 			a_success=SUCCESS;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 			printf("par_match_set;this section has succeeded\n");
 #endif
 			if (range_value->range_set==0)
@@ -6138,13 +6000,13 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 		{
 			if (num_match==num_sections)
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("par_match_set;all sections failed\n");
 #endif
 			}
 			else
 			{
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 				printf("par_match_set;this section has failed, going to next section\n");
 #endif
 				par_copy_return_value(&new_ret,&save_ret);
@@ -6156,11 +6018,11 @@ int par_match_set(unsigned char *current_rule, unsigned char *input_array,
 	if (a_success==FAIL)
 	{
 		ret_value->value=FAIL;
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 		printf("par_match_set; it failed\n");
 #endif
 	}    
-#ifdef PARSER_DEBUG
+#ifdef DEBUG
 	printf("leaving par_match_set length=%d ret_value->value=%d\n",length,ret_value->value);
 #endif
 	return(length);

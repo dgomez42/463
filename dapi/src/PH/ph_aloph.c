@@ -1,22 +1,21 @@
 /*
- ******************************************************************************************
+ ***********************************************************************
  *
- *                           Copyright ©
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
- *    Copyright © 2000-2001 Force Computers, Inc., a Solectron company. All rights reserved.
- *
+ *	WINprintf ("to  %d \n", ((pDph_t->allodurs[endcnt] * NSAMP_FRAME) / 10));
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
- *    52.227-14 Alt. III, aews applicable.
+ *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
- ******************************************************************************************
+ ***********************************************************************
  *    File Name:    ph_aloph.c
  *    Author:
  *    Creation Date:
@@ -27,102 +26,79 @@
  *    Add features FHAT_RISE and FHAT_FALL where appropriate
  *    No phonetic insertions or deletions allowed after this module
  *
- ******************************************************************************************
+ ***********************************************************************
  *    Revision History:
  *
  * Rev  Who     Date            Description
- * ---  -----   -----------     -----------------------------------------------------------
- * 0001 DK		12/16/1984     	Initial creation
- * 0002 DGC		12/27/1984		Make version for 80186
+ * ---  -----   -----------     -------------------------------------------- 
+ * 0001 DK		12/16/1984      Initial creation
+ * 0002 DGC		12/27/1984	    Make version for 80186
  * 0003 DK		01/16/1984      Fix f0mode handling, fix flap rule
- * 0004 DK		01/29/1985		Minor fix to palatalization rule
+ * 0004 DK		01/29/1985	    Minor fix to palatalization rule
  * 0005 DK		02/14/1985      [dh] -> [d$] (a dental stop) after [t,d,n]
  * 0006 DK		02/26/1985      Can't flap [t] in [nt] until after [n] dur computed
 #ifdef ENGLISH_US               From phalloph.c
  * 0007 DK 		04/25/1985      [t#y] -> [C] only if [y] not primary stressed
- * 0008 DK		05/15/1985		Fix [t] -> [ch] rule, realization of "to", "into"
+ * 0008 DK		05/15/1985	    Fix [t] -> [ch] rule, realization of "to", "into"
  * 0009 DK		05/28/1985      "For" not reduced before vowel or silence
  * 0010 DK		07/16/1985      Word-internal flapping only if post-stressed, not [nd]
- * 0011 DK 		08/08/1985		or if involve "weak" vowels [x,|,R,i]
- * 0012 DK		08/23/1985		Remove rule changing [yu] to [uw] after palatal
- * 0013 DK		08/28/1985		Correct rule 1b, require unstressed [fR]
- * 0014 MGS		03/25/1996		Merged WIN 95 code with 42c  
- * 0015 MGS		04/01/1996		Added MSDBBG blocks for debugging
- * 0016 MGS		04/02/1996		Initialized all local variables
-
- * 0007 MM		04/02/1985		68000 hacks.
- * 0008 MM		05/02/1986		Added phonemic dump
- * 0009 DF		06/10/1986		DT3 updates: nbrphone -> nphonetot
+ * 0011 DK 		08/08/1985	    or if involve "weak" vowels [x,|,R,i]
+ * 0012 DK		08/23/1985	    Remove rule changing [yu] to [uw] after palatal
+ * 0013 DK		08/28/1985	    Correct rule 1b, require unstressed [fR]
+ * 0014 MGS		03/25/1996	    Merged WIN 95 code with 42c  
+ * 0015 MGS		04/01/1996	    Added MSDBBG blocks for debugging
+ * 0016 MGS		04/02/1996	    Initialized all local variables
 #endif
-#ifdef GERMAN               	From gphallph.c
- * 0014 BNK		07/22/1986		preliminary change to secondary stress, take
+#ifdef SPANISH                  From sphallph.c
+ * 0007 MM		04/02/1985	    68000 hacks.
+ * 0008 MM		05/02/1986	    Added phonemic dump
+ * 0009 DF		06/10/1986	    DT3 updates: nbrphone -> nphonetot
+#endif
+#ifdef GERMAN                   From gphallph.c
+ * 0014 BNK		07/22/1986	    preliminary change to secondary stress, take
  *                      		tertiary stress into account
  *                      		ormal FSTRESS-masking only refers to S1, S2, SEMPH
  *                      		introduction of new phonemes
- * 0015 BNK		01/14/1987		german allophonic rules
- * 0016 CJL		03/30/1995		File was phalloph.c. Is now gphallph.c. Changed
+ * 0015 BNK		01/14/1987	    german allophonic rules
+ * 0016 CJL		03/30/1995	    File was phalloph.c. Is now gphallph.c. Changed
  *                      		phdefs.h->gphdefs.h
- * 0017 JDB		08/02/1995  	merged with EAB's pre-beta changes...
+ * 0017 JDB		08/02/1995    	merged with EAB's pre-beta changes...
 #endif
- * 0017	MGS		05/31/1996		Merged Spanish with english
+ * 0017	MGS		05/31/1996	 	Merged Spanish with english
  * 0018 MGS		06/06/1996 		File name changed from ph_alloph.c to ph_aloph.c
- * 0019	MGS		06/17/1996		Merged German with English/Spanish
+ * 0019	MGS		06/17/1996	 	Merged German with English/Spanish
  * 0020 SIK		07/09/1996  	Cleaning up and maintenance
  * 0021 EDB		01/10/1997		change allop rule in EL/EM/EN area.
  * 0022 EDB		02/14/1997		fix Spanish early stress drop off.
- * 0023 EAB		03/25/1997		EAB unifiy phnemic codes dz df, BATS# 302
+ * 0023 EAB		03/25/97		EAB unifiy phnemic codes dz df, BATS# 302
  * 0024	GL		04/21/1997		BATS#360  remove spaces before "#define" or "#if" 
  * 0025 DR		09/30/1997		UK BUILD: added UK STUFF
- * 0026 EAB		10/19/1997		use pDph_t->Cite_It variable and add syllable count support.
- * 0027 EAB		12/12/1997		fix many UKP_English code.with Carolines direction
- * 0028 EAB		01/22/1998		Modified UK to handle secondary stresses-this should eventually migrate to all
+ * 0026 EAB		10/19/1997		use Cite_it variable and add syllable count support.
+ * 0027 EAB		12/12/1997		fix many UK_English code.with Carolines direction
+ * 0028 EAB		1/22/98			Modified UK to handle secondary stresses-this should eventually migrate to all
  *								languages PART OF BATS 574
- * 0029 EAB		12/17/1998		Fix BATS 459 vowel for unreduce and wrong....
- * 0030 EAB		04/27/1998		Modified behavior of various elements to process German better
- * 0031 EAB     07/08/1998		BATS 711 Changed feature bit array size to hold more feature bits.
- * 0032 EAB		09/11/1998		Improved Spanish rules
- * 0033 EAB		09/29/1998 		EAB removed wx semi-vowel for now research it but for now leave u in place
- * 0034 EAB 					Rules handle dipthong better without semi-vowels get rid of them 
- * 0035 EAB		01/12/1999		Revised t->flap rule 
- * 0036 EAB		02/02/1999 		Modified NWSNOAA to NWS_US for more languages for NOAA
- * 0036 EAB		02/02/1999		Unrevised flap rule needs more study because it breaks words
-								bigot shouldn't flap but other words ending  in t should
-								so when to and when not to that is the question
- * 0037 EAB		03/21/2000		Flap rule should be only after no-stress i.e. FTSRESS not FSTRESS_1
- * 0038 MGS		04/13/2000		Changes for integrated phoneme set 
- * 0039 EAB 	04/07/2000 		cleanup
- * 0040 EAB		06/28/2000		Unified Phoneme Set Changes
- * 0041 EAB		07/11/2000 		Delete is a privleage worrd so change to dodelete
- * 0042 NAL		06/12/2000		signed/unsigned mismatch (warning removal)
- * 0043	CHJ		07/20/2000		Added French. And removed unneccesary or to set the language bits when they
-								were already set.
- * 0044 EAB		07/28/2000 		Conditional safety check used wrong pointer
- * 0045 CHJ 	07/28/2000		French feature bit modifications
- * 0046	CAB		09/21/2000		Fixed copyright info and formated and edited comment section.
- * 0047 CAB		10/19/2000		Removed this line from copyright section
- *								WINprintf ("to  %d \n", ((pDph_t->allodurs[endcnt] * NSAMP_FRAME) / 10));
- * 0048 EAB		12/12/2000 		Fixed pDph_t->Cite_It bug in slowtalk with "to"
- * 0049 CAB		01/16/2001		Merged Michel Divay Changes for French
- * 0050 CAB		01/22/2001		1. Added #endif for french and moved fn prphonol()
- * 								2. Added comments to #if
- * 0051 CAB		01/25/2001		Double check this Michel comment out pDph_t->f0tar[pDph_t->nallotot] = curr_inf0;
- * 0052 EAB 	03/22/2001 		As part of bats 945 found citing problem which was causing confusion
- * 0053 EAB 	03/13/2001 		Add rule to change unstressed long vowels into short type
- * 0054	eab 	03/21/2001 		As a result of the MRT I decided to not flap in shorter uterrances with less
- *								context to improve intelligibility addresses bats 943
- * 0055	MFG		05/29/2001		Included dectalkf.h 
- * 0056	CAB		06/01/2001		Fixed typo in copyright info
+ * 0029 EAB		12/17/98		Fix BATS 459 vowel for unreduce and wrong....
+ * 0030 EAB		4/27/98			Modified behavior of various elements to process German better
+ * 0031 EAB     7/8/98		    BATS 711 Changed feature bit array size to hold more feature bits.
+ * 0032 EAB		9/11/98			Improved Spanish rules
+ * 0033 EAB	9/29/98 EAB removed wx semi-vowel for now research it but for now leave u in place
+ * 0034 EAB 	Rules handle dipthong better without semi-vowels get rid of them 
+ * 0035 EAB		2/2/99 			Modified NWSNOAA to NWS_US for more languages for NOAA
  */
 /* #define MSDBG6 */
 /* #define MSDBG7 */
 
 /* #include "phdefs.h" */
 /* #include "phinst.h" *//* MVP : new instance header file */
-
-#include "dectalkf.h"
 #include "ph_def.h"
+#if defined(FLAP499R) && defined(DF_AS_T)
+#define FLAP_T T
+#else
+#define FLAP_T DF
+#endif
 
- //#define DEBUGALLO 1 *//* debugiing eab */
+
+						 /* #define DEBUGALLO 1 *//* debugiing eab */
 /****************************************************************************/
 /* MVP : The following extern variables are now become elements of instance */
 /* specific PH thread data structure DPH_T.                                	*/
@@ -142,8 +118,8 @@
 /****************************************************************************/
 
 /* From PHROM.C                                                      */
-//extern __inline short phone_feature(PDPH_T pDph_t, int phone);
-#define phone_feature(a,b) (all_featb[(b)>>8][(b)&0x00ff])
+extern short            featb[];	   /* Phonetic feature values for phonemes */
+
 	/* static short n,curr_outph,curr_outstruc; */
 	/* static short curr_indur,curr_inf0;     */
 	/* static short hatposition,emphasislock,stresses_in_phrase; */
@@ -151,10 +127,10 @@
 	/* extern short remaining_stresses_til(short, short); */
 	/* extern short promote_last_2(short); */
 /* MVP added declaration of set_index_allo (defined in services.c)  */
-
 #ifndef MSDOS
 	extern void set_index_allo (PKSD_T pKsd_t, unsigned int nphone, unsigned int nallo);
-#endif	// MSDOS
+
+#endif
 
 /* Static function declarations MVP */
 static void make_out_phonol (LPTTS_HANDLE_T phTTS, short n,
@@ -163,24 +139,36 @@ static void make_out_phonol (LPTTS_HANDLE_T phTTS, short n,
 static short remaining_stresses_til (PDPH_T pDph_t, short msym, short b_type);
 static short promote_last_2 (PDPH_T pDph_t, short msym);
 
-
-static const short hphone[] =
+#ifdef SPANISH
+static short hphone[] =
 {
-	GEN_SIL,
+	SIL,
 	HAT_RISE,
 	HAT_FALL,
 	HAT_RF
 };
 
-static const short sphone[] =
+static short sphone[] =
 {
-	GEN_SIL,
+	SIL,
 	S1,
 	S2,
 	SEMPH
 };
 
-
+static short bphone[] =
+{
+	MBOUND,							   /* FMBNEXT      */
+	WBOUND,							   /* FWBNEXT      */
+	PPSTART,						   /* FPPNEXT      */
+	VPSTART,						   /* FVPNEXT      */
+	RELSTART,						   /* FRELNEXT     */
+	COMMA,							   /* FCBNEXT      */
+	PERIOD,							   /* FPERNEXT     */
+	QUEST,							   /* FQUENEXT     */
+	EXCLAIM							   /* FEXCLNEXT    */
+};
+#endif
 
 /*
  *      Function Name: phalloph()      
@@ -196,327 +184,99 @@ static const short sphone[] =
  *      Comments:
  *
  */
-// Beginning of French ======================================================
-
-
-
-void fr_phalloph (LPTTS_HANDLE_T phTTS) {
-  PKSD_T         pKsd_t = phTTS->pKernelShareData;
-  PDPH_T         pDph_t = phTTS->pPHThreadData;
-
-  long  Traits_Temp;
-  short curr_indur   = 0;
-  short curr_inf0    = 0; 
-  short n;                    // loop for 
-  short Cons_Suite   = 0;     // Nb of consonants in a row 
-  short Syll_Mot     = 0;     // Nb of syllables in the word 
-  short Syll_Synt    = 0;     // Nb of syllables in the clause 
-  //short Syll_Tot     = 0;   // Nb of syllables in the sentence 
-  short NbAcc        = 0;     // Nb of stressed words in a row 
-
-  char  IAp;                  // Insert aspiration phoneme Ap 
-  short Pos_Deb_Mot  = 0;     // Beginning of the current word
-  short Pos_Deb_Cons = 0;     // First consonant position 
-  short Pos_Deb_Synt = 0;     // Beginning of the clause 
-  short Pos_Dern_Acc = -1;    // Last stressed word in the clause 
-  FLAG  Mot_Accentue = FALSE; // Stressed or not 
-
-  short SegG3;                // char. in the window 
-  short SegG2;
-  short SegGauche;
-  short curr_inph;            // phoneme with language value
-  short curr_ph;              // phoneme without language value
-  short SegDroite;
-  short SegD2;
-  short SegD3;
-  short a_SegG3;              // char. features
-  short a_SegG2;
-  short a_SegGauche;
-  U32   curr_instruc = 0;
-  short s_SegDroite;
-  short s_SegD2;
-  short s_SegD3;
-
-  pDph_t->nallotot = 0;
-
-
-  // Main loop: for each input symbol in phonemes[] and sentstruc[]
-  // output : transfer the phonemes in allophons[] and allofeats[]
-  // add AP (aspiration phonemes) at the end of some words.
-  for (n = 0; n < pDph_t->nphonetot; n++) {
-
-    // init window
-    curr_inph    = pDph_t->phonemes [n];
-    curr_ph      = curr_inph & PVALUE;
-    curr_instruc = pDph_t->sentstruc [n];
-    pDph_t->sentstruc[n] = 0;
-
-    if (pDph_t->nallotot-1 >= 0) {
-      SegGauche   = pDph_t->allophons [pDph_t->nallotot-1];
-      a_SegGauche = pDph_t->allofeats [pDph_t->nallotot-1];
-    } else {
-      SegGauche   = GEN_SIL;
-      a_SegGauche = 0;
-    }
-
-    if (pDph_t->nallotot-2>=0) {
-      SegG2       = pDph_t->allophons [pDph_t->nallotot-2];
-      a_SegG2     = pDph_t->allofeats [pDph_t->nallotot-2];
-    } else {
-      SegG2       = GEN_SIL;
-      a_SegG2     = 0;
-    }
-
-    if (pDph_t->nallotot-3>=0) {
-      SegG3       = pDph_t->allophons [pDph_t->nallotot-3];
-      a_SegG3     = pDph_t->allofeats [pDph_t->nallotot-3];
-    } else {
-      SegG3       = GEN_SIL;
-      a_SegG3     = 0;
-    }
-
-    if (n+1 < pDph_t->nphonetot) {
-      SegDroite   = pDph_t->phonemes [n+1];
-      s_SegDroite = pDph_t->sentstruc [n+1];
-    } else {
-      SegDroite   = GEN_SIL;
-      s_SegDroite = 0;
-    }
-
-    if (n+2 < pDph_t->nphonetot) {
-      SegD2       = pDph_t->phonemes [n+2];
-      s_SegD2     = pDph_t->sentstruc [n+2];
-    } else {
-      SegD2       = GEN_SIL;
-      s_SegD2     = 0;
-    }
-
-    if (n+3 < pDph_t->nphonetot) {
-      SegD3       = pDph_t->phonemes [n+3];
-      s_SegD3     = pDph_t->sentstruc [n+3];
-    } else {
-      SegD3       = GEN_SIL;
-      s_SegD3     = 0;
-    }
-
-    curr_indur = pDph_t->user_durs[n];     // User-specified durations
-    curr_inf0  = pDph_t->user_f0[n];       // User-specified f0 commands
-    pDph_t->user_durs[n] = 0;
-    pDph_t->user_f0[n]   = 0;
-
-    if (curr_instruc & FMOT) { // FMOT is set for word and clause boundary
-
-      // add the number of syllables in the preceding word;
-      // 0 if this is the beginning of the first word.
-        Syll_Synt    += Syll_Mot;
-
-      // store the number of consonants in a row for 
-      // the last consonants of the word : aSTR[]
-      if (Cons_Suite > 0) {
-        pDph_t->allofeats  [Pos_Deb_Cons] = (Cons_Suite & 0xF) << 12;
-        Cons_Suite = 0;
-      }
-
-      // we are at the beginning of the next word
-      if (curr_instruc & ACCEN) {
-        NbAcc += 1;
-      } else {
-        // if 2 or more stressed words are followed by an unstressed word,
-        // add the feature RAISE to the last stressed word (preceding word)
-        // le petit (stressed) chat (stressed) [d]u (unstressed)
-        // chat has feature RAISE
-        if (NbAcc > 1) pDph_t->allofeats [Pos_Deb_Mot] |= RAISE;
-        NbAcc = 0;
-      }
-
-      if (curr_instruc & FSYNT) {    // clause boundary
-        // store the number of syllables in the clause
-        pDph_t->allofeats[Pos_Deb_Synt] |= (Syll_Synt & 0xFFFF) << 8;
-        //Syll_Tot     = Syll_Tot + Syll_Synt;  // for the sentence
-        Pos_Deb_Synt = pDph_t->nallotot;        // new clause
-        pDph_t->NbSyllabes = Syll_Synt;  // we synthesize one clause at a time
-        Syll_Synt    = 0;
-      } else  { // word boundary but not clause boundary
-        Mot_Accentue = (curr_instruc & ACCEN) >> 3;        // for new word
-        // to get the last stressed word of the clause
-        if (Mot_Accentue) Pos_Dern_Acc = pDph_t->nallotot;
-      }
-
-      Pos_Deb_Mot  = pDph_t->nallotot;  // beginning of the new word
-      Syll_Mot = 0;
-    } // if word or clause boundary
-
-
-    // Insert phone Ap if needed like in [ASTR Ap]
-    IAp = 0;  // phone to insert (Ap only here)
-
-    switch (curr_ph) {
-
-    case F_B: case F_D: case F_G:
-    case F_V: case F_Z: case F_J: 
-      // RA[B]_, AU[B]_, 
-      // RE2[V]_; NA[Z]_, DOu[Z]_; A[J]_, LAnGA[J]_
-      if (s_SegDroite & FSYNT) IAp = F_AP;
-      break;
-
-    case F_P: case F_T: case F_K:
-      // Sè[P], Sè[K]. TRIS[T].
-      if (s_SegDroite & FSYNT) IAp = F_AP;
-      break;
-
-    case F_L: case F_R: 
-    case F_W: case F_WU: case F_Y:
-    case F_M: case F_N:  case F_GN: case F_NG:
-      if (s_SegDroite & FSYNT) {
-        // SO6[L], BA[R],   DEO[R]   vowels are FSONOR
-        // FI[Y]
-        // A[M]. KAnPA[Gn].
-        if (phone_feature (pDph_t, SegGauche) & FSONOR) IAp = F_AP;
-        // éNIG[M], RIT[M].  G and T are FOBST
-        if (phone_feature (pDph_t, SegGauche) & FOBST)  IAp = F_AP;
-      } else if (s_SegDroite & FMOT) {
-        Traits_Temp = phone_feature(pDph_t, SegGauche);
-        if ( ( !(Traits_Temp & FVOICD) || Traits_Temp & FNASAL )
-          && !(phone_feature(pDph_t, SegDroite) & FVOWEL) ) {
-          // KOuP[L] DE ..., SAK[R] DE
-          IAp = F_AP;
-        }
-      }
-      break;
-    }  // switch
-
-
-    // update the different counters
-    switch (curr_ph) {
-
-    case F_A:  case F_A3: case F_E2: case F_AN: case F_E:
-    case F_AU: case F_E1: case F_EU: case F_I:  case F_IN:
-    case F_O:  case F_O6: case F_ON: case F_OU: case F_U:
-    case F_UN:
-      Syll_Mot++; // count the number of syllables
-      if (Cons_Suite > 0) {  // number of successive consonants
-        pDph_t->allofeats [Pos_Deb_Cons] |= (Cons_Suite & 0xF) << 12;
-        Cons_Suite = 0;  // done once for every serie of consonant
-      }
-      break;
-
-    case F_B:  case F_CH: case F_D: case F_F: case F_G:
-    case F_GN: case F_J:  case F_K: case F_L: case F_M:
-    case F_N:  case F_NG: case F_P: case F_R: case F_RX:
-    case F_S:  case F_T:  case F_V: case F_W: case F_WU:
-    case F_Y:  case F_Z:
-      if (Cons_Suite == 0) Pos_Deb_Cons = pDph_t->nallotot; // new serie
-      Cons_Suite++;
-      break;
-
-    }  // switch
-
-
-    // transfer in the arrays allophons[] and allofeats[]
-    if ((curr_ph) != GEN_SIL) 
-      make_out_phonol (phTTS, n, curr_inph, curr_instruc, curr_indur, curr_inf0);
-    else if (curr_ph == GEN_SIL)
-      make_out_phonol (phTTS, n, GEN_SIL, curr_instruc, curr_indur, curr_inf0);
-
-    if (IAp != 0) { // add the AP phoneme
-      make_out_phonol (phTTS, n, FP_AP, 0, 0, 0);
-    }
-
-  } // for (n = 0; n < pDph_t->nphonetot; n++)
-
-
-  // this function is called for each clause, not for each sentence.
-  // when the clause is synthesized, it is not possible to know
-  // the number of syllables in the entire sentence.
-  //printf ("Syll_Synt %d\n", Syll_Synt);
-  //printf ("Syll_Tot %d\n", Syll_Tot);
-  //printf ("Pos_Dern_Acc %d\n", Pos_Dern_Acc);
-  //printf ("curr_instruc %d\n", curr_instruc & FPROP);
-
-  if (curr_instruc & FPROP) {
-    // add more stress for the last stress word of the sentence.
-    // "Demain." at the end of a sentence
-    pDph_t->allofeats [Pos_Dern_Acc] |= DERACC; // last stressed word
-  } else {
-    if (Pos_Dern_Acc > 6) {  
-      // "Demain,"  do not add more stress for the last stressed word 
-      // of a short comma clause
-      pDph_t->allofeats [Pos_Dern_Acc] |= DERACC; // last stressed word
-    }
-  }
-
-} // phalloph for French
-
-// End of French ======================================================
-
-
 void phalloph (LPTTS_HANDLE_T phTTS)
 {
+
 	short                   curr_inph = 0;
 	U32						curr_instruc = 0;
 	short                   next_inph = 0, last_outph = 0;
 	int                     ph_delcnt = 0;
-	short					dodelete = 0, tmp=0;
+#ifdef ENGLISH
+	short					symlas = 0;
+#endif
+	short					delete = 0;
 	short                   n, curr_outph = 0; 
 	U32						curr_outstruc = 0;
 	short					curr_indur = 0, curr_inf0 = 0;	/* MVP made local */
 	short                   hatposition = 0, emphasislock = 0, stresses_in_phrase = 0;
 	short					offset = 0, temp = 0;       
+	short					Cite_It;
+	short					sylcount;
+#if defined (GERMAN) || defined (SPANISH)
+	short					count;
+	short					m;
 	short					doitlater=0;
+
+	/* short				tmp=0; */
+#endif
 	PKSD_T                  pKsd_t = phTTS->pKernelShareData;
 	PDPH_T                  pDph_t = phTTS->pPHThreadData;
 
-
-	short					symlas = 0;
-
-
-
-  	short          count=0;
-    short			m=0;
 	/* Main loop: for each input symbol, see if modify before pass to output */
+
 	pDph_t->nallotot = 0;
-	dodelete = FALSE;
+	delete = FALSE;
 	hatposition = AT_BOTTOM_OF_HAT;	   /* Must be reset because */
 	emphasislock = FALSE;			   /* of possibility of an */
 	stresses_in_phrase = 0;			   /* emergency halt.      */
 	curr_inf0 = 0;
-	last_outph = GEN_SIL;
+#ifdef ENGLISH
+	last_outph = SIL;
+#endif
+#ifdef GERMAN
+	last_outph = SIL;
+#endif
+#ifdef SPANISH
+   	last_outph = NOVALID;			   /* Can't happen         */
+#endif
 
-
-	if (pDph_t->nphonetot >= 10)
+#ifdef ENGLISH
+	if (pDph_t->nphonetot >= 6)
 	{
 		pDph_t->docitation = 0;		   /* phrase is too long for citing */
 	}
-	else 
-		pDph_t->docitation =1; //force it to unreduce in short phrases eab 3/21/00
-	pDph_t->Cite_It= 0;
-	/* EAB 10/7/97 Changed the claculation of cite-it becuase it only needs to be calculated
+	Cite_It= 0;
+	/* EAB 10/7/97 Changed the claculation od cit-it becuase it only needs to be calculated
 	once per phrase and it was being calculated many times for each phoneme also wanted to modify
 	it's setting for slowtalk*/
 
 	if((pKsd_t->modeflag & MODE_CITATION) && pDph_t->docitation)
-			pDph_t->Cite_It = 1;
-
+			Cite_It = 1;
+#ifdef SLOWTALK /* When we get slower we don't start slurring we seprate the words and cite them*/
 		if (pKsd_t->sprate < 100)
-			pDph_t->Cite_It=TRUE;
-
-
+			Cite_It=TRUE;
+#endif
+	sylcount=0;
 	
-	/* Main loop: for each input symbol, see if modify before pass to output */
+#endif
 	for (n = 0; n < pDph_t->nphonetot; n++)
 	{
+		
 	
+#ifdef ENGLISH
+	if( (pDph_t->sentstruc[n] & FFIRSTSYL )IS_PLUS )
+		sylcount=1;
+	else if((featb[pDph_t->phonemes[n]] & FSYLL) IS_PLUS)
+		sylcount++;
+	
+#endif
+
+		
+#ifdef GERMAN
+		/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+		/* by default, don't insert any phonemes              					  */
+		/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+		pDph_t->curr_insph = -1;
+#endif
 		/* 
 		 * Input symbols are taken from phonemes[], and this array is never    
 		 * changed.  Variables that refer to aspects of the input arrary are:  
 		 */
 
 		curr_inph = pDph_t->phonemes[n];
-
 #ifdef DEBUGALLO
-//		printf ("input phonenme to alloph is %d", curr_inph);
-		printf ("input phonenme to alloph is %s \n", phprint(curr_inph));
-#endif	// DEBUGALLO
+		printf ("input phonenme to alloph is %d", curr_inph);
+#endif
 		curr_instruc = pDph_t->sentstruc[n];
 		if (n < pDph_t->nphonetot - 1)       
 		{
@@ -524,7 +284,7 @@ void phalloph (LPTTS_HANDLE_T phTTS)
 		}
 		else
 		{
-			next_inph = GEN_SIL;
+			next_inph = SIL;
 		}
 		/* printf(" cur=%d ,nx = %d tot= %d \n ",curr_inph,next_inph,pDph_t->nphonetot); */
 
@@ -545,56 +305,29 @@ void phalloph (LPTTS_HANDLE_T phTTS)
 		 * input symbols may be deleted or combined.                           
 		 */
 
-
+#if defined (ENGLISH) || defined (GERMAN)
 		curr_indur = pDph_t->user_durs[n];	/* User-specified durations */
 		pDph_t->user_durs[n] = 0;
-
-
+#endif
+#ifdef SPANISH
+		curr_indur = pDph_t->user_durs[n+offset];	/* User-specified durations */
+		pDph_t->user_durs[n+offset] = 0;
+#endif
 		if (pDph_t->f0mode != HAT_F0_SIZES_SPECIFIED)
 		{
 			curr_inf0 = pDph_t->user_f0[n];		/* User-specified f0 commands */
 			pDph_t->user_f0[n] = 0;	   /* that are locked to phones */
 		}
-		if(	pDph_t->phonemes[n] == pDph_t->phonemes[n + 1] 
-			&& (phone_feature( pDph_t ,pDph_t->phonemes[n]) & FOBST))
-		{
-			dodelete = TRUE;
-		}
+
 		/* Skip allophone rules if current phoneme has feature +FBLOCK */
 		if ((curr_instruc & FBLOCK) != 0)
 		{
 			goto skiprules;
 		}
-		#ifdef NOW_HAVE_LTS_OUPUT //THE COORECT DAMN VOWEL
-		if ((curr_instruc & FSTRESS) IS_MINUS)
-		{//reduce unstress long vowels into short
-			
-			
-			switch (curr_inph)
-			{
-			case GRP_UH:
-				curr_outph  = GRP_U1;
-				break;
-			case GRP_OH:
-				curr_outph  = GRP_O1;
-				break;
-			case GRP_UEH:
-				curr_outph  = GRP_Y1;
-				break;
-			case GRP_EH:
-				curr_outph  = GRP_E1;
-			default:
-				break;
-			}
-		}
-
-#endif
-
-
-
+#if defined (GERMAN) || defined (SPANISH)
 		/* eab second half of delaying rule 12/95 eab 
 		 imporved 4/27/98 */
-		if ( doitlater && (phone_feature(pDph_t,curr_inph) & FSYLL) IS_PLUS)
+		if ( doitlater && (featb[curr_inph] & FSYLL) IS_PLUS)
 		{
 			count--;
 			if (((pDph_t->nphonetot - n) < 4 && count ==1) || count == 0)
@@ -606,51 +339,67 @@ void phalloph (LPTTS_HANDLE_T phTTS)
 			}
 		}
 		
-
+#ifndef SPANISH
 		switch (last_outph)
 		{
 			/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 			/* make transition from I, IH into vowel more clear     				  */
 			/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 			/* eab 9/95 new rule from sonia ch after a/o/u/au is changed to a kh */
-		case GRP_A:
-		case GRP_O:
-		case GRP_U:
-		case GRP_AU:
-		case GRP_OH:
-			if (curr_outph == GRP_CH)
+		case A:
+		case O:
+		case U:
+		case AU:
+		case OH:
+			if (curr_outph == CH)
 			{
-				curr_outph = GRP_KH;
+				curr_outph = KH;
 			}
 			break;
 
+		case I:
+		case IH:
+			/* not correct per caroline*/
+			if ((featb[curr_inph] & FVOWEL) IS_PLUS)
+			{
+			//	pDph_t->curr_insph = J;
 
+#ifdef DBGALO
+				fprintf (stderr, "\n(phalloph)ins %s between %s-%s(%x)\n",
+						 phprint (curr_insph), phprint (last_outph),
+						 phprint (curr_inph), featb[curr_inph]);
+#endif
+			} 
+			break;
 		}
 		/* switch */
 
 		switch (curr_inph)
 		{
-		case GRP_Q:
 
-			break;
-		case GRP_R:
+
+		case R:
+
 			/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 			/* use /RR/ instead of /R/ before syllabic and eab 5/12/98 need to remove   
 			   insertion of RR before glottal stop at a word boundary                 */
 			/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 
 
-		
-			if((phone_feature(pDph_t,next_inph) & FSYLL) IS_PLUS)   
+		/*	if (featb[curr_inph] & FWBNEXT ) eab not working did not find fwbnext set 4 /9/98
+			however don't see the need for the word boundary check eabprob*/
+				if((featb[next_inph] & FSYLL) IS_PLUS)   
+			/*		(next_inph == KH) || (next_inph == CH)) out per anaylsis with oliver*/
 			{
-				if ((pDph_t->sentstruc[n] & FWBNEXT) IS_MINUS)
-				curr_outph = GRP_RR;
+
+				curr_outph = RR;
+
 			}
 			break;
-#ifdef OUT_for_GOOD //this isn't related to high speaking rate plus it's much safer not to do at all
-		case GRP_L:
-		case GRP_M:
-		case GRP_N:
+
+		case L:
+		case M:
+		case N:
 			/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 			/* use syllabic for /EL/, /EM/, /EN/ at high speaking rates      */
 			/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
@@ -659,158 +408,128 @@ void phalloph (LPTTS_HANDLE_T phTTS)
 			{
 				break;
 			}
-			if (pDph_t->phonemes[n - 1] == GRP_EX && 
-				((phone_feature(pDph_t,pDph_t->phonemes[n - 2]) & FNASAL) IS_MINUS))
+			if (pDph_t->phonemes[n - 1] == EX && 
+				featb[pDph_t->phonemes[n - 2]] & FNASAL IS_MINUS)
 			{
 				switch (curr_inph)
 				{
 
 
-				case GRP_L:
+				case L:
 								
-						pDph_t->allophons[pDph_t->nallotot - 1] = GRP_EL;
-						dodelete = TRUE;
+						pDph_t->allophons[pDph_t->nallotot - 1] = EL;
+						delete = TRUE;
 					
 					break;
 
 
 
-				case GRP_M:
+				case M:
 									
-						pDph_t->allophons[pDph_t->nallotot - 1] = GRP_EM;
-						dodelete = TRUE;
+						pDph_t->allophons[pDph_t->nallotot - 1] = EM;
+						delete = TRUE;
 					
 					break;
-				case GRP_N:
-						pDph_t->allophons[pDph_t->nallotot - 1] = GRP_EN;
-						dodelete = TRUE;
+				case N:
+						pDph_t->allophons[pDph_t->nallotot - 1] = EN;
+						delete = TRUE;
 					
 					break;
 				}					   /* switch */
 
 			}						   /* if last one was EX */
 			break;
-#endif
 		}							   /* switch */
 
-
+#endif /* #ifndef SPANISH */
+#endif /* #ifdef GERMAN */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 /* Morpho-phonemic Rules: (Most have already been applied)   */
 /* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
-
-
-
-
-#ifdef GERMAN_out //do the reverse in ph_gr...
-	if(curr_inph == GRP_T &&
-		pDph_t->phonemes[n +1] == GRP_S)
-	{
-		pDph_t->phonemes[n + 1] = GRP_TS;
-			dodelete = TRUE;
-	}
-#endif	
-
-		
-			if(pDph_t->phonemes[n + 1] == USP_SH)
-				{
-
-				if(curr_inph  == USP_S )
-						curr_outph = USP_SH;
-				if(	curr_inph == USP_Z )
-						curr_outph = USP_ZH;
-				}
-
-			
-
-
-			/*New rule for schwa after alvelar promote it to ix schwa */
-					//eab too general added no stress to make sure it's really been reduced
-					//to a schwa
-#ifdef talk //to ken
-		if(curr_inph  == USP_AX)
-			if(place(pDph_t->phonemes[n -1 ]) & FALVEL 
-				&& next_inph != GEN_SIL
-				&& (curr_instruc & FSTRESS) IS_MINUS)
-				curr_outph = USP_IX;
-#endif
+#ifdef ENGLISH_US
 		/* Rule 1a: The word "the" should be /dh iy/ before a syllabic */
-		//eab 7/28/00 Nphonetot is the total numb of phones but array start at
-		//zero so index size is -1 and if we're check for following phone(+1)
-		//then we must have index of n+1 < nhonetot
-		if(n>0 && ((n+1) < (pDph_t->nphonetot)))
+		if (((featb[pDph_t->phonemes[n + 1]] & FSYLL) IS_PLUS)
+			&& (curr_inph == AX)
+			&& ((curr_instruc & FBOUNDARY) IS_PLUS)
+			&& (pDph_t->phonemes[n - 1] == DH)
+			&& ((pDph_t->sentstruc[n - 1] & FWINITC) IS_PLUS))
 		{
-			if (((phone_feature(pDph_t,pDph_t->phonemes[n + 1]) & FSYLL) IS_PLUS))
-			if (curr_inph == USP_AX)
-			if ((curr_instruc & FBOUNDARY) IS_PLUS)
-			if (pDph_t->phonemes[n - 1] == USP_DH)
-			if ((pDph_t->sentstruc[n - 1] & FWINITC) IS_PLUS)
-			
-			{
-			curr_outph = USP_IY;
-			}
+			curr_outph = IY;
 		}
 		/* rule 1c make a long a be ah */
-/*		pDph_t->Cite_It= 0;
+/*		Cite_It= 0;
 
 		if((pKsd_t->modeflag & MODE_CITATION) && pDph_t->docitation)to go fro
-			pDph_t->Cite_It = 1;  */
+			Cite_It = 1;  */
 
-		if ((curr_inph == USP_AX) && (next_inph == GEN_SIL)
-			&& n == 1 && (pDph_t->Cite_It) )
+		if ((curr_inph == AX) && (next_inph == SIL)
+			&& n == 1 && (Cite_It) )
 		{
-			curr_outph = USP_IY;
+			curr_outph = EY;
 		}
-
+//#ifndef NWS_US
+		/* Rule 1b:  Unreduce vowel in "for" if following segment is vowel or sil */
+		if ((curr_inph == F) && (next_inph == RR)
+			&& ((((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS) && ((pDph_t->sentstruc[n +1 ] & FTYPESYL) == FMONOSYL))
+				|| Cite_It))
+		{
+			if (((featb[pDph_t->phonemes[n + 2]] & FSYLL) IS_PLUS)
+				|| (pDph_t->phonemes[n + 2] == SIL))
+			{
+				pDph_t->phonemes[n + 1] = OR;
+				next_inph = OR;
+#ifdef DEBUGALLO
+				printf ("for rr->or rule firing");
+#endif
+			}
+		}
+//#else /*NWS_US*/
+//		/* eab 10/15/97 */
+//		if ((curr_inph == F) && (next_inph == RR))
+//			if (((pDph_t->sentstruc[n +1 ] & 030/*FTYPESYL*/) == 00 /*FMONOSYL*/))
+//			//	|| Cite_It))
+//		{
+//				pDph_t->phonemes[n + 1] = OR;
+//				next_inph = OR;
+//			
+//		}
+//#endif /*NOAA*/
 		/* Rule 1c:  Unreduce vowel in clause-initial "and" to be [ae] */
 		/* BATS 459 vowel for unreduce and wrong.... note-comment above was correct who changed it and why
 		(it wasn't me) EAB 3/17/98*/
 
-		if ((curr_inph == GEN_SIL)
-			&& (pDph_t->phonemes[n + 1] == USP_AE)
-			&& (pDph_t->phonemes[n + 2] == USP_N)
-			&& (pDph_t->phonemes[n + 3] == USP_D)
+		if ((curr_inph == SIL)
+#ifdef AND_EH	/* July 2026 (538953c): the dictionary gives "and" as [eh n d], so test for EH; AE never matched */
+			&& (pDph_t->phonemes[n + 1] == EH)
+#else
+			&& (pDph_t->phonemes[n + 1] == AE)
+#endif
+			&& (pDph_t->phonemes[n + 2] == N)
+			&& (pDph_t->phonemes[n + 3] == D)
 			&& ((((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS) && ((pDph_t->sentstruc[n + 3] & FSTRESS) IS_MINUS))
-				|| !pDph_t->Cite_It))
+				|| Cite_It))
 		{
 #ifdef DEBUGALLO
-			printf ("and ae->ih rule firing");
-#endif	// DEBUGALLO
-			pDph_t->phonemes[n + 1] = USP_EH;
-			next_inph = USP_EH;
+			printf ("and eh->ae rule firing");
+#endif
+			pDph_t->phonemes[n + 1] = AE;
+			next_inph = AE;
 		}
 
 		/* Rule 1d:  Unreduce vowel in "to,into" if next segment is vowel or sil */
 		/* [See code below involving flapping rule] */
-			if ((curr_inph == UKP_T) && (next_inph == UKP_UH)
-			&& ((((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS) && ((pDph_t->sentstruc[n + 1] & FTYPESYL) == FMONOSYL))
-				|| pDph_t->Cite_It))
-		{
-			//TEMP FOR ken
-			next_inph = USP_IH;
-
-			if (((phone_feature(pDph_t,pDph_t->phonemes[n + 2]) & FSYLL) IS_PLUS)
-				|| (pDph_t->phonemes[n + 2] == GEN_SIL))
-			{
-				pDph_t->phonemes[n + 1] = UKP_UW;
-				next_inph = UKP_UW;
-
-			}
-		}
 
 		/* Rule 1c:  Unreduce vowel in citation mode for  "at" to be [ae] */
-		if (next_inph == USP_T )
-			if ( ((pDph_t->sentstruc[n] & FBOUNDARY) == FWBNEXT) && (curr_inph == USP_AE)
-				&& ((pDph_t->sentstruc[n-1] & FBOUNDARY) == FWBNEXT)
-			&& (!pDph_t->Cite_It ))
+		if ((curr_inph == SIL) && (pDph_t->phonemes[n + 1] == EH) && (pDph_t->phonemes[n + 2] == T)
+			&& Cite_It )
 		{
-
 #ifdef DEBUGALLO
 			printf ("at eh->ae rule firing");
-#endif	// DEBUGALLO
+#endif
 				
-			curr_outph = USP_EH;
-			
+			pDph_t->phonemes[n + 1] = AE;
+			next_inph = AE;
 		}
 
 		/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -820,54 +539,53 @@ void phalloph (LPTTS_HANDLE_T phTTS)
 
 		/* Rule 2: Postvocalic allophones of /R/ and /LL/ are special */
 
-		if (((curr_instruc & (FSTRESS | FWINITC)) IS_MINUS) && n>0
-			&& ((phone_feature(pDph_t,pDph_t->phonemes[n - 1]) & FVOWEL) IS_PLUS))
-			//&& (phone_feature(pDph_t,pDph_t->phonemes[n + 1]) & FVOWEL) IS_MINUS))
+		if (((curr_instruc & (FSTRESS | FWINITC)) IS_MINUS)
+			&& ((featb[pDph_t->phonemes[n - 1]] & FVOWEL) IS_PLUS))
 		{
-			if (curr_inph == USP_LL)
-				curr_outph = USP_LX;
+			if (curr_inph == LL)
+				curr_outph = LX;
 
 			/* See if one of the special vowel + R combinations */
 			/* if so, replace last output symbol and discard input symbol */
-			if (curr_inph == USP_R)
+			if (curr_inph == R)
 			{
-				curr_outph =USP_RX;
+				curr_outph = RX;
 				symlas = pDph_t->phonemes[n - 1];
-				if (symlas == USP_AX)
+				if (symlas == AX)
 				{
-					pDph_t->allophons[pDph_t->nallotot - 1] = USP_RR;
-					dodelete = TRUE;
+					pDph_t->allophons[pDph_t->nallotot - 1] = RR;
+					delete = TRUE;
 				}
 
-				if ((symlas == USP_IY) || (symlas == USP_IH))
+				if ((symlas == IY) || (symlas == IH))
 				{
-					pDph_t->allophons[pDph_t->nallotot - 1] = USP_IR;
-					dodelete = TRUE;
+					pDph_t->allophons[pDph_t->nallotot - 1] = IR;
+					delete = TRUE;
 				}
 
-				if ((symlas == USP_EY)
-					|| (symlas == USP_EH) || (symlas == USP_AE))
+				if ((symlas == EY)
+					|| (symlas == EH) || (symlas == AE))
 				{
-					pDph_t->allophons[pDph_t->nallotot - 1] = USP_ER;
-					dodelete = TRUE;
+					pDph_t->allophons[pDph_t->nallotot - 1] = ER;
+					delete = TRUE;
 				}
 
-				if ((symlas == USP_AA) || (symlas == USP_AH))
+				if ((symlas == AA) || (symlas == AH))
 				{
-					pDph_t->allophons[pDph_t->nallotot - 1] = USP_AR;
-					dodelete = TRUE;
+					pDph_t->allophons[pDph_t->nallotot - 1] = AR;
+					delete = TRUE;
 				}
 
-				if ((symlas == USP_OW) || (symlas == USP_AO))
+				if ((symlas == OW) || (symlas == AO))
 				{
-					pDph_t->allophons[pDph_t->nallotot - 1] = USP_OR;
-					dodelete = TRUE;
+					pDph_t->allophons[pDph_t->nallotot - 1] = OR;
+					delete = TRUE;
 				}
 
-				if ((symlas == USP_UW) || (symlas == USP_UH))
+				if ((symlas == UW) || (symlas == UH))
 				{
-					pDph_t->allophons[pDph_t->nallotot - 1] = USP_UR;
-					dodelete = TRUE;
+					pDph_t->allophons[pDph_t->nallotot - 1] = UR;
+					delete = TRUE;
 				}
 			}
 		}
@@ -875,308 +593,298 @@ void phalloph (LPTTS_HANDLE_T phTTS)
 		/* Rule 3: Select appropriate allophones for unstressed /t/ and /d/ */
 
 		/* Palatalize /t/ or /d/ if next phoneme is unstressed /y/ */
-		if (((next_inph == USP_YU) || (next_inph == USP_YX))
+		if (((next_inph == YU) || (next_inph == Y))
 			&& ((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS))
 		{
-			if (curr_inph == USP_T)
+			if (curr_inph == T)
 			{
-				curr_outph = USP_CH;
+				curr_outph = CH;
 				goto endrul3;
 			}
-			if (curr_inph == USP_D)
+			if (curr_inph == D)
 			{
-				curr_outph = USP_JH;
+				curr_outph = JH;
 				goto endrul3;
 			}
 		}
-
-	if(curr_inph == GRP_Q
-		&& (phone_feature(pDph_t,pDph_t->phonemes[n - 1]) & FVOICD) IS_MINUS
-		&& (phone_feature(pDph_t,pDph_t->phonemes[n - 1]) & FPLOSV) IS_PLUS
-		&& !(pDph_t->sentstruc[n+1] & FSTRESS) 
-		&& (phone_feature(pDph_t,pDph_t->phonemes[n + 1]) & FSYLL))
-	{
-		//printf("deleting the german glottal stop  \n");
-		dodelete = TRUE;
-	}
-
-
-
 		/* 
 		 * Rule to correct mis-transcriptions of e.g. "chew" as [chyu] 
 		 * OUT 23-Aug-85 because applied inappropriately to "average users" 
 		 * if ((last_outph == CH) || (last_outph == JH)) { if (curr_inph == Y) delete = 
- 		 * TRUE; if (curr_inph == YU) curr_outph = UW; } END OUT 
+ 		 * TRUE; if (curr_inph == YU)    curr_outph = UW; } END OUT 
  		 */
-	//NEW RULE 
-		if(curr_inph == USP_T  && (phone_feature(pDph_t,pDph_t->phonemes[n - 2]) & FLABIAL) IS_MINUS)
 
+		/* Glottalize word-final /t/ before a word-init sonor cons or /dh/ */
+		if (curr_inph == T)
 		{
-			if ((next_inph == USP_LL) || (next_inph == USP_DH)
+			if ((next_inph == LL) || (next_inph == DH)
 				|| ((((curr_instruc & FBOUNDARY) >= FMBNEXT)
-					 && (((phone_feature(pDph_t,next_inph) & FSON2) IS_PLUS)
-						 || (next_inph == USP_HX)))
-					|| (next_inph == USP_EN)))
-					{
-				curr_outph = USP_D;
-				if ((phone_feature(pDph_t,last_outph) & FSON1) IS_PLUS)
-					{
-					curr_outph = USP_TX;
-					}
-					goto endrul3;
-						}
-				/* Unreduce the O in "to" if following segment is a vowel */
-
-					
-			if ((next_inph == USP_UH) &&
-				(((curr_instruc & FSTRESS) IS_MINUS) ||
-				 (pDph_t->Cite_It)))
+					 && (((featb[next_inph] & FSON2) IS_PLUS)
+						 || (next_inph == HX)))
+					|| (next_inph == EN)))
+			{
+				curr_outph = D;
+				if ((featb[last_outph] & FSON1) IS_PLUS)
 				{
-				if (((phone_feature(pDph_t,pDph_t->phonemes[n + 2]) & FSYLL) IS_PLUS) ||
-					(pDph_t->phonemes[n + 2] == GEN_SIL))
-					{
-				
-					pDph_t->phonemes[n + 1] = USP_UW;
-					}
-					
-					/* And flap the initial /t/ of 'to' if preceeding syllabic */
-				else if ((pDph_t->Cite_It) == 0 && ((phone_feature(pDph_t,last_outph) & FSYLL) IS_PLUS)
-						 && ((phone_feature(pDph_t,last_outph) & FNASAL) IS_MINUS))
-						{
-#ifndef NWS_US
-if(pKsd_t->modeflag & MODE_READING )
-{
-					curr_outph = USP_DF;
-						goto endrul3;
-}
-
+					curr_outph = TX;
+				}
+				goto endrul3;
+			}
+				/* Unreduce the O in "to" if following segment is a vowel */
+#ifdef NWS_US
+			if (next_inph == UH)
+			{
+				pDph_t->phonemes[n + 1] = UW;	
+			}
 #endif
-						}
+
+			if ((next_inph == UH) &&
+				(((curr_instruc & FSTRESS) IS_MINUS) ||
+				 (Cite_It)))
+			{
+				if (((featb[pDph_t->phonemes[n + 2]] & FSYLL) IS_PLUS) ||
+					(pDph_t->phonemes[n + 2] == SIL))
+				{
+					pDph_t->phonemes[n + 1] = UW;
+				}
+			
+				/* And flap the initial /t/ of 'to' if preceeding syllabic */
+				else if ((Cite_It) == 0 && ((featb[last_outph] & FSYLL) IS_PLUS)
+						 && ((featb[last_outph] & FNASAL) IS_MINUS))
+				{
+#ifndef NWS_US
+					curr_outph = FLAP_T;
+					goto endrul3;
+#endif
 				}
 			}
-
-if( pDph_t->number_words >= 3)
-{
-			/* Flapping rule:  for non-stressed /t/ and /d/ */
-			/* (can't flap [t] in [nt] until after durs computed) */
-		if (((curr_inph == USP_D) || (curr_inph == USP_T))
+		}
+/* FLAP499R: the flap rule 4.99 really runs. With OLD_INTONATION_AND_TIMING (on in every 4.99 build)
+ * US English uses ph_aloph1.c, whose flap rules are the same as 4.60's own (below, in the #else part).
+ * Only difference: the DTC-03 voice ROM build defines US_DF as US_T, so a flapped /t/ stays a short [t]. */
+#if defined(FLAP499) && !defined(FLAP499R) && !defined(NWS_US)
+		/* 4.99 (GitHub source, Sept 2022 - Feb 2023, ph_aloph2.c) flap rule. number_words is never counted
+		 * there, so the word-initial and 'to' flaps never happen and word-final flapping is compiled out.
+		 * A /t/ or /d/ (stressed or not) flaps only after a vowel, when the next syllable is unstressed and
+		 * is [ax rr ih ix el], or after a stressed vowel before an unstressed [ow]. Not before [iy]. */
+		if ((curr_inph == D) || (curr_inph == T))
+		{
+			if ((featb[pDph_t->phonemes[n - 1]] & FVOWEL) IS_PLUS)
+			{
+				if ((((pDph_t->sentstruc[n - 1] & FSTRESS) IS_PLUS
+					  && (pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS
+					  && (next_inph == OW))
+					 || ((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS
+						 && ((next_inph == AX) || (next_inph == RR) || (next_inph == IH)
+							 || (next_inph == IX) || (next_inph == EL)))))
+				{
+#ifdef DF_AS_T
+					curr_outph = (curr_inph == T) ? T : DX;	/* DTC-03 voice ROM: no DF, a short real [t] */
+#else
+					curr_outph = (curr_inph == T) ? DF : DX;
+#endif
+				}
+			}
+		}
+#else
+#ifndef NWS_US
+		/* Flapping rule:  for non-stressed /t/ and /d/ */
+		/* (can't flap [t] in [nt] until after durs computed) */
+		if (((curr_inph == D) || (curr_inph == T))
 			&& ((curr_instruc & FSTRESS) IS_MINUS))
 		{
 			/* Consonant must be preceded by vowel,rx,en,G,el */
-			if (((phone_feature(pDph_t,last_outph) & FSON1) IS_PLUS)
-				&& (last_outph != USP_M)
-				&& (last_outph != USP_NX)
-				&& ((last_outph != USP_N))
+			if (((featb[last_outph] & FSON1) IS_PLUS)
+				&& (last_outph != M)
+				&& (last_outph != NX)
+				&& ((last_outph != N))
 				/* And followed by a syllabic */
-				&& ((phone_feature(pDph_t,next_inph) & FSYLL) IS_PLUS))
+				&& ((featb[next_inph] & FSYLL) IS_PLUS))
 			{
 				/* Flap if consonant is word-final */
 				if ((curr_instruc & FBOUNDARY) >= FMBNEXT)
-					{
+				{
 
-					if(curr_inph == USP_T)
-						{
-						curr_outph = USP_DF;
-				  
-						}
-						else
-						curr_outph = USP_DX;
+					if(curr_inph == T)
+					{
+						curr_outph = FLAP_T;
 
-				}
-		
-					/* Flap word-initial /t,d/ if next vowel is reduced */
-				else if ((curr_instruc & FWINITC) IS_PLUS)
-					{
-					if ((next_inph == USP_AX) || (next_inph == USP_IX))
-						{
-//						if (curr_inph == USP_T)
-//							{
-//							curr_outph = USP_DF;
-//								
-//							}
-//							else
-//							curr_outph = USP_DX;
-						
-					}
-					}					
-					/* 
-					* Flap if [t,d] is word-internal and 
-					* (1) next vowel is "weak", or 
-					* (2) previous vowel stressed and next vowel is
-					* [ow] 
-					* but not if previous thing nasal, and lateral or  eab 11/26/01
-					* refine to previous a vowel and dialectically an r colored
-					*/
-				else if((((pDph_t->allofeats[pDph_t->nallotot - 1] & FSTRESS) IS_PLUS)
-						  && (next_inph == USP_OW))
-						 || (next_inph == USP_AX)
-						 || (next_inph == USP_RR)
-						 || (next_inph == USP_IY)
-						 || (next_inph == USP_IX)
-						 || (next_inph == USP_EL))
-					{
-					if (curr_inph == USP_T)
-					{
-						curr_outph = USP_DF;
-						
 					}
 					else
+						curr_outph = DX;
+
+				}
+
+				/* Flap word-initial /t,d/ if next vowel is reduced */
+				else if ((curr_instruc & FWINITC) IS_PLUS)
+				{
+					if ((next_inph == AX) || (next_inph == IX))
 					{
-						curr_outph = USP_DX;
-						
+						if (curr_inph == T)
+						{
+							curr_outph = FLAP_T;
+
+						}
+						else
+							curr_outph = DX;
+
 					}
-					
 				}
-					/* 
-					*  HISTORY of the flap rule:  It used to work well without the prior stress 
-					*  alternative, except for words with a [ow] following the [t]. 
-					*  It is my hunch that the safest course at this late date is to go back 
-					*  to the requirement that the next vowel be [ow] when triggering the 
-					*  rule by a prior stress. (Problem words: 
-					*   "photo, tomato, potato, monotone, protest, detail, detour, pretense" 
-					*/
+				/* 
+ 				 * Flap if [t,d] is word-internal and 
+ 				 * (1) next vowel is "weak", or 
+ 				 * (2) previous vowel stressed and next vowel is
+ 				 * [ow] 
+ 				 */
+				else if((((pDph_t->allofeats[pDph_t->nallotot - 1] & FSTRESS) IS_PLUS)
+						  && (next_inph == OW))
+						 || (next_inph == AX)
+						 || (next_inph == RR)
+						 || (next_inph == IY)
+						 || (next_inph == IX)
+						 || (next_inph == EL))
+				{
+					if (curr_inph == T)
+					{
+						curr_outph = FLAP_T;
+
+					}
+					else
+						curr_outph = DX;
+
+				}
+
+				/* 
+				 *  HISTORY of the flap rule:  It used to work well without the prior stress 
+				 *  alternative, except for words with a [ow] following the [t]. 
+				 *  It is my hunch that the safest course at this late date is to go back 
+				 *  to the requirement that the next vowel be [ow] when triggering the 
+				 *  rule by a prior stress. (Problem words: 
+				 *   "photo, tomato, potato, monotone, protest, detail, detour, pretense" 
+ 			     */
 			} /* if (((featb[last_outph] & FSON1) IS_PLUS) */
-			} /* if (((curr_inph == D) || (curr_inph == T)) */
-}
-			//rule 3a new syllabic n rules
-			if (pDph_t->allophons[pDph_t->nallotot-1] == USP_TX)
-			{
-				if(phone_feature(pDph_t,pDph_t->phonemes[n+1]) & FNASAL
-					&& ((curr_instruc & FSTRESS) IS_MINUS)
-					&& pDph_t->phonemes[n] != USP_UW)
-				{
-					pDph_t->phonemes[n+1] = USP_EN;
-					dodelete = TRUE;
-				}
-			}
-#ifdef HLSYN
+		} /* if (((curr_inph == D) || (curr_inph == T)) */
+#endif /* NWS_US */
+#endif /* FLAP499 */
+		/* Rule 4: Unstressed [dh] becomes dental stop after [t,d], nasal after [n] */
 
-				if(curr_inph == SPP_R 
-					|| curr_inph == LAP_R)
-				{
-					if((phone_feature(pDph_t,pDph_t->phonemes[n + 1]) & FSYLL) IS_PLUS
-						&& (phone_feature(pDph_t,pDph_t->phonemes[n - 1]) & FSYLL) IS_PLUS)
-						//Only intervoalic??
-					curr_outph = USP_DX;
-				}
-			
-#endif			
-			
-			
-			/* Rule 4: Unstressed [dh] becomes dental stop after [t,d], nasal after [n] */
-			
-			if ((curr_inph == USP_DH)
-				&& ((curr_instruc & FSTRESS) IS_MINUS))
+		if ((curr_inph == DH)
+			&& ((curr_instruc & FSTRESS) IS_MINUS))
+		{
+			if ((last_outph == T)
+				|| (last_outph == TX)
+				|| (last_outph == D))
 			{
-				if ((last_outph == USP_T)
-					|| (last_outph == USP_TX)
-					|| (last_outph == USP_D))
-				{
-					curr_outph = USP_DZ;
-				}
-				/* temp out per KEN*/
-//				if (last_outph == USP_N)
-//				{
-//					curr_outph = USP_N;
-//\				}  
+				curr_outph = DZ;
 			}
+			if (last_outph == N)
+			{
+				curr_outph = N;
+			}
+		}
 
+#ifdef  NEVER_USED
+		/* Rule 5: Delete unstressed [hx] between two voiced segments */
+
+		if ((curr_inph == HX)
+			&& ((featb[last_outph] & FVOICD) IS_PLUS)
+			&& ((curr_instruc & FSTRESS) IS_MINUS))
+		{
+			delete = TRUE;
+		}
+		/* eab latin mode rule */
+		if ((pKsd_t->modeflag & MODE_LATIN) && (curr_inph == TH))
+			curr_inph = E_S;
+#endif
 
 		/* Rule 6: Determine locations of hat pattern rises and falls */
-
+#endif	/* #ifdef ENGLISH */
 		
-if(pKsd_t->lang_curr == LANG_british)
-{
-	if (n > 0 && n < (pDph_t->nphonetot-1))
-	{
+#ifdef ENGLISH_UK
 		/* Rule 1a: The word "the" should be /dh iy/ before a syllabic */
-		if (((phone_feature(pDph_t,pDph_t->phonemes[n + 1]) & FSYLL) IS_PLUS)
-			&& (curr_inph == UKP_AX)
+		if (((featb[pDph_t->phonemes[n + 1]] & FSYLL) IS_PLUS)
+			&& (curr_inph == AX)
 			&& ((curr_instruc & FBOUNDARY) IS_PLUS)
-			&& (pDph_t->phonemes[n - 1] == UKP_DH)
+			&& (pDph_t->phonemes[n - 1] == DH)
 			&& ((pDph_t->sentstruc[n - 1] & FWINITC) IS_PLUS))
 		{
-			curr_outph = UKP_IY;
+			curr_outph = IY;
 		}
 		/* rule 1c make a long a be ah */
-		pDph_t->Cite_It= 0;
-		pDph_t->Cite_It = ((pKsd_t->modeflag & MODE_CITATION) && pDph_t->docitation);
+		Cite_It= 0;
+		Cite_It = ((pKsd_t->modeflag & MODE_CITATION) && pDph_t->docitation);
 		if (pKsd_t->sprate < 100)
-			pDph_t->Cite_It=TRUE;
-		if ((curr_inph == UKP_AX) && (next_inph == GEN_SIL)
-			&& n == 1 && (pDph_t->Cite_It) )
+			Cite_It=TRUE;
+		if ((curr_inph == AX) && (next_inph == SIL)
+			&& n == 1 && (Cite_It) )
 		{
-			curr_outph = UKP_EY;
+			curr_outph = EY;
 		}
 
 		/* Rule 1b:  Unreduce vowel in "for" if following segment is vowel or sil */
 
-		if ((curr_inph == UKP_F) && (next_inph == UKP_AX)
+		if ((curr_inph == F) && (next_inph == AX)
 			&& ((((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS) && ((pDph_t->sentstruc[n + 1] & FTYPESYL) == FMONOSYL))
-				|| pDph_t->Cite_It))
+				|| Cite_It))
 		{
-			if (((phone_feature(pDph_t,pDph_t->phonemes[n + 2]) & FSYLL) IS_PLUS)
-				|| (pDph_t->phonemes[n + 2] == GEN_SIL))
+			if (((featb[pDph_t->phonemes[n + 2]] & FSYLL) IS_PLUS)
+				|| (pDph_t->phonemes[n + 2] == SIL))
 			{
-				pDph_t->phonemes[n + 1] = UKP_AO;
-				next_inph = UKP_AO;
-
+				pDph_t->phonemes[n + 1] = AO;
+				next_inph = AO;
 #ifdef DEBUGALLO
 				printf ("for rr->or rule firing");
-#endif	// DEBUGALLO
-
+#endif
 			}
 		}
-	} //if 0 < n <pDph_t->nphonetot
+
 		/* Rule 1c:  Reduce vowel in clause-initial "and" to be  */
 
-		if (curr_inph == GEN_SIL)
+		if (curr_inph == SIL)
 		
-			if(pDph_t->phonemes[n + 1] == UKP_AX)
-			if (pDph_t->phonemes[n + 2] == UKP_N)
-			if (pDph_t->phonemes[n + 3] == UKP_D)
+			if(pDph_t->phonemes[n + 1] == AX)
+			if (pDph_t->phonemes[n + 2] == N)
+			if (pDph_t->phonemes[n + 3] == D)
 			if ((((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS) && ((pDph_t->sentstruc[n + 3] & FSTRESS) IS_MINUS))
-				|| pDph_t->Cite_It)
+				|| Cite_It)
 			{
-
 #ifdef DEBUGALLO
 			printf ("and eh->ae rule firing");
-#endif	// DEBUGALLO
-
-			pDph_t->phonemes[n + 1] = UKP_AE;
-			next_inph = UKP_AE;
+#endif
+			pDph_t->phonemes[n + 1] = AE;
+			next_inph = AE;
 		}
 
 		/* Rule 1d:  Unreduce vowel in "to,into" if next segment is vowel or sil */
-		//BATS 963 chnage to american version of to variant rduction for now
-	if ((curr_inph == UKP_T) && (next_inph == UKP_UH)
+		
+	if ((curr_inph == T) && (next_inph == AX)
 			&& ((((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS) && ((pDph_t->sentstruc[n + 1] & FTYPESYL) == FMONOSYL))
-				|| pDph_t->Cite_It))
+				|| Cite_It))
 		{
-			//TEMP FOR ken
-			next_inph = UKP_IH;
-
-			if (((phone_feature(pDph_t,pDph_t->phonemes[n + 2]) & FSYLL) IS_PLUS)
-				|| (pDph_t->phonemes[n + 2] == GEN_SIL))
+			if (((featb[pDph_t->phonemes[n + 2]] & FSYLL) IS_PLUS)
+				|| (pDph_t->phonemes[n + 2] == SIL))
 			{
-				pDph_t->phonemes[n + 1] = UKP_UW;
-				next_inph = UKP_UW;
+				pDph_t->phonemes[n + 1] = UW;
+				next_inph = UW;
 
 			}
 		}
 
+		
+
+
+		
+
 		/* Rule 1c:  Unreduce vowel in citation mode for  "at" to be [ae] */
-		if((curr_inph == GEN_SIL) && (pDph_t->phonemes[n + 1] == UKP_AX) && (pDph_t->phonemes[n + 2] == UKP_T
-			&& (pDph_t->sentstruc[n+1] & FWBNEXT) IS_PLUS)
-			&& pDph_t->Cite_It )
+		if ((curr_inph == SIL) && (pDph_t->phonemes[n + 1] == AX) && (pDph_t->phonemes[n + 2] == T)
+			&& Cite_It )
 		{
-
 #ifdef DEBUGALLO
-			printf ("at ax->ae rule firing");
-#endif	// DEBUGALLO
-
-			pDph_t->phonemes[n + 1] = UKP_AE;
-			next_inph = UKP_AE;
+			printf ("at eh->ae rule firing");
+#endif
+				
+			pDph_t->phonemes[n + 1] = AE;
+			next_inph = AE;
 		}
 
 		/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
@@ -1185,31 +893,29 @@ if(pKsd_t->lang_curr == LANG_british)
 		/* - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 		/* Rule 2: Postvocalic allophones of /R/ and /LL/ are special */
-	if(n > 0)
-	{
+
 		if (((curr_instruc & (FSTRESS | FWINITC)) IS_MINUS)
-			&& ((phone_feature(pDph_t,pDph_t->phonemes[n - 1]) & FVOWEL) IS_PLUS))
+			&& ((featb[pDph_t->phonemes[n - 1]] & FVOWEL) IS_PLUS))
 		{
-			if (curr_inph == UKP_LL)
-				curr_outph = UKP_LX;
+			if (curr_inph == LL)
+				curr_outph = LX;
 
 		}
-	}
 
 		/* Rule 3: Select appropriate allophones for unstressed /t/ and /d/ */
 
 		/* Palatalize /t/ or /d/ if next phoneme is unstressed /y/ */
-		if (((next_inph == UKP_YU) || (next_inph == UKP_Y))
+		if (((next_inph == YU) || (next_inph == Y))
 			&& ((pDph_t->sentstruc[n + 1] & FSTRESS) IS_MINUS))
 		{
-			if (curr_inph == UKP_T)
+			if (curr_inph == T)
 			{
-				curr_outph = UKP_CH;
+				curr_outph = CH;
 				goto endrul3;
 			}
-			if (curr_inph == UKP_D)
+			if (curr_inph == D)
 			{
-				curr_outph = UKP_JH;
+				curr_outph = JH;
 				goto endrul3;
 			}
 		}
@@ -1223,90 +929,87 @@ if(pKsd_t->lang_curr == LANG_british)
 		/* Glottalize word-final /t/ before a word-init sonor cons or /dh/ */
 		/* eab 11/21/97 modified per caroline so that tx only occurs before
 		the nasal en and ll ditto for d->dz but it needs to be added harden leaden*/
-		if (curr_inph == UKP_T )
+		if (curr_inph == T )
 		{
-			if ((next_inph == UKP_EL) 
+			if ((next_inph == EL) 
 				&& ((((curr_instruc & FBOUNDARY) >= FMBNEXT)
-					 && (((phone_feature(pDph_t,next_inph) & FSON2) IS_PLUS)))
-					|| (next_inph == UKP_EN)))
+					 && (((featb[next_inph] & FSON2) IS_PLUS)))
+					|| (next_inph == EN)))
 			{
 				
-				if ((phone_feature(pDph_t,last_outph & FSON1) IS_PLUS))
-					curr_outph = UKP_TX;
+				if ((featb[last_outph] & FSON1) IS_PLUS)
+					curr_outph = TX;
 				
 				goto endrul3;
 			}
 			/* Unreduce the O in "to" if following segment is a vowel */
-		
-			if((next_inph == UKP_UH) && pDph_t->Cite_It)
-				pDph_t->phonemes[n + 1] = UKP_UW;
-
-			if ((next_inph == UKP_UH) &&
+#ifndef NWS_US /* Leave in as it may change from noaa to announce_mode*/
+			if((next_inph == UH) && Cite_It)
+				pDph_t->phonemes[n + 1] = UW;
+#else
+			if(next_inph == UH )
+				pDph_t->phonemes[n + 1] = UW;
+#endif
+			if ((next_inph == UH) &&
 				((curr_instruc & FSTRESS) IS_MINUS))
 			{
-				if (((phone_feature(pDph_t,pDph_t->phonemes[n + 2]) & FSYLL) IS_PLUS) ||
-					(pDph_t->phonemes[n + 2] == GEN_SIL))
+				if (((featb[pDph_t->phonemes[n + 2]] & FSYLL) IS_PLUS) ||
+					(pDph_t->phonemes[n + 2] == SIL))
 				{
-					pDph_t->phonemes[n + 1] = UKP_UW;
+					pDph_t->phonemes[n + 1] = UW;
 				}
 				
-//					curr_outph = UKP_DF;
+#ifndef NWS_US
+					curr_outph = FLAP_T;
 					goto endrul3;
-
+#endif
 				
 			}
 		}
 
 		/* Rule 4: Unstressed [dh] becomes dental stop after [t,d], nasal after [n] */
 
-		if ((curr_inph == UKP_DH)
+		if ((curr_inph == DH)
 			&& ((curr_instruc & FSTRESS) IS_MINUS))
 		{
-			if ((last_outph == UKP_T)
-				|| (last_outph == UKP_TX)
-				|| (last_outph == UKP_D))
+			if ((last_outph == T)
+				|| (last_outph == TX)
+				|| (last_outph == D))
 			{
-				curr_outph = UKP_DZ;
+				curr_outph = DZ;
 			}
-			if (last_outph == UKP_N)
+			if (last_outph == N)
 			{
-				curr_outph = UKP_N;
+				curr_outph = N;
 			}
 		}
 
-#ifdef NEVER
+#ifdef     NEVER
 		/* Rule 5: Delete unstressed [hx] between two voiced segments */
 
 		if ((curr_inph == HX)
-			&& ((phone_feature(pDph_t,[last_outph] & FVOICD) IS_PLUS)
+			&& ((featb[last_outph] & FVOICD) IS_PLUS)
 			&& ((curr_instruc & FSTRESS) IS_MINUS))
 		{
-			dodelete = TRUE;
+			delete = TRUE;
 		}
 		/* eab latin mode rule */
 		
+#endif
 
-
-#endif	// NEVER
-}  //#endif /*ENGLISH_UK*/
-
-
-	endrul3:
-	if ( curr_inph == LAP_TH)
-		{
-			curr_outph = LAP_S;
-		}
-
-		
 		/* Rule 6: Determine locations of hat pattern rises and falls */
-	
-#ifdef SPANISH_SP_out
-	
+#endif	/* #ifdef ENGLISH */
+      endrul3:
+#ifdef SPANISH
+		if ((pKsd_t->modeflag & MODE_LATIN) && curr_inph == E_TH)
+		{
+			curr_outph = E_S;
+		}
 
 		/* Rule 1: Remove geminates and combine dipthongs.   
 		Here just check that we have a vowel contendor for dipth */
-		if ((phone_feature(pDph_t,curr_inph) & (FVOWEL | FSEMIV)) IS_MINUS
-			/*|| (phone_feature(pDph_t,[last_outph] & (FVOWEL | FSEMIV)) IS_MINUS*/)
+		if ((featb[curr_inph] & (FVOWEL | FSEMIV)) IS_MINUS
+			/*|| (featb[last_outph] & (FVOWEL | FSEMIV)) IS_MINUS*/)
 			goto nodipth;			   /* Can't be a dipthong          */
 		else if ((curr_instruc & FSBOUND) IS_PLUS)
 		{
@@ -1315,7 +1018,6 @@ if(pKsd_t->lang_curr == LANG_british)
 		else if (curr_inph == last_outph)
 		{
 		}
-
 		/* 
 		 * The test for [nallotot-2] is to properly position
 		 * the dipthong in phrases such as "uno u otro"->['uno wx'otro]
@@ -1325,14 +1027,14 @@ if(pKsd_t->lang_curr == LANG_british)
 		 by Juan it was already removed from another place in the code 
 		 */
 		else if ((curr_outstruc & FSTRESS) IS_PLUS
-				 && (pDph_t->sentstruc[pDph_t->nallotot - 1] & FBOUNDARY) >= FWBNEXT
-				 && (pDph_t->sentstruc[pDph_t->nallotot - 2] & FBOUNDARY) < FWBNEXT)
+				 && (pDph_t->allofeats[pDph_t->nallotot - 1] & FBOUNDARY) >= FWBNEXT
+				 && (pDph_t->allofeats[pDph_t->nallotot - 2] & FBOUNDARY) < FWBNEXT)
 		{
 		}
 #ifdef SPANISH_OUT
-		else if ((pDph_t->sentstruc[pDph_t->nallotot - 1] & FSTRESS) IS_MINUS)
+		else if ((pDph_t->allofeats[pDph_t->nallotot - 1] & FSTRESS) IS_MINUS)
 			if(/*
-				 &&*/ (phone_feature(pDph_t,[last_outph] & FDIPTH) IS_PLUS)
+				 &&*/ (featb[last_outph] & FDIPTH) IS_PLUS)
 		{
 			/* 
 			 * rising dipthong (semivowel-vowel): i a -> yx a, etc.
@@ -1352,19 +1054,18 @@ if(pKsd_t->lang_curr == LANG_british)
 				goto nodipth;
 			}
 			pDph_t->allophons[pDph_t->nallotot - 1] = last_outph;
-			pDph_t->sentstruc[pDph_t->nallotot - 1] &= ~FBOUNDARY;
+			pDph_t->allofeats[pDph_t->nallotot - 1] &= ~FBOUNDARY;
 		}
-#endif	// SPANISH_OUT
-
+#endif
 #ifdef SPANISH_OUT
 		else if ((curr_outstruc & FSTRESS) IS_MINUS
-				 && (phone_feature(pDph_t,[curr_inph] & FDIPTH) IS_PLUS)
+				 && (featb[curr_inph] & FDIPTH) IS_PLUS)
 		{
 			/* 
 			 * First, check whether we should defer dipthongization
 			 * to the following segment: "uno u otro" -> ['uno wx'otro]
 			 */
-			if ((phone_feature(pDph_t,[next_inph] & (FVOWEL | FDIPTH)) == FVOWEL
+			if ((featb[next_inph] & (FVOWEL | FDIPTH)) == FVOWEL
 				&& (pDph_t->sentstruc[n + 1] & FSBOUND) IS_MINUS)
 			{
 				goto nodipth;
@@ -1388,13 +1089,10 @@ if(pKsd_t->lang_curr == LANG_british)
 			}
 			/* allofeats[nallotot-1] &= ~FBOUNDARY; */
 		}							   /* geminate/dipthong    */
-#endif	// SPANISH_OUT
-
+#endif
 	  nodipth:;
-
-#endif 	/* #ifdef SPANISH_SP */  	
-
-	  	if (curr_inph == GEN_SIL)
+#endif 	/* #ifdef SPANISH */	  	
+	  	if (curr_inph == SIL)
 		{
 			emphasislock = FALSE;
 		}
@@ -1404,10 +1102,9 @@ if(pKsd_t->lang_curr == LANG_british)
 		/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
 		/* masking with FSTRESS and FSTRESS_2 also takes S3 into account  		  */
 		/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
-#endif	// GERMAN
-
+#endif
 		if ((pDph_t->f0mode == NORMAL)
-			&& ((phone_feature(pDph_t,curr_inph)& FSYLL) IS_PLUS)
+			&& ((featb[curr_inph] & FSYLL) IS_PLUS)
 			&& ((curr_instruc & FSTRESS) IS_PLUS)	/* 1-str 2-str emph */  /* S1 S2 S3 SENPH in GERMAN */
 			&& (emphasislock == FALSE))
 		{
@@ -1417,9 +1114,17 @@ if(pKsd_t->lang_curr == LANG_british)
 			/* checks if there will be a primary stress to fall on later) */
 
 			if ((hatposition != AT_TOP_OF_HAT)
-				&& ((curr_instruc & FSTRESS)
+				&& (((curr_instruc & FSTRESS_1) IS_PLUS)
+#ifdef ENGLISH
 					|| (remaining_stresses_til (pDph_t, n, FCBNEXT) > 0)))
-
+#endif
+#ifdef GERMAN
+					|| (remaining_stresses_til (pDph_t, n, FCBNEXT) > 0)))
+#endif
+#ifdef SPANISH
+					|| (remaining_stresses_til (pDph_t, n, FCBNEXT) > 1)))
+				 /* || (remaining_stresses_til(n,FCBNEXT) > 0) ))  ignore first stress experiment by recommend of Anna Colbert */
+#endif
 			{
 
 				curr_outstruc |= FHAT_BEGINS;
@@ -1428,7 +1133,7 @@ if(pKsd_t->lang_curr == LANG_british)
 			}
 
 			/* Count number of primary stresses */
-			if ((curr_instruc & FSTRESS) IS_PLUS)
+			if ((curr_instruc & FSTRESS_1) IS_PLUS)
 			{
 				stresses_in_phrase++;
 			}
@@ -1441,15 +1146,15 @@ if(pKsd_t->lang_curr == LANG_british)
 			 *  followed by phrase with 2 or more stresses 
 			 */
 			if ((hatposition == AT_TOP_OF_HAT)
-				&& ((curr_instruc & FSTRESS) IS_PLUS))
+				&& ((curr_instruc & FSTRESS_1) IS_PLUS))
 			{						   /* 1-str emph */
 				/* Emphasis: prevent any more hat rises until end of clause */
 				if ((curr_instruc & FEMPHASIS) == FEMPHASIS)
 				{
 					emphasislock = TRUE;
 				}
-
-				/* eab 10/19/97 This isn't working correct for embeeded emphasis commands
+#ifndef NWS_US
+				/* eab 10/19/97 This isn't working correct for embeeded amphasis commands
 				and effectly cancels them I'll figure out how it "suppose" towork later*/
 				/* Fall now if emphasis */
 				if (emphasislock == TRUE)
@@ -1458,32 +1163,42 @@ if(pKsd_t->lang_curr == LANG_british)
 					hatposition = AT_BOTTOM_OF_HAT;
 					stresses_in_phrase = 0;
 				}
+#endif /*NWS_US*/
 
 				/* Fall now if last stress in clause */
-				if ((remaining_stresses_til(pDph_t, n, FCBNEXT) == 0)
-					|| doitlater)
+#ifdef GERMAN
+				/* But in German we can have many unstressed vowels left so we don't want to do this too soon or it will sound real bad eab 12/95 so
+				 * if we put it off set flag to do it later */
+/*				tmp = remaining_stresses_til (pDph_t,n, FCBNEXT);            */ /* useless value is never used */
+#endif
+				if ((remaining_stresses_til (pDph_t, n, FCBNEXT) == 0)
+		
+#if defined (GERMAN) || defined (SPANISH)   
+					|| doitlater
+#endif
+				)
 				{
 					/* 
 					 * First check if this is phrase boundary and there exist 
 					 * secondary stresses in the remaining phrasal fragment   
 					 */
-
-					if ((curr_instruc & FBOUNDARY) == FVPNEXT)
+#if defined (ENGLISH) || defined (SPANISH) || defined (GERMAN)
+					if (((curr_instruc & FBOUNDARY) == FVPNEXT)
+						&& (promote_last_2 (pDph_t, n)))
 					{
-						promote_last_2 (pDph_t, n);
 						/* Last secondary stress of next phrase promoted */
 					}
-
+#endif
 /* doitlater suffers from the problem of unknown deletes so you don't really know how far from the end you really are*/
-
+#if defined (GERMAN) || defined (SPANISH) 
 					if(pDph_t->clausetype == DECLARATIVE)
 					{
-					if ((pDph_t->nphonetot - n) > 6)
+					if ((pDph_t->nphonetot - n) > 4)
 					{
 						count=0;
 						for (m = n+1; m < pDph_t->nphonetot; m++)
 						{
-							if ((phone_feature(pDph_t,pDph_t->phonemes[m]) & FSYLL) IS_PLUS)
+							if ((featb[pDph_t->phonemes[m]] & FSYLL) IS_PLUS)
 							{
 								count++;
 								
@@ -1501,15 +1216,20 @@ if(pKsd_t->lang_curr == LANG_british)
 							doitlater=0;
 						}
 					}
+#endif
 					else   
 
 					{
 						curr_outstruc |= FHAT_ENDS;
 						hatposition = AT_BOTTOM_OF_HAT;
 						stresses_in_phrase = 0;
+#if defined (GERMAN) || defined (SPANISH)
 						doitlater=0;
+#endif
 					}
+#if defined (GERMAN) || defined (SPANISH) 
 					}/* clausetype if closure */
+#endif
 				
 				}
 				/* Fall now if last str in phrase and both phrases have 2 str */
@@ -1523,23 +1243,39 @@ if(pKsd_t->lang_curr == LANG_british)
 				}
 			}
 		}
-	
 
 	  skiprules:
-		if (dodelete)
+		if (delete)
 		{
+#if defined ENGLISH || defined SPANISH || defined GERMAN
 			ph_delcnt++;
+#ifdef DEBUGALLO
 
+			printf ("adjusting in alloph,n= %d n+del=%d  \n", n, n + ph_delcnt);
 
+#endif
 #ifdef MSDOS
 				adjust_allo (n + ph_delcnt, -1);
 #else
 				adjust_allo (pKsd_t, n + ph_delcnt, -1);
-#endif	// MSDOS
+#endif
 
+			if (curr_indur != 0)
+			{
+#ifdef DEBUG_USER_PROSODICS
+				printf (
+						   "\t  Delete [%s], add dur=%d ms to that of previous phone [%s]\n",
+						   phprint (curr_inph), curr_indur, phprint (curr_outph));
+				pDph_t->user_durs[pDph_t->nallotot - 1] += curr_indur;
+#endif
+			}
+#endif	/* #if defined ENGLISH || defined SPANISH */
+#ifdef GERMAN
+			pDph_t->nphonetot--;
+#endif
 			if (curr_inf0 != 0)
 				pDph_t->user_f0[pDph_t->nallotot - 1] = curr_inf0;
-			dodelete = FALSE;
+			delete = FALSE;
 		}
 
 		else
@@ -1550,39 +1286,11 @@ if(pKsd_t->lang_curr == LANG_british)
 			 */
 			make_out_phonol (phTTS, n, curr_outph, curr_outstruc, curr_indur, curr_inf0);		
 						/* Save curr_outph in allophons[] */
-#ifdef SPANISH_out
-			if (curr_outph == SPP_NH &&  /* Realize [nh] as      */
+#ifdef SPANISH
+			if (curr_outph == E_NH &&  /* Realize [nh] as      */
 				(curr_instruc & FBLOCK) == 0)
 			{
-				curr_outph = SPP_IX;	   /* as [nh ix].          */
-				curr_outstruc &= ~FSBOUND;	/* No syllable now      */
-				/* 
-				 * eab 2/19/95 UGLY BUG User durs reused so all 
-					userdurs get broken without
-				 * this code to realign values after an insert
-				 */
-				for (temp = pDph_t->nphonetot; temp >= pDph_t->nallotot; temp--)
-
-				{
-					pDph_t->user_durs[temp + 1] = pDph_t->user_durs[temp];
-					/* printf("correc %d at %d \n",user_durs[temp],temp); */
-					/* printf("correc++ %d at %d \n",user_durs[temp+1],temp+1); */
-				}
-				/* 
-				 * shifting array by different index so need to keep track of ugly 
-				 * offsets so we don't get lost. 
-				 */
-				offset++; 
-				pDph_t->user_durs[pDph_t->nallotot - 1] = 0;
-				make_out_phonol (phTTS, n, curr_outph, curr_outstruc, curr_indur, curr_inf0);
-			}		
-#endif	// SPANISH_SP
-
-#ifdef SPANISH_LA_out
-			if (curr_outph == LAP_NH &&  /* Realize [nh] as      */
-				(curr_instruc & FBLOCK) == 0)
-			{
-				curr_outph = LAP_IX;	   /* as [nh ix].          */
+				curr_outph = E_IX;	   /* as [nh ix].          */
 				curr_outstruc &= ~FSBOUND;	/* No syllable now      */
 				/* 
 				 * eab 2/19/95 UGLY BUG Userd durs reused so all userdurs get broken without
@@ -1603,7 +1311,9 @@ if(pKsd_t->lang_curr == LANG_british)
 				pDph_t->user_durs[pDph_t->nallotot - 1] = 0;
 				make_out_phonol (phTTS, n, curr_outph, curr_outstruc, curr_indur, curr_inf0);
 			}		
-#endif	// SPANISH_LA
+#endif
+
+
 		}
 	}
 
@@ -1617,16 +1327,18 @@ if(pKsd_t->lang_curr == LANG_british)
 	}
 
 	/* Zap last position in array */
-	pDph_t->allophons[pDph_t->nallotot] = GEN_SIL;
+	pDph_t->allophons[pDph_t->nallotot] = SIL;
 	pDph_t->allofeats[pDph_t->nallotot] = 0; 
+#ifdef SPANISH
 	pDph_t->user_durs[pDph_t->nallotot] = 0;
-//#endif
+#endif
 
-
-	
+	/* Print summary of output results   */
+	prphonol ();
 }
 
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */                              
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+                              
 /*
  *      Function Name: remaining_stresses_til()      
  *
@@ -1647,7 +1359,7 @@ static short remaining_stresses_til (PDPH_T pDph_t, short msym, short b_type)
 {
 
 	register int m, count;
-
+#ifndef ENGLISH_UK
 	/* EAB 1/21/98 This was propbably  wrong for all languages but needs to be verified 
 	before enabling for all languages  i.e enabling secondary stress*/
 	count = 0;
@@ -1656,18 +1368,37 @@ static short remaining_stresses_til (PDPH_T pDph_t, short msym, short b_type)
 
 		if ((m != msym)
 			&& ((pDph_t->sentstruc[m] & FSTRESS_1) IS_PLUS)
-			&& ((phone_feature(pDph_t,pDph_t->phonemes[m]) & FSYLL) IS_PLUS))
+			&& ((featb[pDph_t->phonemes[m]] & FSYLL) IS_PLUS))
 		{
 			count++;
 		}
-		if (((pDph_t->sentstruc[m] & FBOUNDARY) >= (unsigned short)b_type) // NAL warning removal
-			|| (pDph_t->phonemes[m] == GEN_SIL))
+		if (((pDph_t->sentstruc[m] & FBOUNDARY) >= b_type)
+			|| (pDph_t->phonemes[m] == SIL))
+		{
+			return (count);
+		}
+	}
+	return (count);
+#else
+		count = 0;
+	for (m = msym; m < pDph_t->nphonetot; m++)
+	{
+
+		if ((m != msym)
+			&& ((pDph_t->sentstruc[m] & FSTRESS) IS_PLUS)
+			&& ((featb[pDph_t->phonemes[m]] & FSYLL) IS_PLUS))
+		{
+			count++;
+		}
+		if (((pDph_t->sentstruc[m] & FBOUNDARY) >= b_type)
+			|| (pDph_t->phonemes[m] == SIL))
 		{
 			return (count);
 		}
 	}
 	return (count);
 
+#endif
 
 }
 
@@ -1690,22 +1421,24 @@ static short promote_last_2 (PDPH_T pDph_t, short msym)
 {
 
 	short done_it, m;
-	PKSD_T pKsd_t = pDph_t->phTTS->pKernelShareData;
-
 
 	done_it = 0;
 	for (m = msym; m < pDph_t->nphonetot; m++)
 	{
 
 		if ((m != msym)
-			&& (((pDph_t->sentstruc[m] & FSTRESS) == FSTRESS_2) 
-			  && (pKsd_t->lang_curr == LANG_english || pKsd_t->lang_curr == LANG_british || pKsd_t->lang_curr == LANG_spanish || pKsd_t->lang_curr == LANG_latin_american || pKsd_t->lang_curr == LANG_german))
-			&& ((phone_feature(pDph_t,pDph_t->phonemes[m]) & FSYLL) IS_PLUS))
+#if defined ENGLISH || defined SPANISH
+			&& ((pDph_t->sentstruc[m] & FSTRESS) == FSTRESS_2)
+#endif
+#ifdef GERMAN
+			&& ((pDph_t->sentstruc[m] & FIFSTRESS) == FSTRESS_2)
+#endif
+			&& ((featb[pDph_t->phonemes[m]] & FSYLL) IS_PLUS))
 		{
 			done_it = m;			   /* pointer to last secondary stress */
 		}
 		if (((pDph_t->sentstruc[m] & FBOUNDARY) >= FCBNEXT)
-			|| (pDph_t->phonemes[m] == GEN_SIL))
+			|| (pDph_t->phonemes[m] == SIL))
 		{
 			if (done_it != 0)
 			{
@@ -1713,16 +1446,13 @@ static short promote_last_2 (PDPH_T pDph_t, short msym)
 				pDph_t->sentstruc[done_it] |= FSTRESS_1;
 #ifdef MSDBG7
 					printf ("sentstruc[done_it] |= FSTRESS_1 sentstruc[%d]=%d\n", done_it, pDph_t->sentstruc[done_it]);
-#endif	// MSDBG7
-
+#endif
 				return (TRUE);
 			}
 		}
 	}
 	return (FALSE);
 }
-
-
 
 /*
  *      Function Name: make_out_phonol()      
@@ -1751,17 +1481,14 @@ static void make_out_phonol (LPTTS_HANDLE_T phTTS, short n,
 #ifdef DEBUGALLO
 	struct spc_packet _far *spc_pkt;   /* debug eab */
 
-#endif	// DEBUGALLO                 
+#endif                               
 
-    /* printf("nallotot %d n %d curr_outph %d curr_outstruc %d curr_indur %d curr_inf0 %d\n",
-	   pDph_t->nallotot,n,curr_outph,curr_outstruc,curr_indur,curr_inf0); 
-	*/
-
+    /*printf("nallotot %d n %d curr_outph %d curr_outstruc %d curr_indur %d curr_inf0 %d\n",pDph_t->nallotot,n,curr_outph,curr_outstruc,curr_indur,curr_inf0); */
 #ifdef MSDOS
 	set_index_allo (n, pDph_t->nallotot);	/* At minimum do set_index eab */
 #else
 	set_index_allo (pKsd_t, n, pDph_t->nallotot);	/* At minimum do set_index eab */
-#endif	// MSDOS
+#endif
 
 #ifdef DEBUGALLO
 
@@ -1780,38 +1507,67 @@ static void make_out_phonol (LPTTS_HANDLE_T phTTS, short n,
 				spc_pkt = (struct spc_packet _far *) (*spc_pkt).link;
 			}
 		}
+	}								   /* debug eab  */
+#endif
+#ifdef GERMAN
+	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+	/* insert curr_insph with characteristics of curr_outph      			  */
+	/* make sure that inserted phonemes have left enough space       		  */
+	/* %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% */
+	if (pDph_t->curr_insph >= SIL)
+	{
+		if (pDph_t->nallotot >= NPHON_MAX)
+		{
+
+			return;
+		}
+		pDph_t->allophons[pDph_t->nallotot] = pDph_t->curr_insph;
+		pDph_t->allofeats[pDph_t->nallotot] = curr_outstruc;
+		pDph_t->user_durs[pDph_t->nallotot] = curr_indur;
+		if (pDph_t->f0mode != HAT_F0_SIZES_SPECIFIED)
+		{
+			pDph_t->user_f0[pDph_t->nallotot] = curr_inf0;
+		}
+
+		pDph_t->nallotot++;
 	}
-	
-	//printf ("outputting phoneme %d\n ", curr_outph);
-	//printf ("output phonenme to alloph is %s \n", phprint(curr_outph));
-#endif	// DEBUGALLO
+#endif
+#ifdef ENGLISH
+	if ((curr_outph < 0) || (curr_outph > TOT_ALLOPHONES))
+#endif
+#if defined (GERMAN) || defined (SPANISH)
+	if ((curr_outph < 0) || (curr_outph >= TOT_ALLOPHONES)) /* spanish and german  */
+#endif
+	{
+#ifdef DEBUGALLO
+		printf ("Error outputing phoneme \n");
+		printf ("outputting phoneme %d\n ", curr_outph);
+		return;
+#endif
+	}
+#ifdef DEBUGALLO
+	printf ("outputting phoneme %d\n ", curr_outph);
+#endif
+
+	if (pDph_t->nallotot > (n + 8))
+	{
 
 
-	if (pDph_t->nallotot > (n + 8)) {
-#ifndef ARM7_NOSWI
-#ifndef UNDER_CE
-          printf ("********** erreur in make_out_phonol n : %d\n", n);
-#endif
-#endif
-		return ;
+		return;
 	}
 	/* Put phoneme away */
 
 	pDph_t->allophons[pDph_t->nallotot] = curr_outph;
 	pDph_t->allofeats[pDph_t->nallotot] = curr_outstruc;
-//	 printf("outph %d  \n",curr_outph); 
-
+	/* printf("hah %d %d %d  \n",user_durs[nallotot],curr_indur,nallotot); */
 #ifdef MSDBG6
 		printf ("allofeats[nallotot] allofeats[%d]=%d\n", pDph_t->nallotot, pDph_t->allofeats[pDph_t->nallotot]);
-#endif	// MSDBG6
-
+#endif
 	pDph_t->user_durs[pDph_t->nallotot] = curr_indur;
-
 	if (pDph_t->f0mode != HAT_F0_SIZES_SPECIFIED)
 	{
 		pDph_t->user_f0[pDph_t->nallotot] = curr_inf0;	/* Move user_f0 if phone moved */
 	}
-	
 
 #ifdef DEBUG_USER_PROSODICS
 	if (curr_indur != 0)
@@ -1824,14 +1580,31 @@ static void make_out_phonol (LPTTS_HANDLE_T phTTS, short n,
 		printf ("\tFound  user_f0[%s] = %3d Hz in PHALLOPH, f0mode = %d\n",
 				phprint (curr_outph), curr_inf0, pDph_t->f0mode);
 	}
-#endif	// DEBUG_USER_PROSODICS
+#endif
 
-	// See if there is room for next phoneme 
+	/* See if there is room for next phoneme */
 	if (pDph_t->nallotot < NPHON_MAX)
 	{
 		pDph_t->nallotot++;
 	}
 
-}
 
-/******************************** end of phalloph.c *****************************************/
+}
+ 
+/*
+ *      Function Name: prphonol()      
+ *
+ *  	Description: 
+ *
+ *      Arguments: 
+ *
+ *      Return Value: 
+ *
+ *      Comments:
+ *
+ */
+void prphonol ()
+{
+
+}
+/*********************************end of phalloph.c******************************************/

@@ -4,8 +4,7 @@
 /*                                                                    */
 /*  This include declares functions used by the DECtalk vocal tract   */
 /*  model vtm.c                                                       */
-// 001 4/8.98 Yubing Wang Added notch filter 
-
+/*                                                                    */
 /**********************************************************************/
 
 /**********************************************************************/
@@ -26,31 +25,7 @@
   temp1 += tz_a * (S32)tz_input; \
   tz_delay_2 = tz_delay_1; \
   tz_delay_1 = tz_input; \
-  tz_output = (S32)( temp1 >> 12 );
-
-/**********************************************************************/
-
-#define Notch_Filter(tn_input,\
-                     tnp_delay_1,\
-					 tnp_delay_2,\
-                     tnz_delay_1,\
-					 tnz_delay_2,\
-					 tn_a,\
-					 tn_b,\
-					 tn_c,\
-					 tn_gain)\
-  tem0 = tn_gain * (S32)tnz_delay_2;\
-  tem0 += tn_a * (S32)tnz_delay_1;\
-  tem0 += tn_gain * (S32)tn_input;\
-  tnz_delay_2 = tnz_delay_1;\
-  tnz_delay_1 = tn_input; \
-  tem1 = tn_c * (S32)tnp_delay_2;\
-  tnp_delay_2 = tnp_delay_1; \
-  tem1 += tn_b * (S32)tnp_delay_1; \
-  tem1 += tem0; \
-  tnp_delay_1 = (S16)( tem1 >> 12 );\
-
-
+  tz_output = (S16)( temp1 >> 12 );
 
 /**********************************************************************/
 /*  Function two_zero_filter_2.                                       */
@@ -86,7 +61,7 @@
   temp1 += temp0; \
   temp0 = tp_a * (S32)tp_input; \
   temp1 += temp0; \
-  tp_delay_1 = (S32)( temp1 >> 12 );
+  tp_delay_1 = (S16)( temp1 >> 12 );
 
 /**********************************************************************/
 /*                                                                    */
@@ -101,7 +76,7 @@
 /*                                                                    */
 /**********************************************************************/
 
-//S16 radius;    /*  Radius of pole locations                           */
+S16 radius;    /*  Radius of pole locations                           */
 
 S16 d2pole_cf45( PVTM_T pVtm_t,
 				 S16 * bcoef,
@@ -111,7 +86,6 @@ S16 d2pole_cf45( PVTM_T pVtm_t,
                  S16 gain )
 {
   S16 acoef;
-S16 radius;    /*  Radius of pole locations                           */
 
   /********************************************************************/
   /*  Scale the frequency and bandwidth if the sample rate is not     */
@@ -136,7 +110,32 @@ S16 radius;    /*  Radius of pole locations                           */
   /*  Zap resonator if center frequency above maximum frequency.      */ 
   /********************************************************************/
 
+#ifdef HSFIX_WIDE
+  /* At 10 kHz (the DTC-03's rate) F4/F5 are handled as on the hardware: the firmware's own zap
+     resonator (F 2500 / B 2048) only above 4700 Hz, as in the DTC-03 app. The software's zap at 4500
+     (a flat pass-through) made Wendy, Ursula and Frank 6-10 dB too loud at 10 kHz, because their
+     F4/F5 near 4500 Hz are real resonances on the hardware. 11 kHz is unchanged. */
+  if ( pVtm_t->uiSampleRateChange == NO_SAMPLE_RATE_CHANGE && frequency > 4700 )
   {
+    frequency = 2500;
+    bandwidth = 2048;
+  }
+  if ( pVtm_t->uiSampleRateChange != NO_SAMPLE_RATE_CHANGE && frequency >= 4500 )
+  {
+    *bcoef = 0;
+    *ccoef = 0;
+  }
+  else
+  {
+#else
+  if ( frequency >= 4500 )
+  {
+    *bcoef = 0;
+    *ccoef = 0;
+  }
+  else
+  {
+#endif
     /******************************************************************/
     /*  calculate radius = exp( -pi * T * bandwidth ).                */
     /******************************************************************/
@@ -188,7 +187,7 @@ S16 radius;    /*  Radius of pole locations                           */
 /*                                                                    */
 /**********************************************************************/
 
-S32 d2pole_cf123( PVTM_T pVtm_t,
+S16 d2pole_cf123( PVTM_T pVtm_t,
 				  PKSD_T pKsd_t,
 				  S16 * bcoef,
                   S16 * ccoef,
@@ -196,8 +195,7 @@ S32 d2pole_cf123( PVTM_T pVtm_t,
                   S16 bandwidth,
                   S16 gain )
 {
-  S32 acoef;
-S16 radius;    /*  Radius of pole locations                           */
+  S16 acoef;
 
   /********************************************************************/
   /*  Scale the frequency and bandwidth if the sample rate is not     */
@@ -206,16 +204,16 @@ S16 radius;    /*  Radius of pole locations                           */
 
   if ( pVtm_t->uiSampleRateChange == SAMPLE_RATE_DECREASE )
   {
-	  frequency = frac1mul( pVtm_t->inv_rate_scale, frequency ) << 1;
-	  bandwidth = frac1mul( pVtm_t->inv_rate_scale, bandwidth ) << 1;
+    frequency = frac1mul( pVtm_t->inv_rate_scale, frequency ) << 1;
+    bandwidth = frac1mul( pVtm_t->inv_rate_scale, bandwidth ) << 1;
   }
   else
   {
-	  if ( pVtm_t->uiSampleRateChange == SAMPLE_RATE_INCREASE )
-	  {
-		  frequency = frac1mul( pVtm_t->inv_rate_scale, frequency );
-		  bandwidth = frac1mul( pVtm_t->inv_rate_scale, bandwidth );
-	  }
+    if ( pVtm_t->uiSampleRateChange == SAMPLE_RATE_INCREASE )
+    {
+      frequency = frac1mul( pVtm_t->inv_rate_scale, frequency );
+      bandwidth = frac1mul( pVtm_t->inv_rate_scale, bandwidth );
+    }
   }
 
   /********************************************************************/
@@ -224,8 +222,15 @@ S16 radius;    /*  Radius of pole locations                           */
 
   if ( frequency >= 4500 )
   {
+#ifdef DT499
+    /* 4.99 restoration: the tables are in 10 kHz units, so zap to 5000/2500 at any rate
+       (uiSampleRate/2 ran past the end of cosine_table at 11025 Hz) */
+    frequency = 5000;
+    bandwidth = 2500;
+#else
     frequency = pKsd_t->uiSampleRate >> 1;
     bandwidth = pKsd_t->uiSampleRate >> 2;
+#endif
   }
 
   /********************************************************************/
@@ -258,8 +263,7 @@ S16 radius;    /*  Radius of pole locations                           */
   /********************************************************************/
 
   acoef = frac4mul( gain, pVtm_t->temp ) << 1;
-  
-  
+
   return( acoef );
 }
 
@@ -285,7 +289,6 @@ S16 d2pole_pf( PVTM_T pVtm_t,
                S16 gain )
 {
   S16 acoef;
-S16 radius;    /*  Radius of pole locations                           */
 
   /********************************************************************/
   /*  Scale the frequency and bandwidth if the sample rate is not     */
@@ -310,7 +313,13 @@ S16 radius;    /*  Radius of pole locations                           */
   /*  Zap resonator if center frequency above maximum frequency.      */ 
   /********************************************************************/
 
-
+  if ( frequency >= 4500 )
+  {
+    *bcoef = 0;
+    *ccoef = 0;
+    acoef = 0;
+  }
+  else
   {
     /******************************************************************/
     /*  calculate radius = exp( -pi * T * bandwidth ).                */
@@ -344,43 +353,4 @@ S16 radius;    /*  Radius of pole locations                           */
     acoef = frac4mul( gain, pVtm_t->temp ) << 1;
   }
   return( acoef );
-}
-
-
-void Notch_fc( PVTM_T pVtm_t,
-			   S16 * bcoef,
-               S16 * ccoef,
-			   S16 * acoef,
-               S16 frequency,
-               S16 bandwidth,
-			   S16 gain
-                  )
-{
-    
-S16 radius;    /*  Radius of pole locations                           */
-    /******************************************************************/
-    /*  calculate radius = exp( -pi * T * bandwidth ).                */
-    /******************************************************************/
-
-    radius = radius_table[bandwidth >> 3];
-
-    /******************************************************************/
-    /*  bcoef = radius * 2 * cos( 2* pi * T * frequency )             */
-    /******************************************************************/
-
-    *bcoef = frac4mul( radius, cosine_table[ frequency >> 3 ] );
-
-    /******************************************************************/
-    /*  Let ccoef = - r^2                                             */
-    /******************************************************************/
-
-    *ccoef = - frac4mul( radius, radius );
-
-    /******************************************************************/
-    /*  Let acoef = 1.0 - bcoef - ccoef                               */
-    /******************************************************************/
-
-    *acoef = - frac4mul(gain,cosine_table[ frequency >> 3 ]);
-  
-   
 }

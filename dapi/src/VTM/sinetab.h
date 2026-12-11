@@ -8,7 +8,7 @@
 
 #define  TWO_PI_EQUIVALENT  1024.0
 
-const double SineTable[1024] = {
+double SineTable[1024] = {
     0.000000,
     0.006136,
     0.012272,

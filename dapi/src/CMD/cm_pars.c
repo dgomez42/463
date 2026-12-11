@@ -1,8 +1,6 @@
 /************************************************************
  *
- *                           Copyright ©
- *    Copyright © 2002 Fonix Corporation. All rights reserved.
- *    Copyright © 2000, 2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +9,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -56,45 +54,45 @@
  * 020  sik     03/22/1996      Merge with win95 code.
  * 021  gl      04/03/1996      handle cmd_number same as cmd_count to fix the problem of setv command.
  * 022  MGS     04/23/1996      Added MSDOS #ifdefs for things forgotten by SIK
- * 023  MGS     05/16/1996      removed 2 if(lang_curr==LANG_spanish ||
- * 024  MGS     05/21/1996      SAY_WORD and SAY_LINE now both go through the preprocessor
- * 025  MGS     05/21/1996      Removed all the old text pre-processing rules
- * 026  SIK		07/16/1996      Cleaning up and maintenance 
- * 027  GL      07/30/1996      look for "]" for setting STATE_TOSS
- * 028  GL      08/01/1996      rollback some of escape sequence code int get_seq()
- * 029  MGS     08/02/1996      Added code for the new indexing in #ifdef NEW_INDEXING
- * 030  GL      08/22/1996      rollback to support the white space between "[" and ":" for state_brckert
- * 031  GL      08/30/1996      add PAR_INIT/PAR_INDEX_INIT for cmd_flushing
- * 032  GL      09/11/1996      add start_thread for debug window in WIN95
- * 033  GL      09/13/1996      change 0x9 to 0xb if the previous character is not
+ * 023  MGS             05/16/1996              removed 2 if(lang_curr==LANG_spanish ||
+ * 024  MGS             05/21/1996              SAY_WORD and SAY_LINE now both go through the preprocessor
+ * 025  MGS             05/21/1996              Removed all the old text pre-processing rules
+ * 026  SIK             07/16/1996              Cleaning up and maintenance 
+ * 027  GL              07/30/1996              look for "]" for setting STATE_TOSS
+ * 028  GL              08/01/1996              rollback some of escape sequence code int get_seq()
+ * 029  MGS             08/02/1996              Added code for the new indexing in #ifdef NEW_INDEXING
+ * 030  GL              08/22/1996              rollback to support the white space between "[" and ":" for state_brckert
+ * 031  GL              08/30/1996              add PAR_INIT/PAR_INDEX_INIT for cmd_flushing
+ * 032  GL              09/11/1996              add start_thread for debug window in WIN95
+ * 033  GL              09/13/1996              change 0x9 to 0xb if the previous character is not
  *                                                              return(0xd) and 0x9
- * 034  SIK     09/23/1996      Add old CMD_PARS code to support the VOCAL build
- * 035  GL      10/25/1996      initialize the index_counter
- * 036  GL      10/29/1996      move the mode_table processing code to getclause()
- * 037  GL      11/07/1996      fix the DTEX [:index reply xx] and DTPC [:say letter] extra space
+ * 034  SIK             09/23/1996              Add old CMD_PARS code to support the VOCAL build
+ * 035  GL              10/25/1996              initialize the index_counter
+ * 036  GL              10/29/1996              move the mode_table processing code to getclause()
+ * 037  GL              11/07/1996              fix the DTEX [:index reply xx] and DTPC [:say letter] extra space
  *                                                              bug.
- * 038  GL      11/22/1996      fix the text logging problem
- * 039  GL      12/04/1996      add [:skip cpg] support to skip code page translation.
- * 040  GL      12/13/1996      call cm_util_flush_init() for text flush
- * 041  GL      02/06/1997      add email help entry in debug mode help menu
+ * 038  GL              11/22/1996              fix the text logging problem
+ * 039  GL              12/04/1996              add [:skip cpg] support to skip code page translation.
+ * 040  GL              12/13/1996              call cm_util_flush_init() for text flush
+ * 041  GL              02/06/1997              add email help entry in debug mode help menu
  * 042  GL      03/18/1997      For BATS#301
- *                              add #ifdef to block away the bolck() call for WIN32/VOCAL build
+ *                                                              add #ifdef to block away the bolck() call for WIN32/VOCAL build
  * 043  GL      03/25/1997      For BATS#314
- *                              force SYNC after each control-K(oxb)
- * 044  GL      04/21/1997      BATS#357  Add the code for __osf__ build 
- * 045  GL      04/21/1997      BATS#360  remove spaces before "#define" or "#if" 
- * 046  GL      06/04/1997      BATS#382  posord need to initialized to zero in VOCAL mode 
- * 047  GL      06/04/1997      BATS#383  fix want2go problem in VOCAL mode 
- * 048  MGS     06/27/1997      BATS#397  increase consecutive whitespace check to 40
+ *                                                              force SYNC after each control-K(oxb)
+ * 044  GL              04/21/1997          BATS#357  Add the code for __osf__ build 
+ * 045  GL              04/21/1997              BATS#360  remove spaces before "#define" or "#if" 
+ * 046  GL              06/04/1997              BATS#382  posord need to initialized to zero in VOCAL mode 
+ * 047  GL              06/04/1997              BATS#383  fix want2go problem in VOCAL mode 
+ * 048  MGS             06/27/1997              BATS#397  increase consecutive whitespace check to 40
  *                              also move 001 debug switch to the right place.
  * 049  CL      06/25/1997      Move "#include <tts.h>" into WIN32 and _osf_ code block
  *                              to fix the process problem.
- * 050  GL      08/22/1997      For BATS#449, fix the Xerox Cash problem
+ * 050  GL              08/22/1997          For BATS#449, fix the Xerox Cash problem
  *                              skip the 0x80, 0x81, 0x82 and 0xff for WIN32 build.  This character will be
- *                              ignored in LTS but maintain in typing table.  The typing mode will
+ *                                                              ignored in LTS but maintain in typing table.  The typing mode will
  *                              bypass CMD. So it should not be harmful to remove them here.
- * 051	MGS		08/22/1997		Added timing for parser debug switch 8100
- * 052	MFG		04/28/98		added dbglog.txt logging for debug switch[:debug 8001]
+ * 051	MGS		08/22/1997	Added timing for parser debug switch 8100
+ * 052	MFG		04/28/98	added dbglog.txt logging for debug switch[:debug 8001]
  * 053  MFG		05/19/98		exclude dbglog logging when build 16-bit code (MSDOS)	
  * 054	mfg		06/29/98		added LANG_latin_american and LANG_british conditional feedback
  * 055  ETT     05oct98         added linux code 
@@ -102,27 +100,15 @@
  * 057	MGS		11/19/1998		BATS #812 fixed say-letter mode extra spaces 
  * 058	GL		12/17/1998		BATS#846 add say_fletter mode to skip control character 
  * 059	GL		01/13/1999		remove the dummy "if" in VOCAL area for 16 bits build
- * 060	MGS		10/05/2000		Redhat 6.2 and linux warning removal
- * 061  CAB		10/13/2000		Fixed copyright
- * 062	MGS		02/08/2001		Fixed linux compiler/envrionment issue
- * 063	MGS		05/09/2001		Some VxWorks porting BATS#972
- * 064	CAB		05/14/2001		Updated copyright info
- * 065	MFG		05/29/2001		Included dectalkf.h
- * 066	MGS		06/19/2001		Solaris Port BATS#972
- * 067	MGS		03/21/2002		Single threaded ph
- * 068	MGS		04/03/2002		Single threaded lts
- * 069	MGS		04/11/2002		ARM7 port
- * 070	CAB		07/30/2002		Condense __osf__ repeated code
  */
-
-#include		"dectalkf.h"
 
 #if defined (WIN32) && defined (PRINTFDEBUG)
 #include                "dbgwins.h"
 #endif 
 #include        "cm_def.h"
 #include        "pcport.h"
-#if defined _UNIX_LIKE_ || defined ARM7
+
+#ifdef __linux__
 extern void flush_done(PKSD_T);
 #endif
 
@@ -202,7 +188,6 @@ void _far cm_pars_loop(LPTTS_HANDLE_T phTTS)
 		}
 #endif
 		/* display debug switch manual once */
-#ifndef ARM7_NOSWI
 		if (pKsd_t->debug_switch == 0x8fff)
 		{
 			printf("CMD debug switch description:\n");
@@ -216,7 +201,6 @@ void _far cm_pars_loop(LPTTS_HANDLE_T phTTS)
 			/* reset to 0 again */
 			pKsd_t->debug_switch = 0;
 		}
-#endif
 
 /* GL 11/07/1996, fix the DTEX [:index reply xx] DTPC [:say letter] bug */
 /*#ifdef DTEX*/ /* see comment above at declaration of bracket_space.. */
@@ -236,13 +220,11 @@ void _far cm_pars_loop(LPTTS_HANDLE_T phTTS)
 		/* debug switch */
 		if (DT_DBG(CMD_DBG,0x001))
 		{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
 			if (pKsd_t->dbglog)		/* mfg added for dbglog.txt suport*/
 			fprintf(pKsd_t->dbglog,"\nCMD input:%c(%x)",pCmd_t->ParseChar,pCmd_t->ParseChar);
 #endif
 			printf("\nCMD input:%c(%x)",pCmd_t->ParseChar,pCmd_t->ParseChar);
-#endif
 		}
 
 #ifdef DEBUGPARS
@@ -460,7 +442,7 @@ void _far cm_pars_loop(LPTTS_HANDLE_T phTTS)
  *      Comments:
  *
  */
-static void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,unsigned int c, 
+void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,unsigned int c, 
 						char *cbuf,int *cbufcnt,
 						int *pcnt,int *isAdigit,
 						int *sndtel,int *modechng,
@@ -590,12 +572,12 @@ static void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,unsigned int c,
 								break;
 	
 							case SAY_LETTER:
-								cm_util_type_out(phTTS, c);
+								cm_util_type_out(pKsd_t, c);
 								break;
 
 							/* GL 12/17/1998 BATS#846 say_fletter to skip control character */
 							case SAY_FLETTER:
-								if (c >= 32) cm_util_type_out(phTTS, c);
+								if (c >= 32) cm_util_type_out(pKsd_t, c);
 								break;
 
 							case SAY_LINE:
@@ -691,14 +673,14 @@ static void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,unsigned int c,
 #ifdef DEBUGPARS
 		printf("CMD_PARS: cm_pars_proc_char: Default: switch(pCmd_t->punct_mode): PUNCT_pass cm_util_type_out(pKsd_t, %c) \n",c);
 #endif
-									cm_util_type_out(phTTS, c);
+									cm_util_type_out(pKsd_t, c);
 								}
 								else
 								{
 									/* GL 12/17/1998 BATS#846 say_fletter to skip control character */
 								    if(pKsd_t->sayflag & SAY_FLETTER)
 									{
-										if (c >= 32) cm_util_type_out(phTTS, c);
+										if (c >= 32) cm_util_type_out(pKsd_t, c);
 									}
 									else
 									{
@@ -751,7 +733,7 @@ static void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,unsigned int c,
 #ifdef DEBUGPARS
 		printf("CMD_PARS: cm_pars_proc_char: Default: PUNCT_pass cm_util_type_out(%c) \n",c);
 #endif
-								cm_util_type_out(phTTS, c);
+								cm_util_type_out(pKsd_t, c);
 							}
 							else
 							{
@@ -759,7 +741,7 @@ static void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,unsigned int c,
 								/* GL 12/17/1998 BATS#846 say_fletter to skip control character */
 								if (pKsd_t->sayflag & SAY_FLETTER)
 								{
-									if (c >= 32) cm_util_type_out(pnTTS_t, c);
+									if (c >= 32) cm_util_type_out(pKsd_t, c);
 								}
 								else
 								{
@@ -1112,11 +1094,11 @@ skipit:                 cm_util_sendat(phTTS,cbuf,cbufcnt,pcnt,isAdigit,sndtel,m
 							break;
 	
 						case SAY_LETTER:
-							cm_util_type_out(phTTS, c);
+							cm_util_type_out(pKsd_t, c);
 							break;
 						/* GL 12/17/1998 BATS#846 say_fletter to skip control character */
 						case SAY_FLETTER:
-							if (c >= 32) cm_util_type_out(phTTS, c);
+							if (c >= 32) cm_util_type_out(pKsd_t, c);
 							break;
 
 						case SAY_LINE:
@@ -1171,7 +1153,7 @@ void cm_pars_new_state(PCMD_T pCmd_t, int state)
  */
 
 	pCmd_t->p_count = 0;
-	pCmd_t->cmd_p_flag = 0;
+	pCmd_t->p_flag = 0;
 
 #ifdef DEBUGPARS
 		printf("CMD_PARS: cm_pars_new_state:\n");
@@ -1200,10 +1182,6 @@ void cm_pars_new_state(PCMD_T pCmd_t, int state)
 
 #else  /* Use new DTParser */
 
-#if defined (WIN32) && defined (PRINTFDEBUG) && defined _DEBUG
-extern int Thread_Alive;
-extern int in_winmain;
-#endif
 
 /*set debug printing on */
 /*#define DEBUGPARS 1   */
@@ -1232,15 +1210,11 @@ void _far cm_pars_loop(void)
 void _far cm_pars_loop(LPTTS_HANDLE_T phTTS)
 #endif
 {
+	short   ws_count=0;             /* consecutive count for white space */
 	PCMD_T pCmd_t = 0;
 	PKSD_T pKsd_t = 0; 
-#ifndef ARM7
-	short   ws_count=0;             /* consecutive count for white space */
 	unsigned short temp;
-#endif
-#if defined (WIN32) && defined (PRINTFDEBUG)
 	short windbg_flag=0;
-#endif
 
 	/* MVP : Add a variable for kernel share data and initialize it */
 	pCmd_t = phTTS->pCMDThreadData;
@@ -1254,30 +1228,17 @@ void _far cm_pars_loop(LPTTS_HANDLE_T phTTS)
 	OutputCharacter(XON);
 #endif /*DTEX*/
 
-#ifdef ARM7
-}
-
-int cmd_loop(LPTTS_HANDLE_T phTTS, unsigned char input)
-{
-	PCMD_T pCmd_t = phTTS->pCMDThreadData;
-	PKSD_T pKsd_t = phTTS->pKernelShareData;       
-	short   ws_count=0;             /* consecutive count for white space */
-	unsigned short temp;
-#endif
-
-#ifndef ARM7
 	while (TRUE)
-#endif
 	{
 
 #if defined (WIN32) && defined (PRINTFDEBUG)
 		/* open debug window for window environement */
-		if ((Thread_Alive == 0) && (in_winmain==0) && (pKsd_t->debug_switch != 0 || pKsd_t->logflag != 0))
+		if ((windbg_flag == 0) && (pKsd_t->debug_switch != 0 || pKsd_t->logflag != 0))
 		{
 			WINstart_thread();
+			windbg_flag = 1;
 		}
 #endif
-#ifndef ARM7_NOSWI
 		/* display debug switch manual once */
 		if (pKsd_t->debug_switch == 0x8fff)
 		{
@@ -1292,7 +1253,6 @@ int cmd_loop(LPTTS_HANDLE_T phTTS, unsigned char input)
 			/* reset to 0 again */
 			pKsd_t->debug_switch = 0;
 		}
-#endif
 		pCmd_t->last_char = pCmd_t->ParseChar;
 		if (pCmd_t->insertflag == 1)  /* Time to process internally stored command string */
 		{
@@ -1300,34 +1260,44 @@ int cmd_loop(LPTTS_HANDLE_T phTTS, unsigned char input)
 		}
 		else
 		{
-#ifdef ARM7
-      if (input == 0xff ||
-	  input == PAR_PHONES_ON_D ||
-	  input == PAR_PHONES_OFF_D ||
-	  input == PAR_INDEX_DUMMY_CHAR)
-		return 0;
-			pCmd_t->ParseChar = input;
-			//cm_pars_getseq(phTTS); 
-#else
-			pCmd_t->ParseChar = cm_pars_getseq(phTTS);
-#endif
+			pCmd_t->ParseChar = cm_pars_getseq(phTTS); 
 		}
 		
 		/* debug switch */
 	  	if (DT_DBG(CMD_DBG,0x001))
 		{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
 			if (pKsd_t->dbglog)		/* mfg added for dbglog.txt suport*/
-			fprintf((FILE *)pKsd_t->dbglog,"\nCMD input:%c(%x)",pCmd_t->ParseChar,pCmd_t->ParseChar);
+			fprintf(pKsd_t->dbglog,"\nCMD input:%c(%x)",pCmd_t->ParseChar,pCmd_t->ParseChar);
 #endif
 			printf("\nCMD input:%c(%x)",pCmd_t->ParseChar,pCmd_t->ParseChar);
-#endif
 		}
 
 		/* try to flush data for TAB, GL. 9/13/1996     */
 		/* hack for the table reading                           */
 		/* it should take care of regular text with leading TAB */
+		/* GL. 10/29/1996,  implement the mode_table to force HT, CR and LF to become
+		   a contol-k.  Move the code to cm_text.c getclause() */
+#if 0
+		if ((pKsd_t->modeflag & MODE_TABLE) == 0)
+		{
+			if (pCmd_t->ParseChar == 0x9)
+			{
+//                              if (pCmd_t->last_char != 0xd && pCmd_t->last_char != 0x9)
+				if ((char_types[pCmd_t->last_char] & MARK_space) == 0)
+					pCmd_t->ParseChar = 0xb;
+				else
+					pCmd_t->ParseChar = ' ';
+			}
+		}
+		else
+		{
+			if (pCmd_t->ParseChar == 0x9 || pCmd_t->ParseChar == 0xa || pCmd_t->ParseChar == 0xd)
+			{
+				pCmd_t->ParseChar = 0xb;
+			}               
+		}
+#endif  
 		/* MGS 06/27/1997  BATS#397 increase the number to 40 */
 		/* force to flush if see too many consecutive whitespace */
 		if ((char_types[pCmd_t->ParseChar] & MARK_space)!=0 && (char_types[pCmd_t->last_char] & MARK_space)!=0)
@@ -1509,9 +1479,6 @@ int cmd_loop(LPTTS_HANDLE_T phTTS, unsigned char input)
 
 		} /* end switch(pCmd_t->parse_state) */
 	} /* end while(TRUE) */
-#ifdef ARM7
-	return 0;
-#endif
 } /* end cm_pars_loop() */ 
 
 
@@ -1579,8 +1546,8 @@ void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,
 			/* GL 03/25/1997 BATS#314 change to break to force SYNC */
 				break;
 			case SAY_SYLLABLE:
-				/* MGS make say syllable work like all the other say commands. */
-			    cm_text_getclause(phTTS);
+				pipe_value = (PFASCII<<PSFONT)+c;
+		cm_util_write_pipe(pKsd_t,pKsd_t->lts_pipe,&pipe_value,1);
 				break;
 		case SAY_WORD:
 				if ((char_types[c] & MARK_space) !=0)
@@ -1595,10 +1562,7 @@ void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,
 				{
 					break;
 				}
-				cm_util_type_out(phTTS, c);
-#ifdef EPSON_ARM7
-				phTTS->TTP_return=1;
-#endif
+				cm_util_type_out(pKsd_t, c);
 				break;
 				
 				/* GL 12/17/1998 BATS#846 say_fletter to skip control character */
@@ -1608,13 +1572,7 @@ void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,
 				{
 					break;
 				}
-				if (c >= 32) 
-				{
-					cm_util_type_out(phTTS, c);
-#ifdef EPSON_ARM7
-					phTTS->TTP_return=1;
-#endif
-				}
+				if (c >= 32) cm_util_type_out(pKsd_t, c);
 				break;
 
 			case SAY_LINE:
@@ -1629,11 +1587,7 @@ void cm_pars_proc_char(LPTTS_HANDLE_T phTTS,
 	if(c == 0xb)
 	{
 		pipe_value = SYNC;
-#ifdef SINGLE_THREADED
-		lts_loop(phTTS,&pipe_value);
-#else
 		cm_util_write_pipe(pKsd_t,pKsd_t->lts_pipe,&pipe_value,1);
-#endif
 	}
 	return;
 }
@@ -1663,7 +1617,7 @@ void cm_pars_new_state(PCMD_T pCmd_t, int state)
 	 */
 
 	pCmd_t->p_count = 0;
-	pCmd_t->cmd_p_flag = 0;
+	pCmd_t->p_flag = 0;
 
 #ifdef DEBUGPARS
 		printf("CMD_PARS: cm_pars_new_state:\n");
@@ -1713,7 +1667,6 @@ int cm_pars_icommand(PCMD_T pCmd_t)
   return(pCmd_t->setv[pCmd_t->cmd_number].cmd[pCmd_t->cmd_count-1]);
 }
 
-#ifndef ARM7
 /*
  *      Function Name: cm_pars_getseq() 
  *
@@ -1734,35 +1687,21 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 {
   register int    c;
   register int    ac=0;
-
 #ifndef MSDOS
   unsigned char inchar;
 #endif
   /* DT_PIPE_T pipe_value; Commented out as unreferenced var. SIK 3/18/96 */
   PCMD_T pCmd_t = phTTS->pCMDThreadData;
   PKSD_T pKsd_t = phTTS->pKernelShareData;
-
+  
   while(TRUE)
     {
       /* GL 04/21/1997  change this for OSF build */
-#if defined (WIN32) || defined _UNIX_LIKE_
-#ifdef CUP28PROJECT 
-	  //special temp hack for mit to read kjhkj,kjlkj as two phrases--no comma pronounced 
-      if(pCmd_t->lastchar == ',')
-	  {
-	  c = ' ';
-	  }
-	  else
-	  {
-#endif
-
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
       read_pipe( pKsd_t->cmd_pipe, &inchar, 1 );
       
       c = (int)inchar;
-#ifdef CUP28PROJECT
-	  }
-      pCmd_t->lastchar = c;
-#endif
+      
       /* GL 08/21/1997 for BATS#449 fix the Xeorx Crash problem */
       /* 0xff will be threw away in LTS even go through here */
       /*
@@ -1811,9 +1750,7 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 	    // in a heavy-handed way. just blow everything
 	    // away if we're doing a command-register flush.
 	    cm_cmd_reset_comm(pCmd_t, STATE_NORMAL);
-#ifdef ESCAPE_SEQ
 	    pCmd_t->esc_seq->type=0;
-#endif
 	    return(0xb);
 	}
 		/* 
@@ -1853,10 +1790,10 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 					 * this path.. tek 1/3/95 
 					 */
 /* GL 04/21/1997  change this for OSF build */
-#if defined (WIN32) || defined _UNIX_LIKE_
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
 					read_pipe( pKsd_t->cmd_pipe, &inchar, 1 );
 					c = (int)inchar;
-					cm_util_type_out(phTTS, c);
+					cm_util_type_out(pKsd_t, c);
 #endif
 
 #ifdef MSDOS
@@ -1866,7 +1803,7 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 						c = pKsd_t->code_page[ac];
 					else
 						c = ac;
-					cm_util_type_out(phTTS, c);
+					cm_util_type_out(pKsd_t, c);
 #endif  
 #ifdef MSDOS
 #ifdef DTEX
@@ -1896,9 +1833,7 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 #endif
 			/* ...tek 30may95 get rid of this FLUSH_DONE  */
 			/* status_set_update(FLUSH_DONE); xxx eab needed to full interlock flush */
-#ifdef ESCAPE_SEQ
 			pCmd_t->esc_seq->type = 0;    
-#endif
 #ifdef MSDOS
 #ifdef DTEX
 			/* this probably only makes sense on a serial line.. */
@@ -1915,7 +1850,6 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
  *  screw up an escape sequence it just gets tossed ...
  */
 
-#ifdef ESCAPE_SEQ
 		if (c==ESC || c==DCS || c==CSI || c==OSC || c==PM || c==APC)
 		{
 			if(c != ESC)
@@ -1927,13 +1861,10 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 			pCmd_t->esc_seq->badf   = FALSE;
 			continue;
 		}
-#endif
 /*
  *  if we are not in an escaped sequence just pass this along ...
  */
-#ifdef ESCAPE_SEQ
 		if (pCmd_t->esc_seq->type == 0)
-#endif
 		{
 			if(pKsd_t->logflag & LOG_TEXT)
 			{   
@@ -1952,9 +1883,7 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
  */
 		if ((c>=0x80 && c<=0x9F) || c==CAN || c==SUB)
 		{
-#ifdef ESCAPE_SEQ
 			pCmd_t->esc_seq->type = 0;
-#endif
 			if(pKsd_t->logflag & LOG_TEXT)
 #ifdef MSDOS
 				OutputCharacter((unsigned char)ac);
@@ -1978,7 +1907,6 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 			return (c);
 		}
 
-#ifdef ESCAPE_SEQ
 		if (c>=0x20 && c<=0x2F)
 		{
 			if (pCmd_t->esc_seq->ninter < NUM_INTER)
@@ -1991,11 +1919,10 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 			}
 			continue;
 		}
-#endif
+
 /*
  *  the following loop reads parameters into the sequence fields ...
  */
-#ifdef ESCAPE_SEQ
 
 		if (pCmd_t->esc_seq->type!=ESC && c>=0x30 && c<=0x3F)
 		{
@@ -2065,13 +1992,11 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 			};
 			continue;
 		}
-#endif
 /*
  *  escape processing ... escapes are turned into DCS (ESC P),
  *  CSI (ESC [), OSC(ESC ]), PM(ESC ^) or APC (ESC _) all others
  *  include ST (ESC \) are converted and returned ...
  */
-#ifdef ESCAPE_SEQ
 
 		if(pCmd_t->esc_seq->type == ESC && pCmd_t->esc_seq->ninter == 0 && c>= 0x40 && c<= 0x5f)
 		{
@@ -2095,8 +2020,7 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 			pCmd_t->esc_seq->badf   = FALSE;
 			continue;
 		}
-#endif
-#ifdef ESCAPE_SEQ
+
 		pCmd_t->esc_seq->final = c;                   /* Final                */
 		c  = pCmd_t->esc_seq->type;
 		pCmd_t->esc_seq->type  = 0;
@@ -2104,12 +2028,9 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
 		{
 			continue;
 		}
-#endif
 		return (c);
 	}       /* End while(TRUE) */
 }
-#endif
-
 #ifdef MSDOS 
 /*
  *      Function Name: OutputCharacter()        
@@ -2125,7 +2046,7 @@ unsigned int cm_pars_getseq(LPTTS_HANDLE_T phTTS)
  */
 int OutputCharacter( unsigned char c )
 {
-  FNX_PUTC(c);
+  putc(c);
   return 0;
 }
 
@@ -2138,7 +2059,13 @@ int OutputCharacter( unsigned char c )
 #endif
 
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+/*#include "dtmmedefs.h"*/
+#include "opthread.h"
+#include "tts.h"
+#endif
+
+#ifdef __linux__
 /*#include "dtmmedefs.h"*/
 #include "opthread.h"
 #include "tts.h"
@@ -2146,7 +2073,7 @@ int OutputCharacter( unsigned char c )
 
 /*LPTTS_HANDLE_T TextToSpeechGetHandle(void);*/                 /* MVP MI */
 
-//void TextToSpeechErrorHandler( LPTTS_HANDLE_T, UINT, MMRESULT );
+void TextToSpeechErrorHandler( LPTTS_HANDLE_T, UINT, MMRESULT );
 
 /*
  *      Function Name: OutputCharacter()        
@@ -2162,7 +2089,6 @@ int OutputCharacter( unsigned char c )
  */
 void OutputCharacter( LPTTS_HANDLE_T phTTS,unsigned char c )
 {
-#ifndef ARM7
   /*
     LPTTS_HANDLE_T phTTS;                                   MVP MI
     phTTS = TextToSpeechGetHandle();
@@ -2170,8 +2096,13 @@ void OutputCharacter( LPTTS_HANDLE_T phTTS,unsigned char c )
 #ifdef WIN32
   EnterCriticalSection( phTTS->pcsLogFile );
 #endif
+#ifdef __osf__
+  /* GL 04/21/1997  add this for OSF build */
+  /* ToggleLogfileMutex( MUTEX_RESERVE ); */
+  OP_LockMutex( phTTS->pcsLogFile );
+#endif
   
-#if defined _UNIX_LIKE_
+#ifdef __linux__
   /* GL 04/21/1997  add this for OSF build */
   /* ToggleLogfileMutex( MUTEX_RESERVE ); */
   OP_LockMutex( phTTS->pcsLogFile );
@@ -2187,14 +2118,19 @@ void OutputCharacter( LPTTS_HANDLE_T phTTS,unsigned char c )
 #ifdef WIN32
   LeaveCriticalSection( phTTS->pcsLogFile );
 #endif
+#ifdef __osf__
+  /* GL 04/21/1997  change this for OSF build */
+  /* ToggleLogfileMutex( MUTEX_RELEASE );*/
+  OP_UnlockMutex( phTTS->pcsLogFile );
+#endif
 
-#if defined _UNIX_LIKE_
+#ifdef __linux__
   /* GL 04/21/1997  change this for OSF build */
   /* ToggleLogfileMutex( MUTEX_RELEASE );*/
   OP_UnlockMutex( phTTS->pcsLogFile );
 #endif
 
 /*  return;*/
-#endif
 }
 #endif /* #else !MSDOS */
+

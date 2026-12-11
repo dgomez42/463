@@ -40,11 +40,9 @@
  *   							type to description text.
  * 09	gl		03/04/1999		BATS#817  remove "signo*" from < and >
  */
-#ifdef OS_PALM
-const unsigned char _far *spanish_type[] =    {
-#else
-const unsigned char _far *const spanish_type[] =    {
-#endif
+
+unsigned char _far *spanish_type[] =    {
+
 
 /* 0x00 */
 
@@ -202,7 +200,7 @@ const unsigned char _far *const spanish_type[] =    {
 
 /* 0x80 */
 
-	"",					/* Euro symbol */
+	"",
 	"",
 	"",
 	"",

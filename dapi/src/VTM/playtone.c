@@ -1,8 +1,6 @@
 /************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2002 Fonix Corporation. All rights reserved.
- *	  Copyright © 2000, 2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +9,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -31,54 +29,28 @@
  * ---  -----   ----------- --------------------------------------------
  * 001  BH 		11/15/195	Initial release
  * 002	GL		04/21/1997	BATS#357  Add the code for __osf__ build 
- * 003  ETT		10/05/1998  Added Linux code.
+ * 003  ETT		10/05/1998      Added Linux code.
  * 004  mfg		10/15/1998	made MAX_TONE_BLOCK  4096 for UNDER_CE
  * 005  ETT		11/12/1998	fixed stuff for osf.
- * 006	mfg		10/10/2000	windows CE new compilier and warning fixes
- * 007 	CAB		10/16/2000	Changed copyright info
- * 008	MGS		05/09/2001	Some VxWorks porting BATS#972
- * 009	CAB		05/14/2001	Updated copyright
- * 010	MFG		05/29/2001	Included dectalkf.h
- * 011	MGS		06/19/2001	Solaris Port BATS#972
- * 012	MGS		04/11/2002	ARM7 port
- * 013	CAB		07/31/2002	Fixed __osf__ typo
  */
 
 /**********************************************************************/
 /*  Include files.                                                    */
 /**********************************************************************/
-#include "dectalkf.h"
-#ifndef EPSON_ARM7
+
 #ifdef WIN32
 #include <windows.h>
 #endif
 
 #include <math.h>
-#ifdef VXWORKS
-#include <string.h>
-#include <stdlib.h>
-#else
-#if defined ARM7 || defined _APPLE_MAC_
-#if !defined OS_PALM && !defined CASIO_SH3
-#include <stdio.h>
-#endif
-#include <string.h>
-#include <stdlib.h>
-#define TRUE 1
-#define FALSE 0
-#else
 #include <malloc.h>
-#endif
-#endif
 #include "kernel.h"	   /* For PKSD_T definition */
 #include "tts.h"	   /* For TTS_HANDLE_T definition  */
-#include "cmd.h"
 #include "sinetab.h"
-#include "vtminst.h"    /* MVP MI New : New header file */
 
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
-#if defined __osf__
+#if defined (__osf__) || defined (__linux__)
+#ifndef __linux__
 #include "dtmmedefs.h"
 #endif
 #include "opthread.h"
@@ -104,20 +76,13 @@ extern void OutputData( LPTTS_HANDLE_T,
                         short *,
                         unsigned int,
                         DWORD,
-                        DWORD,
-						DWORD);
-extern void OutputDataTone( LPTTS_HANDLE_T,
-                        short *,
-                        unsigned int,
-                        DWORD,
-                        DWORD,
-						DWORD);
+                        DWORD );
 
 /**********************************************************************/
 /*  Function prototypes.                                              */
 /**********************************************************************/
 
-static float Tone( float, float * );
+static double Tone( double, double * );
 
 /**********************************************************************/
 /**********************************************************************/
@@ -138,25 +103,25 @@ static float Tone( float, float * );
 /*    phTTS             A pointer to a structure of type              */
 /*                      TTS_HANDLE_T.                                 */
 /*                                                                    */
-/*    DurationInMsec    A float that is equal to the duration of the */
+/*    DurationInMsec    A double that is equal to the duration of the */
 /*                      tone burst in milli-seconds.                  */
 /*                                                                    */
-/*    Freq_0            A float that is equal to the frequency of    */
+/*    Freq_0            A double that is equal to the frequency of    */
 /*                      tone 0 in Hertz.                              */
 /*                                                                    */
-/*    Amp_0             A float that is equal to the amplitude of    */
+/*    Amp_0             A double that is equal to the amplitude of    */
 /*                      tone 0.                                       */
 /*                                                                    */
-/*    Freq_1            A float that is equal to the frequency of    */
+/*    Freq_1            A double that is equal to the frequency of    */
 /*                      tone 1 in Hertz.                              */
 /*                                                                    */
-/*    Amp_1             A float that is equal to the amplitude of    */
+/*    Amp_1             A double that is equal to the amplitude of    */
 /*                      tone 1.                                       */
 /*                                                                    */
-/*    SampleRate        A float that is equal to the sample rate     */
+/*    SampleRate        A double that is equal to the sample rate     */
 /*                      in seconds.                                   */
 /*  MVP : MI the below 2 args are removed.                            */
-/*    SamplePeriod      A float that is equal to the sampling period */
+/*    SamplePeriod      A double that is equal to the sampling period */
 /*                      in seconds.                                   */
 /*                                                                    */
 /*    bCancel           The address of a cancel flag.                 */
@@ -168,18 +133,13 @@ static float Tone( float, float * );
 /**********************************************************************/
 /**********************************************************************/
 
-#if defined (ARM7) && !defined (OS_SYMBIAN)
-short gToneBuffer[MAX_TONE_BLOCK];
-float gRiseBuffer[24]; // RISE_TIME * 11025 +1
-#endif
-
 BOOL PlayTones( LPTTS_HANDLE_T phTTS,
-                float DurationInMsec,
-                float Freq_0,
-                float Amp_0,
-                float Freq_1,
-                float Amp_1,
-                float SampleRate
+                double DurationInMsec,
+                double Freq_0,
+                double Amp_0,
+                double Freq_1,
+                double Amp_1,
+                double SampleRate
                 )
 {
   int i;
@@ -188,15 +148,15 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   int iCenterCount;
   int iSynthCount;
   int iTotalSamples;
-  float * pRiseBuffer;
-  float * pRise;
+  double * pRiseBuffer;
+  double * pRise;
   short * pToneBuffer;
   short * pBuffer;
-  float Sample;
-  float PhaseIncrement_0;
-  float Phase_0;
-  float PhaseIncrement_1;
-  float Phase_1;
+  double Sample;
+  double PhaseIncrement_0;
+  double Phase_0;
+  double PhaseIncrement_1;
+  double Phase_1;
   DWORD dwDurationInFrames;
   PKSD_T pKsd_t = phTTS->pKernelShareData;
   /********************************************************************/
@@ -210,7 +170,7 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   /********************************************************************/
 
   iTotalSamples = (int)( 0.001 * DurationInMsec * SampleRate );
-  iRiseSamples = (int)((float)RISE_TIME * SampleRate );
+  iRiseSamples = (int)((double)RISE_TIME * SampleRate );
   iCenterSamples = iTotalSamples - ( iRiseSamples << 1 );
 
   if ( iCenterSamples < 0 )
@@ -222,11 +182,9 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   /********************************************************************/
   /*  Allocate the tone audio buffer.                                 */
   /********************************************************************/
-#if defined (ARM7) && !defined (OS_SYMBIAN)
-  pToneBuffer=gToneBuffer;
-#else
+
   pToneBuffer = (short *)malloc( MAX_TONE_BLOCK * sizeof(short));
-#endif
+
   if ( pToneBuffer == NULL )
   {
     return( TRUE );
@@ -235,11 +193,8 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   /********************************************************************/
   /*  Allocate the rise gain buffer.                                  */
   /********************************************************************/
-#if defined (ARM7) && !defined (OS_SYMBIAN)
-  pRiseBuffer=gRiseBuffer;
-#else
-  pRiseBuffer = (float *)malloc( iRiseSamples * sizeof(float));
-#endif
+
+  pRiseBuffer = (double *)malloc( iRiseSamples * sizeof(double));
 
   if ( pRiseBuffer == NULL )
   {
@@ -250,7 +205,7 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   /*  Build the rise time table.                                    */
   /******************************************************************/
 
-  PhaseIncrement_0 = 0.25 * TWO_PI_EQUIVALENT / (float)iRiseSamples;
+  PhaseIncrement_0 = 0.25 * TWO_PI_EQUIVALENT / (double)iRiseSamples;
   Phase_0 = 0.0;
 
   pRise = pRiseBuffer;
@@ -288,24 +243,12 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   /*  Play the rise time portion of the tone waveform.                */
   /*  Also send the duration which is in multiples of 6.4 msec.       */
   /********************************************************************/
-#ifdef ARM7
-  OutputDataTone( phTTS,
-              pToneBuffer,
-              iRiseSamples,
-              TONE_SYMBOL,
-              (DWORD)( 0.15625 * DurationInMsec ),0);
-  		if (phTTS->pKernelShareData->halting)
-		{
-			return(0);
-		}
 
-#else
   OutputData( phTTS,
               pToneBuffer,
               iRiseSamples,
               TONE_SYMBOL,
-              (DWORD)( 0.15625 * DurationInMsec ),0);
-#endif
+              (DWORD)( 0.15625 * DurationInMsec ));
 
   /********************************************************************/
   /*  Generate the center portion of the tone.                        */
@@ -337,15 +280,7 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
     /*  Queue the samples.                                            */
     /******************************************************************/
 
-#ifdef ARM7
-    OutputDataTone( phTTS, pToneBuffer, iSynthCount, TONE_SYMBOL, 0 ,0);
-		if (phTTS->pKernelShareData->halting)
-		{
-			return(0);
-		}
-#else
-    OutputData( phTTS, pToneBuffer, iSynthCount, TONE_SYMBOL, 0 ,0);
-#endif
+    OutputData( phTTS, pToneBuffer, iSynthCount, TONE_SYMBOL, 0 );
   }
 
   /********************************************************************/
@@ -365,30 +300,14 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
   /*  Play the fall time portion of the tone waveform.                */
   /********************************************************************/
 
-#ifdef ARM7
-  OutputDataTone( phTTS, pToneBuffer, iRiseSamples, TONE_SYMBOL, 0,0 );
-		if (phTTS->pKernelShareData->halting)
-		{
-			return(0);
-		}
-		//clear out the buffer (adding a small amount of silence if necessary
-  OutputDataTone( phTTS, NULL, 0, TONE_SYMBOL, 0,0 );
-		if (phTTS->pKernelShareData->halting)
-		{
-			return(0);
-		}
-#else
-  OutputData( phTTS, pToneBuffer, iRiseSamples, TONE_SYMBOL, 0,0 );
-#endif
+  OutputData( phTTS, pToneBuffer, iRiseSamples, TONE_SYMBOL, 0 );
 
   /********************************************************************/
   /*  Free the rise gain buffer and the tone audio buffer.            */
   /********************************************************************/
-  
-#if !defined (ARM7) || defined(OS_SYMBIAN)
+
   free( pRiseBuffer );
   free( pToneBuffer );
-#endif
 
   return( FALSE );
 }
@@ -407,23 +326,23 @@ BOOL PlayTones( LPTTS_HANDLE_T phTTS,
 /*                                                                    */
 /*  Input:                                                            */
 /*                                                                    */
-/*    PhaseIncrement    A value of type float that is equal to the   */
+/*    PhaseIncrement    A value of type double that is equal to the   */
 /*                      phase increment for the desired tone          */
 /*                      frequency at the current sample rate.         */
 /*                                                                    */
-/*    pPhase            A pointer to a float that contains the       */
+/*    pPhase            A pointer to a double that contains the       */
 /*                      current phase of the tone sinusoid.           */
 /*                                                                    */
 /*  Output:                                                           */
 /*                                                                    */
-/*    This function returns a float equal to the next tone sample.   */
+/*    This function returns a double equal to the next tone sample.   */
 /*                                                                    */
 /**********************************************************************/
 /**********************************************************************/
 
-static float Tone( float PhaseIncrement, float * pPhase )
+static double Tone( double PhaseIncrement, double * pPhase )
 {
-  float Sample;
+  double Sample;
 
   /********************************************************************/
   /*  Synthesize tone sample 1.                                       */
@@ -438,4 +357,3 @@ static float Tone( float PhaseIncrement, float * pPhase )
 
   return( Sample );
 }
-#endif

@@ -27,11 +27,8 @@
  *	002	KSB	Added new error messages	04-Jan-97
  */
 
-#ifdef OS_PALM
-const unsigned char _far * german_error[] = {
-#else
-const unsigned char _far *const german_error[] = {
-#endif
+
+unsigned char _far *german_error[] = {
         "Kommando-Fehler in Kommando-Analyse",
         "Kommando-Fehler in Zeichenkette",
         "Kommando-Fehler in Zahlenwert",

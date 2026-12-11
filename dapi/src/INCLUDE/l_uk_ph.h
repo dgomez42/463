@@ -1,19 +1,18 @@
 /* 
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                             
- *    Copyright © 2000,2001 Force Computers, Inc., a Solectron company.All rights reserved.                                                              
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
- *
+ *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
  *    This software is proprietary to and embodies the confidential     
- *    technology of Force Computers Incorporated and other parties.    
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an        
+ *    only pursuant to a valid written license from Digital or an        
  *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
@@ -30,24 +29,20 @@
  *	---	-----	-----------		---------------------------------------
  *  001	MGS		02/08/1996		Moved eng_phon.h to l_us_ph.h    
  *  002 EAB		03/24/1997		Unify phonemic codes dx fx d_dentalized
- *								BATS# 302
+ *										BATS# 302
  *  003	DR		09/24/1997		Copied and modified L_US_PH.  File now is L_UK_PH.h
  *  004	GL		11/17/1997		use LINKRWORD to replace SPECIALWORD in PHO_SYM_TOT
- *  005	MGS		06/17/1998		Added code for PHEDIT2
- *  006 CAB		10/16/2000		Changed copyright info
- *	007	CAB		09/04/2001		Added #error
+ *  001	MGS		06/17/1998		Added code for PHEDIT2
  * 
  */
-
-#error This file is no longer used 
 
 #ifndef L_UK_PHH
 #define L_UK_PHH 1
 
 #include	"l_com_ph.h"
 
-//#define	PFUSA			0x1E		/* American English Phonemes	*/
-//#define PFUK            0x1E        /*so far not need but if we suddenly change*/
+#define	PFUSA			0x1E		/* American English Phonemes	*/
+#define PFUK            0x1E        /*so far not need but if we suddenly change*/
 /*
  * Definitions for the phonemes, under the
  * "PFUSA" font. These are offsets into the font,
@@ -122,7 +117,7 @@
 
 #ifndef PHEDIT2
 #ifndef TOT_ALLOPHONES
-#define UK_TOT_ALLOPHONES	57
+#define TOT_ALLOPHONES	57
 #endif
 #else
 extern short TOT_ALLOPHONES;

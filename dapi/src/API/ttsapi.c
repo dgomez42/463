@@ -547,7 +547,18 @@ extern int load_dictionary( void**, void **, unsigned int*,unsigned int*, char*,
 								MEMMAP_T );
 #endif /* _UNIX_LIKE_ */
 
-#ifdef WIN32
+#ifndef SPD_GV	/* DECtalk 4.60 cmd.h names these SP_xx */
+#define SPD_GV SP_GV
+#define SPD_GN SP_GN
+#define SPD_G1 SP_G1
+#define SPD_G2 SP_G2
+#define SPD_G3 SP_G3
+#define SPD_G4 SP_G4
+#define SPD_LO SP_LO
+#endif
+#if defined(WIN32) && defined(DT499)
+extern MMRESULT load_dictionary( LPTTS_HANDLE_T, void **, unsigned int *, char *, BOOL, BOOL );
+#elif defined(WIN32)
 extern MMRESULT load_dictionary( LPTTS_HANDLE_T,
 								void **,
 								void **,
@@ -567,8 +578,12 @@ extern MMRESULT load_dictionary( LPTTS_HANDLE_T,
 								
 #endif	/* WIN32 */
 
+#ifdef DT499	/* DECtalk 4.60 dictionaries (lts/loaddict.c) */
+extern void unload_dictionary( void **, unsigned int * );
+#else
 extern void unload_dictionary( void ** ,void ** ,unsigned int *,unsigned int *,
 				   LPVOID* ,DT_HANDLE* ,DT_HANDLE* ,MEMMAP_T );
+#endif
 
 extern void DTSetSampleRate( LPTTS_HANDLE_T, unsigned int );
 
@@ -709,6 +724,9 @@ int                       gnInstanceCounter = 0;
 S32                   *gpufdic_index          = NULL;
 unsigned char                    *gpufdic_data          = NULL;
 S32                       gufdic_entries     = 0;
+#ifdef DT499
+int far                   *gpufdic          = NULL;	/* DECtalk 4.60 main dictionary (LTS) */
+#endif
 S32                       gufdic_bytes     = 0;
 DT_HANDLE gufdicMapObject=NULL;
 DT_HANDLE gufdicFileHandle=NULL;
@@ -2047,6 +2065,14 @@ MMRESULT TextToSpeechStartupExFonix( LPTTS_HANDLE_T * pphTTS,
 	/* GL 09/25/1997 initialize the dictionary entry */
 	for (i=0; i < MAX_languages; ++i)
 	{
+#ifdef DT499
+		pKsd_t->adic[i] = 0;
+		pKsd_t->udic[i] = 0;
+		pKsd_t->fdic[i] = 0;
+		pKsd_t->adic_entries[i] = 0;
+		pKsd_t->udic_entries[i] = 0;
+		pKsd_t->fdic_entries[i] = 0;
+#else
 		pKsd_t->adic_index[i] = 0;
 		pKsd_t->udic_index[i] = 0;
 		pKsd_t->fdic_index[i] = 0;
@@ -2059,6 +2085,7 @@ MMRESULT TextToSpeechStartupExFonix( LPTTS_HANDLE_T * pphTTS,
 		pKsd_t->adic_entries[i] = 0;
 		pKsd_t->udic_entries[i] = 0;
 		pKsd_t->fdic_entries[i] = 0;
+#endif
 	}
 	
 	pKsd_t->cmd_flush = FALSE;
@@ -2077,7 +2104,11 @@ MMRESULT TextToSpeechStartupExFonix( LPTTS_HANDLE_T * pphTTS,
 	pKsd_t->wbreak = FALSE;
 	pKsd_t->text_flush = FALSE;
 	pKsd_t->async_change = FALSE;
+#ifdef RATE10K
+	pKsd_t->SamplePeriod = 1.0E-4 ;	/* 10 kHz build */
+#else
 	pKsd_t->SamplePeriod = 9.07029478458E-5 ;  /* Initialize sample period */
+#endif
 	pKsd_t->spc_pkt_save = NULL_SPC_PACKET;
 	pKsd_t->loaded_languages = NULL;           //MVP:05/10/96 Fixed an exception(When DECtalk runs on a machine without audio card)
 	pKsd_t->volume=100; //set volume to 100;
@@ -4297,6 +4328,21 @@ static void DeleteTextToSpeechObjects( LPTTS_HANDLE_T phTTS )
   
   if(!gnInstanceCounter || phTTS->dictionary_file_name[0])        
   {
+#ifdef DT499	/* DECtalk 4.60 dictionaries: the main dictionary is shared by all instances */
+	  if ( !gnInstanceCounter && pKsd_t->fdic_entries[pKsd_t->lang_curr] != 0 )
+	  {
+		  unload_dictionary((void **)&(pKsd_t->fdic[pKsd_t->lang_curr]),
+			  (unsigned int *)&(pKsd_t->fdic_entries[pKsd_t->lang_curr]));
+		  gpufdic_index = NULL;
+		  gufdic_entries = 0;
+	  }
+  }
+  if ( pKsd_t->udic_entries[pKsd_t->lang_curr] != 0 )
+  {
+	  unload_dictionary((void **)&pKsd_t->udic[pKsd_t->lang_curr],
+		  (unsigned int *)&pKsd_t->udic_entries[pKsd_t->lang_curr] );
+  }
+#else
 	  /* GL 11/05/1997  for BATS#510 */
 	  if ( pKsd_t->fdic_entries[pKsd_t->lang_curr] != 0 )
 	  {
@@ -4369,6 +4415,7 @@ static void DeleteTextToSpeechObjects( LPTTS_HANDLE_T phTTS )
 		  );
 
   }
+#endif
   
   /********************************************************************/
   /*  Destroy all the pipes.                                          */
@@ -7295,7 +7342,11 @@ MMRESULT TextToSpeechGetCaps( LPTTS_CAPS_T pTTScaps )
 	
 	pTTScaps->dwNumberOfLanguages = 1;
 	pTTScaps->lpLanguageParamsArray = LanguageParamsArray;
+#ifdef RATE10K
+	pTTScaps->dwSampleRate = 10000;	/* 10 kHz build */
+#else
 	pTTScaps->dwSampleRate = 11025;
+#endif
 	pTTScaps->dwMinimumSpeakingRate = MIN_SPEAKING_RATE;
 	pTTScaps->dwMaximumSpeakingRate = MAX_SPEAKING_RATE;
 	pTTScaps->dwNumberOfPredefinedSpeakers = WENDY + 1;
@@ -7408,7 +7459,10 @@ NULL,
 MEMMAP_OFF));
 #endif
 
-#ifdef WIN32
+#if defined(WIN32) && defined(DT499)	/* DECtalk 4.60 user dictionary */
+	return( load_dictionary( phTTS, (void **)&(pKsd_t->udic[pKsd_t->lang_curr]),
+		(unsigned int *)&(pKsd_t->udic_entries[pKsd_t->lang_curr]), szFileName, TRUE, FALSE ));
+#elif defined(WIN32)
 	return( load_dictionary( phTTS,
 		(void **)&(pKsd_t->udic_index[pKsd_t->lang_curr]),
 		(void **)&(pKsd_t->udic_data[pKsd_t->lang_curr]),
@@ -7473,6 +7527,10 @@ MMRESULT TextToSpeechUnloadUserDictionary( LPTTS_HANDLE_T phTTS )
 
 	
 	/* GL 11/05/1997  for BATS#510 */
+#ifdef DT499
+	unload_dictionary((void **)&(phTTS->pKernelShareData->udic[phTTS->pKernelShareData->lang_curr]),
+		(unsigned int *)&(phTTS->pKernelShareData->udic_entries[phTTS->pKernelShareData->lang_curr]));
+#else
 	unload_dictionary((void **)&(phTTS->pKernelShareData->udic_index[phTTS->pKernelShareData->lang_curr]),
 		(void **)&(phTTS->pKernelShareData->udic_data[phTTS->pKernelShareData->lang_curr]),
 		(unsigned int *)&(phTTS->pKernelShareData->udic_entries[phTTS->pKernelShareData->lang_curr]),
@@ -7482,6 +7540,7 @@ MMRESULT TextToSpeechUnloadUserDictionary( LPTTS_HANDLE_T phTTS )
 		NULL,
 		MEMMAP_OFF 
 		);
+#endif
 	
 	return( MMSYSERR_NOERROR );
 #ifdef WIN32
@@ -8366,7 +8425,7 @@ void QueueToMemory( LPTTS_HANDLE_T phTTS,
 			LeaveCriticalSection( phTTS->pcsMemoryBuffer );
 			pTTS_Buffer = GetBuffer( phTTS );
 			EnterCriticalSection( phTTS->pcsMemoryBuffer );
-			(LPTTS_BUFFER_T)phTTS->pTTS_Buffer = (LPTTS_BUFFER_T)pTTS_Buffer;
+			phTTS->pTTS_Buffer = (LPTTS_BUFFER_T)pTTS_Buffer;
 		}
 		
 		/******************************************************************/
@@ -8941,7 +9000,7 @@ void PutIndexMarkInBuffer( LPTTS_HANDLE_T phTTS,
 			LeaveCriticalSection( phTTS->pcsMemoryBuffer );
 		pTTS_Buffer = GetBuffer( phTTS );
 			EnterCriticalSection( phTTS->pcsMemoryBuffer );
-		(LPTTS_BUFFER_T)phTTS->pTTS_Buffer = (LPTTS_BUFFER_T)pTTS_Buffer;
+		phTTS->pTTS_Buffer = (LPTTS_BUFFER_T)pTTS_Buffer;
 	}
 	
 	pTTS_Buffer = (LPTTS_BUFFER_T) phTTS->pTTS_Buffer;
@@ -9082,7 +9141,7 @@ void PutPhonemeInBuffer( LPTTS_HANDLE_T phTTS,
 			LeaveCriticalSection( phTTS->pcsMemoryBuffer );
 		pTTS_Buffer = GetBuffer( phTTS );
 			EnterCriticalSection( phTTS->pcsMemoryBuffer );
-		(LPTTS_BUFFER_T)phTTS->pTTS_Buffer = (LPTTS_BUFFER_T)pTTS_Buffer;
+		phTTS->pTTS_Buffer = (LPTTS_BUFFER_T)pTTS_Buffer;
 	}
 	
 	
@@ -11118,6 +11177,11 @@ ULONG TextToSpeechReserved2(LPTTS_HANDLE_T phTTS, ULONG *gains)
 #endif
 }
 
+#ifdef DT499
+/* the 4.60 engine's LTS headers (Spanish) define p_graph/p_phone as macros; phonlist.h uses them as field names */
+#undef p_graph
+#undef p_phone
+#endif
 #include "phonlist.h" /* for windic to get at */
 /* Function prototypes for functions defined in ls_dict.c */
 long GetNumUserEntries(LPTTS_HANDLE_T phTTS);
@@ -11250,6 +11314,36 @@ MMRESULT TextToSpeechReserved4( LPTTS_HANDLE_T phTTS,
 								LPSTR szFileName)										
 #endif
 {
+#ifdef DT499
+	/* DECtalk 4.60 engine: swap the main dictionary for another 4.60-format .dic */
+	PKSD_T pKsd_t;
+	MMRESULT nDicLoad;
+	void *newdic = NULL;
+	unsigned int newcount = 0;
+#ifdef UNDER_CE
+	char chFileName[128];
+	WideStringtoAsciiString(chFileName, szFileName, 128);
+#endif
+	if ( IsBadWritePtr( phTTS, sizeof(phTTS)))
+		return( MMSYSERR_INVALHANDLE );
+	pKsd_t = phTTS->pKernelShareData;
+#ifdef UNDER_CE
+	nDicLoad = load_dictionary( phTTS, &newdic, &newcount, chFileName, TRUE, FALSE );
+#else
+	nDicLoad = load_dictionary( phTTS, &newdic, &newcount, szFileName, TRUE, FALSE );
+#endif
+	if ( nDicLoad != MMSYSERR_NOERROR )
+		return( nDicLoad );
+	if ( pKsd_t->fdic_entries[pKsd_t->lang_curr] != 0 )
+		unload_dictionary((void **)&(pKsd_t->fdic[pKsd_t->lang_curr]),
+			(unsigned int *)&(pKsd_t->fdic_entries[pKsd_t->lang_curr]));
+	pKsd_t->fdic[pKsd_t->lang_curr] = newdic;
+	pKsd_t->fdic_entries[pKsd_t->lang_curr] = newcount;
+	gpufdic = (int far *)newdic;
+	gufdic_entries = newcount;
+	return( MMSYSERR_NOERROR );
+#else
+
 	// Added a local varaible to get the handle of current kernel_share_data handle :MVP
 	PKSD_T pKsd_t;
 	int nDicLoad=0;
@@ -11338,6 +11432,7 @@ WideStringtoAsciiString(chFileName, szFileName, 128);
 
 	return(MMSYSERR_NOERROR);
 
+#endif
 }
 #endif
 

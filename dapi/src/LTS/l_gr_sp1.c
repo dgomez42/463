@@ -29,7 +29,6 @@
  * ---	-----	-----------		---------------------------------------
  *
  */
-#include "ls_def.h"
  
  /*
  *	Function Name:	
@@ -58,7 +57,7 @@ int ls_spel_say_it(LETTER *llp,LETTER *rlp)
 	LETTER	*tlp;
 	unsigned int	size;
 	int	all_vowels;
-//    int spec_vowel =0;
+    int spec_vowel =0;
 
 	/*
  	 *  first, make sure the thing is all upper and 4 or fewer characters

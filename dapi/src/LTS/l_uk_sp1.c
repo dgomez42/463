@@ -31,7 +31,6 @@
  * 
  */
 
-#include "ls_def.h"
 
                     
 extern unsigned char spell_it[26][26];

@@ -28,43 +28,27 @@
  * Rev	Who		Date			Description                    
  * ---	-----	-------			---------------------------------------
  * 001	MGS		02/07/1996		Moved data from lsconst.h to ls_cons.h
- * 002	MGS		02/26/2002		ACNA changes and threading fixes
- * 003	MGS		04/11/2002		ARM7 port
  *      
  */
 
 #ifndef LSACONSH
 #define LSACONSH  
 
-extern const unsigned char far english[];
-extern const unsigned char far irish[];
-extern const unsigned char far japan[];
-extern const unsigned char far french[];
-extern const unsigned char far german[];
-extern const unsigned char far slavic[];
-extern const unsigned char far italian[];
-extern const unsigned char far spanish[];
+extern unsigned char far english[];
+extern unsigned char far irish[];
+extern unsigned char far japan[];
+extern unsigned char far french[];
+extern unsigned char far german[];
+extern unsigned char far slavic[];
+extern unsigned char far italian[];
+extern unsigned char far spanish[];
 
-extern const unsigned int english_entries;
-extern const unsigned int irish_entries;
-extern const unsigned int japan_entries;
-extern const unsigned int french_entries;
-extern const unsigned int german_entries;
-extern const unsigned int slavic_entries;
-extern const unsigned int italian_entries;
-extern const unsigned int spanish_entries;
-
-/*extern char name[];
+extern char name[];
 extern int name_size;
 extern struct langs lp[];
-*/
-#ifdef OS_PALM
-extern const unsigned char * name_types[];
-extern const unsigned char * elim_rules[];  
-#else
-extern const unsigned char *const name_types[];
-extern const unsigned char *const elim_rules[];  
-#endif
+extern unsigned char *name_types[];
+extern unsigned char *elim_rules[];  
+
 
 #endif
 

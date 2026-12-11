@@ -1,8 +1,7 @@
 /* 
  ***********************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2000 Force Computers, Inc., a Solectron Company. All rights reserved. 
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,13 +10,13 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
- *    File Name:    p_us_sy1.c
+ *    File Name:    p_us_sl1.c
  *    Author:
  *    Creation Date:
  *
@@ -30,14 +29,9 @@
  *  --- -----   ----------- 	--------------------------------------------
  *  001 MGS     03/25/1996		Moved language dependent code from phsyl.c to here
  *  002 SIK		07/09/1996  	Cleaning up and maintenance
- *  004	MGS		10/05/2000		Redhat 6.2 and linux warning removal
- *  005 CAB		10/18/2000		Changed copyright info
  */
 
-#include "dectalkf.h"
-#include "ph_def.h"
-
-const char us_ascky_check[] =
+char ascky_check[] =
 {
 	0, 'i', 'I', 'e', 'E', '@', 'a', 'A', 'W', '^',
 	'c', 'o', 'O', 'U', 'u', 'R', 'Y', 'x', '|', 0,
@@ -53,11 +47,7 @@ const char us_ascky_check[] =
 	0,
 };
 
-#ifdef OS_PALM
-const unsigned char * us_common_affixes[] =
-#else
-const unsigned char *const us_common_affixes[] =
-#endif
+unsigned char *common_affixes[] =
 {
 	"sElvz",
 	"kwIst",
@@ -138,13 +128,9 @@ const unsigned char *const us_common_affixes[] =
 	0
 };
 
-const char us_syl_vowels[] = "a@AeEiIoOuU^WRc|xLN";
+char syl_vowels[] = "a@AeEiIoOuU^WRc|xLN";
 
-#ifdef OS_PALM
-const char * us_syl_cons[] =
-#else
-const char *const us_syl_cons[] =
-#endif
+char *syl_cons[] =
 {
 	"spl", "spr", "str", "skw", "skl", "skr",
 	" Sm", " SL",
@@ -199,7 +185,7 @@ const char *const us_syl_cons[] =
  *
  */
 
-void us_saysyllable (LPTTS_HANDLE_T phTTS)
+void saysyllable (LPTTS_HANDLE_T phTTS)
 {
 
 	int i, j, k;   /* MVP int m; was unreferenced varaible */
@@ -208,7 +194,7 @@ void us_saysyllable (LPTTS_HANDLE_T phTTS)
 	short temp_user_durs[NPHON_MAX + SAFETY + 2];
 	short temp_user_f0[NPHON_MAX + SAFETY + 2];
 
-	//PKSD_T pKsd_t = phTTS->pKernelShareData;
+	PKSD_T pKsd_t = phTTS->pKernelShareData;
 	PDPH_T pDph_t = phTTS->pPHThreadData;
 
 	/* 
@@ -223,25 +209,19 @@ void us_saysyllable (LPTTS_HANDLE_T phTTS)
 	}
 
 	old_tot = pDph_t->nsymbtot;
-	pDph_t->nsymbtot=1;
 	last = 0;
 	while (last <= old_tot)
 	{
 		pDph_t->phone_struct[0] = WBOUND;
 		last += 1;
-		for (j = 0; (temp_symbols[j + last] != WBOUND) && 
-			(temp_symbols[j + last] != COMMA) && 
-			(temp_symbols[j + last] != PERIOD) && 
-			(temp_symbols[j + last] != EXCLAIM) && 
-			(temp_symbols[j + last] != QUEST) && 
-			(j + last < old_tot) && (j < 256); j++)
+		for (j = 0; (temp_symbols[j + last] != WBOUND) && (j + last < old_tot) && (j < 256); j++)
 			pDph_t->phone_struct[j + 1] = temp_symbols[j + last];
 		pDph_t->phone_struct[j + 1] = 0;
 		/* 
 		 *  syllabify it, and return the length of syllable_struct ...
 		 */
 		k = ph_syllab (pDph_t, j);
-		pDph_t->syllable_struct[k] = WBOUND;
+		pDph_t->syllable_struct[k] = 0;
 		/* 
 		 *  now, after the comma, start breaking the word up ....
 		 */
@@ -251,7 +231,7 @@ void us_saysyllable (LPTTS_HANDLE_T phTTS)
 			/* 
 			 *  count up the sounded phones ...
 			 */
-			if (us_ascky_check[temp_symbols[last]])
+			if (ascky_check[temp_symbols[last]])
 				pDph_t->nphone++;
 			if (pDph_t->syllable_struct[k] == SBOUND)
 				speak_syllable (phTTS);

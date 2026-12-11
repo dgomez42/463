@@ -1,10 +1,13 @@
 extern	int main(int argc,char **argv );
 extern	int load_scan(int argc,char **argv );
 extern	int load_exe(struct _iobuf *fexe,unsigned long load_addr,char *read_buff,struct dos_reloc *fixups);
-
+#ifdef NWSNOAA
+extern	int load_dic(struct _iobuf *fdic,char *read_buff,char *name,int kind);
+extern	int set_dic(long addr,long ents,int kind);
+#else
 extern	int load_dic(struct _iobuf *fdic,char *read_buff,char *name,int kind,int lang);
 extern	int set_dic(long addr,long ents,int kind,int lang);
-
+#endif
 extern	int load_mem(long addr,char __far *buff,int size);
 extern	int start_exe(unsigned int cs,unsigned int ip);
 extern	unsigned long get_mem(unsigned int size);

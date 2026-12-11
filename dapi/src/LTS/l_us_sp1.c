@@ -28,20 +28,12 @@
  * Rev	Who		Date			Description                    
  * ---	-----	-----------		---------------------------------------
  * 001	DR	07/21/1997		Should not have #ifdef ENGLISH_US removed it      
- * 002	MGS	04/11/2002		ARM7 port
  * 
  */
 
 
-#include "ls_def.h"
-
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif                   
-extern const unsigned char spell_it[26][26];
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif  
+                 
+extern unsigned char spell_it[26][26];
 
 
 /*

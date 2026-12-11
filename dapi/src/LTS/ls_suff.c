@@ -1,9 +1,7 @@
 /*
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                             
- *	  Copyright © 2002 Fonix Corporation. All rights reserved.
- *	  Copyright © 2000, 2001 Force Computers Inc. A Solectron Company. All rights reserved.
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
  *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
@@ -11,11 +9,11 @@
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
- *    authorized sublicensor.
+ *    only pursuant to a valid written license from Digital or an        
+ *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
  *    File Name:    ls_suff.c
@@ -51,38 +49,25 @@
  * 015  MFG		05/19/1998		excluded dbglog logging when build 16-bit code (MSDOS)	 
  * 016  GL		09/29/1998		clean up the formclass display in non-MSDOS section	 
  * 017  ETT		10/05/1998      Added Linux code.
- * 018	MGS		04/13/2000		Changes for integrated phoneme set 
- * 019  NAL     06/12/2000      cast params (warning removal)
- * 020	MGS		10/05/2000		Redhat 6.2 and linux warning removal
- * 021 	CAB		10/16/00		Added copyright info
- * 022	MGS		05/09/2001		Some VxWorks porting BATS#972
- * 023  CAB		05/14/2001		Updated copyright
- * 024	MFG		05/29/2001		Included dectalkf.h
- * 025	MGS		02/26/2002		new LTS parsing
- * 026	MGS		04/11/2002		ARM7 port
- * 027	CAB		08/08/2002		Added copyright info
- * 028	CAB		08/15/2002		Changed ls_dict_find_word parameter to int
- * 029	MGS		08/28/2002		Fixed double speaking of user dictionary words
- * 030	CAB		08/28/2002		Removed warnings
+ *
  */
 
-#include "dectalkf.h"
 #include "ls_def.h"
 
 #if defined (ENGLISH) || defined (GERMAN)
 
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#if defined (__osf__) || defined (__linux__)
 #include "opthread.h"
 #endif
 	
 /* #define LSSUFFDEBUG */
 
 void ls_suff_append_pron(LPTTS_HANDLE_T phTTS,unsigned char __far *pb);
-extern const unsigned char suffix_table[];
+extern unsigned char suffix_table[];
 
 /* GL 04/21/1997  change this for OSF build */
-extern const U32 suffix_index[];
+extern U32 suffix_index[];
 
 /*
  *  tokens used in the parse table (must match the suffix dictionary
@@ -173,11 +158,7 @@ int ls_suff_suffix_find(LPTTS_HANDLE_T phTTS,unsigned char      __far *str_end,s
 		
 		if(which_dic && (*sp == SF_FC))
 		{
-#ifdef NEW_LTS
-			pLts_t->word_info[pLts_t->cur_word_index].form_class = stp->fc;
-#else
 			pLts_t->fc_struct[pLts_t->fc_index] = stp->fc;
-#endif
 			return(MISS);
 		}
 		/*
@@ -242,28 +223,24 @@ int ls_suff_suffix_find(LPTTS_HANDLE_T phTTS,unsigned char      __far *str_end,s
 									hit_tail = 3;
 							}
 #endif
-#ifdef NEW_LTS
-							pLts_t->word_info[pLts_t->cur_word_index].form_class = stp->fc;
-#else
 							pLts_t->fc_struct[pLts_t->fc_index] = stp->fc;
-#endif
 							/* GL 11/05/1997 BATS#510 */
 							if(pKsd_t->udic_entries[pKsd_t->lang_curr] != 0)
 							{
 								/* GL 06/19/1997  add one more argument */
 #ifdef GERMAN
-								stat=ls_dict_ufind_word(phTTS,0, (short)(hit_tail & hit_suff));		//NAL Warning
+								stat=ls_dict_ufind_word(phTTS,0,(hit_tail & hit_suff));
 #else
-								stat=ls_dict_ufind_word(phTTS,0,(short)pLts_t->first_pass);	//CAB Warning
+								stat=ls_dict_ufind_word(phTTS,0);
 #endif
 							}
 
 							if(DICT_ENTRY !=0 && stat != HIT)
 							{
 #ifdef GERMAN
-								stat = ls_dict_find_word(phTTS, (hit_tail & hit_suff));
+								stat = ls_dict_find_word(phTTS,(hit_tail & hit_suff));
 #else
-								stat = ls_dict_find_word(phTTS, pLts_t->first_pass);
+								stat = ls_dict_find_word(phTTS);
 #endif
 							}
 						}
@@ -272,24 +249,22 @@ int ls_suff_suffix_find(LPTTS_HANDLE_T phTTS,unsigned char      __far *str_end,s
 							/* debug switch */
 							if (DT_DBG(LTS_DBG,0x004))
 							{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
                            	if(pKsd_t->dbglog)
-							fprintf((FILE *)pKsd_t->dbglog,"\nHITS(%s)",pLts_t->comp_str); /*mfg 04/24/98 added debug log support*/
+							fprintf(pKsd_t->dbglog,"\nHITS(%s)",pLts_t->comp_str); /*mfg 04/24/98 added debug log support*/
 #endif
 							printf("\nHITS(%s)",pLts_t->comp_str);
-#endif
 							}
 #ifdef GERMAN
 							/* GL 04/28/98, send "g" for -en, -er, -es, -e */
 							if ((hit_tail & hit_suff) != 0 && hit_tail == 1)
 							{
-								ls_util_send_phone(phTTS,GR_G);
+								ls_util_send_phone(phTTS,G);
 							}
 							/* GL 04/28/98, send "v" for -en, -er, -es, -e */
 							if ((hit_tail & hit_suff) != 0 && hit_tail == 3)
 							{
-								ls_util_send_phone(phTTS,GR_V);
+								ls_util_send_phone(phTTS,V);
 							}
 #endif
 							ls_suff_append_pron(phTTS,sp);
@@ -297,16 +272,9 @@ int ls_suff_suffix_find(LPTTS_HANDLE_T phTTS,unsigned char      __far *str_end,s
 						}
 						else 
 						{
-#ifdef NEW_LTS
-							if (pLts_t->first_pass)
-							{
-								pLts_t->word_info[pLts_t->cur_word_index].form_class = 0;
-							}
-#else
 							pLts_t->fc_struct[pLts_t->fc_index] = 0;
-#endif
 						}
-						for(i=0;(pLts_t->comp_str[i] = save_str[i]);i++);
+						for(i=0;pLts_t->comp_str[i] = save_str[i];i++);
 					} /* if(*sp++ == SF_REPLACE_WITH) */
 					bp = sbp;
 				} /* if(*sp++ == SF_REPLACE) */
@@ -350,11 +318,8 @@ void ls_suff_append_pron(LPTTS_HANDLE_T phTTS,unsigned char __far *pb)
 			temp = *pb++ & pfeat[pLts_t->lphone];
 			if(temp == *pb++)
 			{
-				if (pLts_t->first_pass==0)
-				{
-					while(*pb != SF_PHONES_END)
-						ls_util_send_phone(phTTS,*pb++);
-				}
+				while(*pb != SF_PHONES_END)
+					ls_util_send_phone(phTTS,*pb++);
 				break;
 			}
 		}
@@ -362,7 +327,6 @@ void ls_suff_append_pron(LPTTS_HANDLE_T phTTS,unsigned char __far *pb)
 }
 #endif /* if deifned (ENGLISH) || defined (GERMAN) */
 
-#ifndef ARM7
 char *form_class_strings[] = {
 	"adj",
 	"adv",
@@ -397,7 +361,6 @@ char *form_class_strings[] = {
 	"cont",
 	"homo",
 };
-#endif
 /*
  *      Function Name:  
  *              ls_suff_printf_fc
@@ -449,21 +412,22 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 #ifdef WIN32
 #include <windows.h>
 #include <mmsystem.h>
+#include "tts.h"
 #endif
 
-#if defined (__osf__) 
+#if defined (__osf__) || defined (__linux__)
 /* GL 04/21/1997  change this as the latest OSF code */
+/*#include "dtmmedefs.h"*/
+#ifndef __linux__
 #include <mmsystem.h>
 #endif
-
 #include "tts.h"
+#endif
+
 /*LPTTS_HANDLE_T TextToSpeechGetHandle(void);*/
 
-
-#ifndef ARM7
 #ifndef LDS_BUILD
 void TextToSpeechErrorHandler( LPTTS_HANDLE_T, UINT, MMRESULT );
-#endif
 #endif
 
 /*
@@ -480,7 +444,6 @@ void TextToSpeechErrorHandler( LPTTS_HANDLE_T, UINT, MMRESULT );
  */
 void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 {
-#ifndef ARM7
   int i,j;
   S32 fc_mask;
   PLTS_T  pLts_t;
@@ -489,16 +452,12 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
   pLts_t = phTTS->pLTSThreadData;
 
   /* GL 09/29/98  don't display while there is no data */
-#ifdef NEW_LTS
-  if (pLts_t->cur_word_index == 0) return;
-#else
   if (pLts_t->fc_index == 0) return;
-#endif
 
 #ifdef WIN32
   EnterCriticalSection( phTTS->pcsLogFile );
 #endif
-#if defined _UNIX_LIKE_
+#if defined (__osf__) || defined (__linux__)
   /* GL 04/21/1997  change this as the latest OSF code */
   /* ToggleLogfileMutex( MUTEX_RESERVE ); */
   OP_LockMutex( phTTS->pcsLogFile );
@@ -507,7 +466,7 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
   
 #ifndef MSDOS
   if (pKsd_t->dbglog)	/*mfg 04/28/98 added debug support*/
-		fprintf((FILE *)pKsd_t->dbglog,"\n[:form ");
+		fprintf(pKsd_t->dbglog,"\n[:form ");
 #endif
 
 #ifdef PRINTFDEBUG
@@ -524,34 +483,22 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 #endif
 	}
   }
-#ifdef NEW_LTS
-  for( j = 1; j <= pLts_t->cur_word_index; j++ )
-#else
   for( j = 1; j <= pLts_t->fc_index; j++ )
-#endif
   {
-#ifdef NEW_LTS
-	  if( pLts_t->word_info[j].form_class )
-#else
-	  if( pLts_t->fc_struct[j] )
-#endif
+    if( pLts_t->fc_struct[j] )
     {
       fc_mask = 1;
 
       for( i = 0; i < 32; i++ )
       {
-#ifdef NEW_LTS
-		if( pLts_t->word_info[j].form_class & fc_mask )
-#else
 		if( pLts_t->fc_struct[j] & fc_mask )
-#endif
 		{
 #ifdef PRINTFDEBUG
 			printf("%s fc ",form_class_strings[i] );
 #endif
 #ifndef MSDOS
 			if (pKsd_t->dbglog)	/*mfg 04/28/98 added debug support*/
-				fprintf((FILE *)pKsd_t->dbglog," %s fc ",form_class_strings[i] );
+				fprintf(pKsd_t->dbglog," %s fc ",form_class_strings[i] );
 #endif
 
 			if (pKsd_t->logflag & LOG_FORM_TYPES)
@@ -576,7 +523,7 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 #endif
 #ifndef MSDOS
 	  if (pKsd_t->dbglog)	/*mfg 04/28/98 added debug support*/
-		fprintf((FILE *)pKsd_t->dbglog,"\n  %d : unknown. \n",j);
+		fprintf(pKsd_t->dbglog,"\n  %d : unknown. \n",j);
 #endif
 	  if (pKsd_t->logflag & LOG_FORM_TYPES)
 	  {
@@ -590,18 +537,14 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 		}
 	  }
     }
-#ifdef NEW_LTS
-	if (j < pLts_t->cur_word_index)
-#else
 	if (j < pLts_t->fc_index)
-#endif
 	{
 #ifdef PRINTFDEBUG
 		printf("/ ");
 #endif
 #ifndef MSDOS
 		if (pKsd_t->dbglog)	/*mfg 04/28/98 added debug support*/
-			fprintf((FILE *)pKsd_t->dbglog,"/ ");
+			fprintf(pKsd_t->dbglog,"/ ");
 #endif
 	}
 
@@ -612,7 +555,7 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 #endif
 #ifndef MSDOS
 	if (pKsd_t->dbglog)	/*mfg 04/28/98 added debug support*/
-		fprintf((FILE *)pKsd_t->dbglog,"]\n");
+		fprintf(pKsd_t->dbglog,"]\n");
 #endif
 
   if (pKsd_t->logflag & LOG_FORM_TYPES)
@@ -630,13 +573,11 @@ void ls_suff_print_fc(LPTTS_HANDLE_T phTTS)
 #ifdef WIN32
   LeaveCriticalSection( phTTS->pcsLogFile );
 #endif
-#if defined _UNIX_LIKE_
+#if defined (__osf__) || defined (__linux__)
   /* GL 04/21/1997  change this as the latest OSF code */
   /*ToggleLogfileMutex( MUTEX_RELEASE );*/
   OP_UnlockMutex( phTTS->pcsLogFile );
 #endif
-
-#endif // ARM7
 
 }
 #endif          

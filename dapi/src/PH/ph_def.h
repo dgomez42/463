@@ -1,20 +1,19 @@
 /* 
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                              
- *    Copyright © 2000, 2001 Force Computers, Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996. All rights reserved.        
- *                                                                     
+ *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
- *    authorized sublicensor.                                           
+ *    only pursuant to a valid written license from Digital or an        
+ *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
  *    File Name:    ph_def.h
@@ -34,15 +33,12 @@
  *  004	GL		04/21/1997		BATS#357  Add the code for __osf__ build 
  *  005	GL		04/21/1997		BATS#360  remove spaces before "#define" or "#if" 
  *  006	GL		05/04/1998		support dt_abort macro
- *  007 ETT		10/05/1998		Added Linux code.
- *  008	CAB		10/18/2000		Fixed copyright info.
- *  009	MGS		05/09/2001		Some VxWorks porting BATS#972
- *  010 CAB		05/14/2001		Updated copyright
- *  011	MGS		06/19/2001		Solaris Port BATS#972
+ *  007 ETT		10/05/1998      Added Linux code.
  */
 
 #ifndef PHDEFH
 #define PHDEFH
+
 #ifdef WIN32
 #include <stdio.h>
 #include <windows.h>
@@ -53,22 +49,22 @@
 #include "ph_defs.h"
 #include "dt_abort.h"
 
+/* GL 04/21/1997  change this for OSF build */
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
 #include "tts.h"
+#endif
 
 #include "ph_data.h"				   /* MVP : New header file ,defines  instance specific data structure for PH thread */
 #include "ph_prot.h"
 
-#if defined ARM7 && !defined OS_PALM && !defined NO_PRINTF
-#define printf error_func_printf
-#define WINprintf error_func_WINprintf
-#endif
-
 /* GL 04/21/1997  add this for OSF build */
 #ifdef PRINTFDEBUG
 
-#if defined WIN32 && !defined UNDER_CE
+#ifdef WIN32
 #define printf WINprintf
-#else
+#endif
+
+#if defined (MSDOS) || defined (__osf__) || defined (__linux__)
 #define WINprintf printf
 #endif /* defined (MSDOS) || defined (__osf__) || defined (__linux__) */
 

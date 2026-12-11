@@ -28,11 +28,8 @@
  *	002	KSB	Added new error messages	04-JAN-97
  */
 
-#ifdef OS_PALM
-const unsigned char * usa_error[] = {
-#else
-const unsigned char _far *const usa_error[] = {
-#endif
+
+unsigned char _far *usa_error[] = {
 	"Command error in command parser",
 	"Command error in string value",
 	"Command error in numeric value",

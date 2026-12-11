@@ -151,8 +151,8 @@ typedef struct PPARSE_struc     {
 #define UPPITY_URSULA           6
 #define ROUGH_RITA              7
 #define WHISPERY_WILLY          8
-#define CRAFTY_CHRIS            9
-#define VARIABLE_VAL            10
+#define VARIABLE_VAL            9
+
 
 /*
  *  pipe connection codes ...   supports up to 32 languages

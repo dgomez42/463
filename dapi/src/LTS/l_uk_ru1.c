@@ -1,9 +1,7 @@
 /*
  ***********************************************************************
  *                                                                      
- *                           Copyright ©
- *    Copyright © 2002 Fonix Corporation. All rights reserved.
- *    Copyright © 2000-2001 Force Computer, Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
  *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
@@ -11,11 +9,11 @@
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
- *    authorized sublicensor.                                           
+ *    only pursuant to a valid written license from Digital or an        
+ *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
  *    File Name:	l_uk_ru1.c
@@ -29,55 +27,47 @@
  *                                                                             
  * Rev	Who		Date			Description                    
  * ---	-----	-----------		---------------------------------------
- * 001  GL      07/29/1996  	use ls_util_write_pipe() to replace write_pipe()
- * 002	GL		10/23/1996      remove unused index mark handling code.
- * 003  GL		11/01/1996		use ls_fold[] to handle multi-national characters
+ * 01   GL      07/29/1996  	use ls_util_write_pipe() to replace write_pipe()
+ * 02	GL		10/23/1996      remove unused index mark handling code.
+ * 03   GL		11/01/1996		use ls_fold[] to handle multi-national characters
  *								need to remove this change once we have the rule to
  *                              handle these characters in rule file. 
- * 004	GL		04/21/1997		BATS#360  remove spaces before "#define" or "#if" 
- * 005	NS		05/02/1997		Removed form-feed characters.  Needed for stripper to work properly.
- * 006	DR/GL	07/21/1997		Copied from l_us_ru1.c
- * 007  GL      09/24/1997      BATS#470  Add LDS debug switch 
+ * 04	GL		04/21/1997		BATS#360  remove spaces before "#define" or "#if" 
+ * 05	NS		05/02/1997		Removed form-feed characters.  Needed for stripper to work properly.
+ * 06	DR/GL	07/21/1997		Copied from l_us_ru1.c
+ * 07   GL      09/24/1997      BATS#470  Add LDS debug switch 
  *                              also remove the duplicated rule table definition
- * 008	MGS		04/13/2000		Changes for integrated phoneme set 
- * 009 	CAB		10/18/2000		Changed copyright info
- * 010	MGS		03/09/2001		Fixed inserting of + in a rule
- * 011	CAB		03/16/2001		Updated copyright info.
- * 012	CAB		05/22/2002		Updated copyright info
  */
-
-#include "ls_def.h"
-#include "ls_rule.h"
- 
-int ls_rule_show_phone(PHONE*, PHONE*, char*); // NAL warning removal
-
-
-/* ******************************************************************
- *	Function Name: ls_rule_lts()
+/*
+ *	Function Name:
+ *		ls_rule_lts	
  *
- *	Description:	This is the main driving routine
- * 					for Tony's letter to sound. It is called
- * 					by "ls1d.c" with two pointers; these bracket the
- * 					text to be spoken. This routine makes a private copy
- * 					of the text, with the ASCII characters converted to
- * 					G-codes and the index lists. The index lists are
- * 					kept in normal order. A private array is
- * 					used, so that the caller does not have to deal
- * 					with the fact that the word might expand, and walk
- * 					over the right punctuation.
+ *	Description:      
+ * 	This is the main driving routine
+ * 	for Tony's letter to sound. It is called
+ * 	by "ls1d.c" with two pointers; these bracket the
+ * 	text to be spoken. This routine makes a private copy
+ * 	of the text, with the ASCII characters converted to
+ * 	G-codes and the index lists. The index lists are
+ * 	kept in normal order. A private array is
+ * 	used, so that the caller does not have to deal
+ * 	with the fact that the word might expand, and walk
+ * 	over the right punctuation.
  *
- *	Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *				LETTER *lp2 			The left bounding ppinter to the word
- *				LETTER *lp1				The right boundiong pointer to the word
- *				int def_lang
- *				int sel_lang
+ *	Arguments:            
+ *	LPTTS_HANDLE_T phTTS
+ *	LETTER *lp2 	The left bounding ppinter to the word
+ *	LETTER *lp1	The right boundiong pointer to the word
+ *	int def_lang
+ *	int sel_lang
  *
- *	Return Value: void
+ *	Return Value:
+ *		None
  *
  *	Comments:
  *
- * *****************************************************************/
-void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, int sel_lang)
+ */
+void ls_rule_lts(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp,int def_lang, int sel_lang)
 {
 	 GRAPH  *gp1;
 	 GRAPH  *gp2;
@@ -104,28 +94,44 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
 		gp2 = gp1;
 		if (lch>='a' && lch<='z')
 		 {
-			if (ls_rule_add_graph(pLts_t,gp1, lch-'a'+GA,0) != FALSE)
+			if (ls_rule_add_graph(pLts_t,gp1, lch-'a'+GA) != FALSE)
 				++gp1;
 		} 
 		else 
 		{
 			if (lch == '\'') 
 			{
-				if (ls_rule_add_graph(pLts_t,gp1, GQUOTE,0) != FALSE)
+				if (ls_rule_add_graph(pLts_t,gp1, GQUOTE) != FALSE)
 					++gp1;
 			}
 		}
 /*		tgp1 = &graph[0]; */	/* unused */
 
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+		pp1 = llp->l_ip;		/* Append index list	*/
+		if (pp1 != NULL) 
+		{
+			pp2 = gp2->g_ip;
+			if (pp2 == NULL)
+				gp2->g_ip = pp1;
+			else 
+			{
+				while (pp2->p_ip != NULL)
+					pp2 = pp2->p_ip;
+				pp2->p_ip = pp1;
+			}
+		}
+#endif
 		++llp;
 	}
 
 	gp1->g_graph = GEOS;					/* End mark		*/
 	gp1->g_feats = feats[GEOS];
-//	gp1->g_ip    = NULL;
+	gp1->g_ip    = NULL;
 	pLts_t->phead.p_fp = &(pLts_t->phead);	/* Empty list		*/
 	pLts_t->phead.p_bp = &(pLts_t->phead);
-//	pLts_t->phead.p_ip = NULL;				/* No index chain	*/
+	pLts_t->phead.p_ip = NULL;				/* No index chain	*/
 	ssflag = FALSE;
 	while (gp1 != &(pLts_t->graph[0]))
 	{
@@ -143,6 +149,17 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
 		while (gp1 != gp2) 
 		{
 			--gp1;
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+			if ((pp2=gp1->g_ip) != NULL) 
+			{
+				pp3 = pp2;
+				while (pp3->p_ip != NULL)
+					pp3 = pp3->p_ip;
+				pp3->p_ip = pp1;
+				pp1 = pp2;
+			}
+#endif
 		}
 		if (pLts_t->rpart != 0) 
 		{
@@ -151,12 +168,12 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
 				while ((g=btabb(pLts_t->rpart++)) != GEOS) 
 				{
 					if (gp1 < &(pLts_t->graph[NGWORD-1])
-					&& ls_rule_add_graph(pLts_t,gp1, g,1) != FALSE)
+					&& ls_rule_add_graph(pLts_t,gp1, g) != FALSE)
 						++gp1;
 				}
-				//gp1->g_graph = GEOS;
-				//gp1->g_feats = feats[GEOS];
-				//gp1->g_ip    = NULL;
+				gp1->g_graph = GEOS;
+				gp1->g_feats = feats[GEOS];
+				gp1->g_ip    = NULL;
 			} 
 			else
 			{
@@ -225,6 +242,14 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
 						break;
 				} /* switch (g) */
 					
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+				if (pp1 != NULL) 
+				{
+					pLts_t->phead.p_fp->p_ip = pp1;
+					pp1 = NULL;
+				}
+#endif
 			}	/*	while ((g=btabb(pLts_t->rpart++)) != SIL)  */
 
 			if (rsflag != FALSE)
@@ -262,6 +287,18 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
 		 * "e" on the end of a word).
 		 */
 
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+		if (pp1 != NULL) 
+		{
+			pp2 = pLts_t->phead.p_fp;
+			pp3 = pp2->p_ip;
+			pp2->p_ip = pp1;
+			while (pp1->p_ip != NULL)
+				pp1 = pp1->p_ip;
+			pp1->p_ip = pp3;
+		}
+#endif
 	}	/*	while (gp1 != &pLts_t->graph[0]) */
 	ls_rule_show_phone(pLts_t->phead.p_fp, &pLts_t->phead, "lts");
 
@@ -299,7 +336,7 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
         while (pp3!=&pLts_t->phead && (pp3->p_flag&PFBOUND)==0)
         	pp3 = pp3->p_fp;
 
-        ls_adju_stress(phTTS,pp2, pp3, pstype,sel_lang);        /* Mark stress. */
+        ls_adju_stress(phTTS,pp2, pp3, pstype,0);        /* Mark stress. */
         ls_rule_show_phone(pp2, pp3, "stress");
 
         pstype = SSEC;
@@ -309,34 +346,39 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int def_lang, i
     ls_rule_show_phone(pLts_t->phead.p_fp, &pLts_t->phead, "allo2");
 
 }
-
-/* ******************************************************************
- *	Function Name:	ls_rule_lts_out()
+/*
+ *	Function Name:
+ *	ls_rule_lts_out
  *
- *	Description:	This is the output routine for the
- * 					letter to sound process. It is called after letter to
- * 					sound has processed its word, to write the generated phonemes
- * 					out to the synthesizer task. After a phoneme is written out,
- * 					any index marks in the index chain are written out. It is not
- * 					obvious why the "pLts_t->phead" can have an index chain. This happens
- * 					any time a block of grapemes, containing an index, in word
- * 					final position, generate no phonemes. All PHONE nodes are
- * 					returned to the free list via calls to "pfree".
- * 					This routine is not used on VMS.
+ *	Description:
+ * 	This is the output routine for the
+ * 	letter to sound process. It is called after letter to
+ * 	sound has processed its word, to write the generated phonemes
+ * 	out to the synthesizer task. After a phoneme is written out,
+ * 	any index marks in the index chain are written out. It is not
+ * 	obvious why the "pLts_t->phead" can have an index chain. This happens
+ * 	any time a block of grapemes, containing an index, in word
+ * 	final position, generate no phonemes. All PHONE nodes are
+ * 	returned to the free list via calls to "pfree".
+ * 	This routine is not used on VMS.
  *
- *	Arguments:		LPTTS_HANDLE_T phTTS	Text-to-speech handle
+ *	Arguments:            
+ *	LPTTS_HANDLE_T phTTS
  *
- *	Return Value:	void
+ *	Return Value: void
  *
  *	Comments:
  *
- * *****************************************************************/
+ */
+
 void ls_rule_lts_out(LPTTS_HANDLE_T phTTS)
 {
 #ifndef	LDS_BUILD
 	PHONE	*pp1;
 	PHONE	*pp2;
+	PHONE	*pp3;
 	int	s;
+	short		buf[3];
 	PLTS_T pLts_t;
 	PKSD_T pKsd_t;
 	
@@ -367,9 +409,37 @@ void ls_rule_lts_out(LPTTS_HANDLE_T phTTS)
 			s = SUN;
 		}
 		ls_util_send_phone(phTTS,pp1->p_sphone);
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+		pp2 = pp1->p_ip;
+		while (pp2 != NULL) 
+		{
+			buf[0] = (2<<PSNEXTRA) + pp2->p_itype;
+			buf[1] = pp2->p_value;
+			buf[2] = pp2->p_iret;
+			ls_util_write_pipe(pKsd_t,&buf[0], 3);
+			pp3 = pp2->p_ip;
+			ls_rule_phone_free(pLts_t,pp2);
+			pp2 = pp3;
+		}
+#endif
 		pp1 = pp1->p_fp;
 	}
 
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	pp1 = pLts_t->phead.p_ip;
+	while (pp1 != NULL) 
+	{
+		buf[0] = (2<<PSNEXTRA) + pp1->p_itype;
+		buf[1] = pp1->p_value;
+		buf[2] = pp1->p_iret;
+		ls_util_write_pipe(pKsd_t,&buf[0], 3);
+		pp2 = pp1->p_ip;
+		ls_rule_phone_free(pLts_t,pp1);
+		pp1 = pp2;
+	}
+#endif
 	pp1 = pLts_t->phead.p_fp;
 	while (pp1 != &pLts_t->phead) 
 	{
@@ -381,36 +451,39 @@ void ls_rule_lts_out(LPTTS_HANDLE_T phTTS)
 }
 
 
-/* ******************************************************************
+/*
  * NOTE:  This code was segregated from ls_adju_allo2(pLts_t).  TJV has determined
  * the it would be better to do geminate delete between syllabification
  * and stress analysis.
+ */
+/*
+ *	Function Name:
+ *	ls_rule_delete_geminate_pairs
  *
+ *	Description:
+ * 	Delete geminate
+ * 	pairs. There are some special pairs
+ * 	(like [l] and [L]) that get deleted even if
+ * 	there is a morpheme boundry between them. This
+ * 	rule may be backwards; all pairs may delete
+ * 	across the boundry except stops (mid-day).
+ * 	The header block has "p_sphone" set to "SIL",
+ * 	so the first phoneme works fine.
  *
- *	Function Name: ls_rule_delete_geminate_pairs()
- *
- *	Description:	Delete geminate
- * 					pairs. There are some special pairs
- * 					(like [l] and [L]) that get deleted even if
- * 					there is a morpheme boundry between them. This
- * 					rule may be backwards; all pairs may delete
- * 					across the boundry except stops (mid-day).
- * 					The header block has "p_sphone" set to "SIL",
- * 					so the first phoneme works fine.
- *
- *	Arguments:		PLTS_T 	pLts_t
+ *	Arguments:            
+ *		PLTS_T 	pLts_t
  *
  *	Return Value: void
  *	
  *
  *	Comments:
  *
- * *****************************************************************/
+ */
 void ls_rule_delete_geminate_pairs(PLTS_T pLts_t)
 {
-	 PHONE	*pp1;
-	 int	ph1;
-	 int	ph2;
+	register PHONE	*pp1;
+	register int	ph1;
+	register int	ph2;
 
 	pp1 = pLts_t->phead.p_fp;
 	while (pp1 != &pLts_t->phead) 
@@ -418,25 +491,25 @@ void ls_rule_delete_geminate_pairs(PLTS_T pLts_t)
 		ph1 = pp1->p_sphone;
 		ph2 = pp1->p_bp->p_sphone;
 		/* Delete [l][L] and [L][l], preserving the [L].	*/
-		if ((ph1==UK_LL && ph2==UK_EL) || (ph1==UK_EL && ph1==UK_LL)) 
+		if ((ph1==LL && ph2==EL) || (ph1==EL && ph1==LL)) 
 		{
-			ls_adju_delgemphone(pLts_t,pp1, UK_EL);
+			ls_adju_delgemphone(pLts_t,pp1, EL);
 			pp1 = pp1->p_fp;
 			continue;
 		}
 		/* Block these rules if cross morpheme mark.		*/
 		if ((pp1->p_flag&PFMORPH) == 0) {
 			/* Delete [t][T] and [T][t], preserve the [T]	*/
-			if ((ph1==UK_T && ph2==UK_TH) || (ph1==UK_TH && ph2==UK_T)) 
+			if ((ph1==T && ph2==TH) || (ph1==TH && ph2==T)) 
 			{
-				ls_adju_delgemphone(pLts_t,pp1, UK_TH);
+				ls_adju_delgemphone(pLts_t,pp1, TH);
 				pp1 = pp1->p_fp;
 				continue;
 			}
 			/* Delete [s][S] and [S][s], preserve the [S]	*/
-			if ((ph1==UK_S && ph2==UK_SH) || (ph1==UK_SH && ph2==UK_S)) 
+			if ((ph1==S && ph2==SH) || (ph1==SH && ph2==S)) 
 			{
-				ls_adju_delgemphone(pLts_t,pp1, UK_SH);
+				ls_adju_delgemphone(pLts_t,pp1, SH);
 				pp1 = pp1->p_fp;
 				continue;
 			}
@@ -453,41 +526,44 @@ void ls_rule_delete_geminate_pairs(PLTS_T pLts_t)
 	}
 }
 
-/* ******************************************************************
- *	Function Name: ls_rule_add_graph()
+
+/*
+ *	Function Name:
+ *	ls_rule_add_graph
  *
- *	Description:	This routine is called to add a grapheme
- * 					to the graph array. There are two major cases.
- * 					Normally the new grapheme gets jammed into the slot
- * 					pointed to by "gp"; in this case the routine returns
- * 					TRUE, indicating that the caller should move its
- * 					cursor one grapheme to the right. However, if the new
- * 					grapheme is a vowel, and the two graphemes to the left
- * 					are "gu" or "qu", then the "gu" or "qu" are merged
- * 					into a new consonant graphme, and the new grapheme is
- * 					stored overtop of where the "u" used to be. The routine
- * 					returns FALSE in this case, to tell the caller that
- * 					the cursor does not move. Any index marks attached to
- * 					the "u" have to be appended to the index marks on
- * 					the "g". You are not expected to understand all
- * 					of this.
+ *	Description:
+ * 	This routine is called to add a grapheme
+ * 	to the graph array. There are two major cases.
+ * 	Normally the new grapheme gets jammed into the slot
+ * 	pointed to by "gp"; in this case the routine returns
+ * 	TRUE, indicating that the caller should move its
+ * 	cursor one grapheme to the right. However, if the new
+ * 	grapheme is a vowel, and the two graphemes to the left
+ * 	are "gu" or "qu", then the "gu" or "qu" are merged
+ * 	into a new consonant graphme, and the new grapheme is
+ * 	stored overtop of where the "u" used to be. The routine
+ * 	returns FALSE in this case, to tell the caller that
+ * 	the cursor does not move. Any index marks attached to
+ * 	the "u" have to be appended to the index marks on
+ * 	the "g". You are not expected to understand all
+ * 	of this.
  *
- *	Arguments:      PLTS_T 	pLts_t
- *					GRAPH *gp
- *					int g
+ *	Arguments:            
+ *	PLTS_T 	pLts_t
+ *	GRAPH *gp
+ *	int g
  *
  *	Return Value: int
  *
  *	Comments:
  *
- * *****************************************************************/
-int ls_rule_add_graph(PLTS_T pLts_t,GRAPH *gp, int g, int insert)
+ */                             
+ 
+int ls_rule_add_graph(PLTS_T pLts_t,GRAPH *gp, int g)
 {
 	int	g1;
+	PHONE	far *pp;
 	int	value;
-	struct GRAPH_struct *ep1;
-	struct GRAPH_struct *ep2;
-	struct GRAPH_struct *ep3;
 
 	if (ls_util_is_vowel(g) != FALSE	/* If a vowel			*/
 	&& gp > &pLts_t->graph[1]			/* and 2 graphs to left	*/
@@ -500,41 +576,28 @@ int ls_rule_add_graph(PLTS_T pLts_t,GRAPH *gp, int g, int insert)
 			(gp-1)->g_graph = GGU;
 		else
 			(gp-1)->g_graph = GQU;
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+		if (gp->g_ip != NULL) 
+		{
+			if ((pp=(gp-1)->g_ip) == NULL)
+				(gp-1)->g_ip = gp->g_ip;
+			else 
+			{
+				while (pp->p_ip != NULL)
+					pp = pp->p_ip;
+				pp->p_ip = gp->g_ip;
+			}
+		}
+#endif
 		value = FALSE;
 	}
 	else
 	{
 		value = TRUE;
 	}
-
-	ep1=gp;
-	ep2=gp;
-
-	if (insert)
-	{
-		while (ep1->g_graph!=GEOS)
-		{
-			ep1++;
-		}
-		while (ep1!=ep2)
-		{
-			ep3=ep1+1;
-			if (ep3<=&(pLts_t->graph[NGWORD-1]))
-			{
-			ep3->g_graph=ep1->g_graph;
-			ep3->g_feats=ep1->g_feats;
-			}
-//			ep3->g_ip=ep1->g_ip;
-			ep1--;
-		}
-		ep3=ep1+1;
-		ep3->g_graph=ep1->g_graph;
-		ep3->g_feats=ep1->g_feats;
-//		ep3->g_ip=ep1->g_ip;
-	}
-
 	gp->g_graph = g;
-//	gp->g_ip = NULL;
+	gp->g_ip = NULL;
 	/*
 	 * Gather graphemic features.
 	 * Most come from the feature table.
@@ -585,42 +648,40 @@ int ls_rule_add_graph(PLTS_T pLts_t,GRAPH *gp, int g, int insert)
 }
 
                                
-/* ******************************************************************
- *	Function Name: ls_rule_rule_match()
+/*
+ *	Function Name:
+ *	ls_rule_rule_match
  *
- *	Description:	Look for a rule that matches
- * 					the largest block of characters to the
- * 					left of (no including) the grapheme pointed
- * 					to by "gp1". This always succeeds, although the
- * 					default is just "eat a byte". The offset in the
- * 					"lsbtab" array of the replacement part (or 0)
- * 					is stored in the external "pLts_t->rpart" as a side
- * 					effect.
+ *	Description:
+ *	Look for a rule that matches
+ * 	the largest block of characters to the
+ * 	left of (no including) the grapheme pointed
+ * 	to by "gp1". This always succeeds, although the
+ * 	default is just "eat a byte". The offset in the
+ * 	"lsbtab" array of the replacement part (or 0)
+ * 	is stored in the external "pLts_t->rpart" as a side
+ * 	effect.
  *
- *	Arguments:		LPTTS_HANDLE_T	Text-to-speech handle
- *					PLTS_T 	pLts_t
- * 					GRAPH	*gp1
- *					int def_lang
+ *	Arguments:            
+ *	PLTS_T 	pLts_t
+ * 	GRAPH	*gp1
+ *	int def_lang
  *	int sel_lang
  *
- *	Return Value: GRAPH*
+ *	Return Value: GRAPH *
  *
  *	Comments:
  *
- * *****************************************************************/
-GRAPH* ls_rule_rule_match(LPTTS_HANDLE_T phTTS, GRAPH *gp1, int def_lang, int sel_lang)
+ */
+GRAPH *ls_rule_rule_match(LPTTS_HANDLE_T phTTS,GRAPH *gp1,int def_lang,int sel_lang)
 {
 	unsigned int	rulep;
 	unsigned int	xrule;
 	GRAPH	*gp2;
 	unsigned int	nrule;
 	unsigned int	g;
-
-#ifdef ACNA // NAL warning removal
-  	 int	lang;
-	 int	specific;
-#endif
-
+  	register int	lang;
+	register int	specific;
 	PLTS_T pLts_t;
 	PKSD_T pKsd_t;
 	pLts_t=phTTS->pLTSThreadData;
@@ -722,28 +783,31 @@ GRAPH* ls_rule_rule_match(LPTTS_HANDLE_T phTTS, GRAPH *gp1, int def_lang, int se
 	return (gp1);
 }
 
-/* ******************************************************************
- *	Function Name: ls_rule_env_match()
+/*
+ *	Function Name:
+ *	ls_rule_env_match
  *
- *	Description:	Match the nasty strings
- *					used for environments. The "ep1" is
- * 					the "lsbtab" offset of a precompiled rule.
- * 					The "gp" points to the left (or right) grapheme
- * 					of the already matched block. The "d" is FORW (L-to-R)
- * 					or BACK (R-to-L). Return the updated GRAPH pointer,
- * 					or NULL if the match fails.
+ *	Description:
+ * 	Match the nasty strings
+ *	used for environments. The "ep1" is
+ * 	the "lsbtab" offset of a precompiled rule.
+ * 	The "gp" points to the left (or right) grapheme
+ * 	of the already matched block. The "d" is FORW (L-to-R)
+ * 	or BACK (R-to-L). Return the updated GRAPH pointer,
+ * 	or NULL if the match fails.
  *
- *	Arguments:		PLTS_T 	pLts_t
- * 					signed int	ep1
- * 					GRAPH	*gp
- * 					int	d
+ *	Arguments:            
+ *		PLTS_T 	pLts_t
+ * 		signed int	ep1
+ * 		GRAPH	*gp
+ * 		int	d
  *
  *	Return Value:
  *
  *	Comments:
  *
- * *****************************************************************/
-GRAPH* ls_rule_env_match(PLTS_T pLts_t, signed int ep1, GRAPH *gp, int d)
+ */
+GRAPH	*ls_rule_env_match(PLTS_T pLts_t,signed int ep1, GRAPH *gp, int d)
 {
 	unsigned int	ep2;
 	unsigned int	type;
@@ -882,3 +946,4 @@ GRAPH* ls_rule_env_match(PLTS_T pLts_t, signed int ep1, GRAPH *gp, int d)
 
 	return (gp);
 }
+

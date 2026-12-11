@@ -1,10 +1,7 @@
 /*
  ***********************************************************************
  *          
- *                           Copyright ©
- *    Copyright © 2002 Fonix Corporation. All rights reserved.
- *    Copyright © 2000-2001 Force Computers, Inc., a Solectron company. All rights reserved.
- *    © SMART Modular Technologies 1999, 2000. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -13,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -163,59 +160,16 @@
  * 74   ETT		10/05/1998  Added Linux code.
  * 75	GL		10/06/1998  Handle Spanish number abbreviation like German 
  * 76	GL.Juan	11/16/1998	BATS#721 to fix/support $5 and $5 millones
- * 77   EAB		01/11/2000  	//eab 1/1199 Modify the stress to a secondary stress which is more appropriate.
- * 78   MFG		03/10/2000  #ifdef out the printf "hit it" for debug only
- * 79   MFG     03/21/2000  comment out ls_task_dictionary_search 2nd iteration for now breaks in Windows CE 
- * 80	MGS		04/13/2000	Changes for integrated phoneme set 
- * 81	NAL		06/12/2000	Warning removal
- * 82	MGS		07/14/2000	indexing fix found by sapi 5 work
- * 83	CHJ		07/20/2000	French added
- * 84	CAB		09/21/2000	Fixed copyright info
- * 85	MGS		09/21/2000	Fixed Whitespace before #ifdefs and friends 
- * 86	MGS		10/05/2000	Redhat 6.2 and linux warning removal
- * 87	MGS		12/13/2000	Added code to change ae oe ue to umlated in german
- * 88	MGS		12/18/2000	add for german ae oe ue processing to umlated vowels after dic search
- * 89	MGS		12/28/2000	Removed l_ip from LETTER structure
- * 90	MGS		01/04/2001	Made the german vowels thing recognize case of the first letter
- * 91	MGS		01/12/2001	Removed some duplicated French code
- * 92	CAB		01/15/2001	Merged Michel Divay changes to French
- * 93	CAB		01/22/2001	Changed Done to done to fix compile error
- * 94	MGS		02/12/2001	Removed first words lookup from french
- * 95	EAB		3/8/2001 	Added fix for german neue problem
- * 96   EAB		3/15/01 	Chnage to make French compile
- * 97	CAB		03/21/2001	Added changes by michel
- * 98	MGS		03/29/2001	Fixed ls_rule_lts for french
- * 99	MGS		05/09/2001	Some VxWorks porting BATS#972
- * 100 	CAB		05/14/2001 	Fixed copyright
- * 101	MGS		06/19/2001	Enhanced(?) debug window
- * 102	MGS		02/26/2002	Another indexing fix
- * 103	MGS		02/26/2002	new LTs parsing
- * 105	MGS		04/03/2002	Single threaded lts
- * 106	MGS		04/11/2002	ARM7 port
- * 107	CAB		04/25/2002	Removed warnings by typecast
- *							Added missing }
- *							Moved apres_tiret,premiere,premier,francs,categ to ls_cons.h
- * 108	MGS		08/19/2002	LTS Parsing debugging output.
- * 109	MFG		03/11/2003	added added the windows CE version of _stricmp for UNDER_CE builds
- * 110	MGS		07/27/2004	Fixed phone numbers dropping the last digit
- * 111	MGS		11/22/2004	Fix for CNN in spanish, merging error
- *
- */
+*/
  
 #include "ls_def.h"   
 #include "ls_prot.h"
-#ifdef SINGLE_THREADED
-#include "cm_def.h"
-#endif
-
-#define DbgLs1 0
-
-void ls_task_parse_sentence(LPTTS_HANDLE_T phTTS);
-
 
 /* protos */
 extern PHONE * ls_rule_phone_alloc(PLTS_T pLts_t);
-extern void ls_suff_print_fc(LPTTS_HANDLE_T phTTS);
+extern void ls_suff_print_fc ();
+
+
 /*#define LS1DEBUG 1*/
 
 /*#define DUMP_WORD*/
@@ -225,13 +179,6 @@ extern void ls_suff_print_fc(LPTTS_HANDLE_T phTTS);
 #define SPELL_WORD      2
 #define FINISHED_WORD   3
 
-#ifdef __linux__
-#include <stdio.h>
-#endif
-
-#ifndef ARM7
-extern char *form_class_strings[];
-#endif
 /* when running on DECtalk PC this parameter can't be passed to */
 /* ls_task_main so a global is used */
 /* GL 04/21/1997  change this for OSF build */
@@ -239,14 +186,9 @@ extern char *form_class_strings[];
 	extern LPTTS_HANDLE_T phTTS;
 #endif
 
-#if defined (WIN32) && defined (PRINTFDEBUG) && defined _DEBUG
-extern int Thread_Alive;
-extern int in_winmain;
-#endif
-
-/* ******************************************************************
+/*
  *  Function Name:
- *      ls_task_main()
+ *      ls_task_main    
  *
  *  Description:    
  *      the main loop of lts.   once the loop starts, it never ends.
@@ -259,53 +201,34 @@ extern int in_winmain;
  *
  *  Comments:
  *      for WIN32, this function is passed a parameter 
- *          LPTTS_HANDLE_T  phTTS	Text-to-speech handle
+ *          LPTTS_HANDLE_T  phTTS
  *      
  *
-* *****************************************************************/
+ */
      
 /* GL 04/21/1997  change this for OSF build */
-#if defined (WIN32) || defined _UNIX_LIKE_
-void ls_task_main(LPTTS_HANDLE_T phTTS)
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
+void far ls_task_main(LPTTS_HANDLE_T phTTS)
 #endif
-
-#ifdef ARM7
-void ls_task_main(LPTTS_HANDLE_T phTTS)
-#endif
-
 #ifdef MSDOS
 void far ls_task_main(void)
 #endif
-
 {
 	/* of special words.*/ 
-	PKSD_T  pKsd_t;
-	PLTS_T  pLts_t;
-	PHONE   *pp; 
-#ifndef SINGLE_THREADED
-	int     done; // array_i=0;
+	int     done, array_i=0;
+ 	LETTER  *tmp;
 	LETTER  *llp;
 	LETTER  *rlp;
 	LETTER  *elp;
 	LETTER  *lp1;
-	LETTER	origword[NGWORD];
-#endif
-#if 0 // SINGLE_THREADED
+	PHONE   *pp; 
+	PKSD_T  pKsd_t;
+	PLTS_T  pLts_t;
 	PHONE   pnode[NPNODE];                  /* Phoneme pool.                */
 	/* MGS 6/16/97 BATS #387 Added to allow case to reach ls_task_process_word */
-#ifdef FRENCH
-//	char  c;       /* for current char of cword */
-//	int   Fini=0;  /* de 0 à 4 : end of cword analysis */
-//	int   rbphone; /* phone due to right striping */
-//	int   sign;    /* sign if number */
-//	int   lflag;   /* attributes of cword : LSTRIP, RSTRIP, etc */
-//	int   speed;   /* speed when spelled */
-//	int   TypDic;  /* dico result */
-//	short wstate;  /* "Which" state : quoi, qui */
-//	FLAG  contgc;  /* current word is left context for next word */
-#endif
+	LETTER	origword[NGWORD];	
+	
 	int namef=0; 							/* this flag seems useless */ 
-#endif // 0 // SINGLE_THREADED
 	
 	/* printf("this is the start of lts\n"); */
 	
@@ -324,9 +247,9 @@ void far ls_task_main(void)
     memset(&(pLts_t->nitem),0,sizeof(ITEM));
     memset(&(pLts_t->citem),0,sizeof(ITEM));
 	
-	pp = &pLts_t->pnode[0];                         		/* Pool of PHONE nodes. */
+	pp = &pnode[0];                         		/* Pool of PHONE nodes. */
 	
-	while (pp < &pLts_t->pnode[NPNODE])         			/* free all the phonemes */
+	while (pp < &pnode[NPNODE])         			/* free all the phonemes */
 	{
 		ls_rule_phone_free(pLts_t,pp);
 		++pp;
@@ -334,183 +257,10 @@ void far ls_task_main(void)
 	
 	pLts_t->wstate = UNK_WH;                        /* Start of sentence.   */
 	pLts_t->lphone = WBOUND;                        /* Out of band.         */
-	pLts_t->namef=0;
-
-#ifdef SINGLE_THREADED
-	pLts_t->cur_input_pos=0;
-	memset(pLts_t->input_array,0,500);
-#endif
-
-#ifdef FRENCH
-	strcpy(pLts_t->precedent, "");
-	pLts_t->nitem.i_nword = 0; /* nothing in nitem */
-#endif
-
-#ifdef SINGLE_THREADED
-}
-
-#if defined EPSON_ARM7 || defined MULTIPLE_LANGUAGES_LOADED
-void lts_loop_2(LPTTS_HANDLE_T phTTS,unsigned short *input)
-#else
-void lts_loop(LPTTS_HANDLE_T phTTS,unsigned short *input)
-#endif
-{
-	PKSD_T pKsd_t = phTTS->pKernelShareData;
-	PLTS_T pLts_t = phTTS->pLTSThreadData;	
-	PCMD_T pCmd_t = phTTS->pCMDThreadData;
-	int temp;
-	int temp_pronflag;
-//	int i;
-
-	if ((input[0]&PFONT)==(PFASCII<<PSFONT))
-	{
-		temp=pLts_t->cur_input_pos;
-		pLts_t->input_array[pLts_t->cur_input_pos++]=(input[0]&PVALUE);
-		if ( ((char_types[pLts_t->input_array[temp]]&MARK_space) && 
-			  (char_types[pLts_t->input_array[temp-1]]&MARK_clause)) ||
-			 (temp>400 && (char_types[pLts_t->input_array[temp]]&MARK_space)) ||
-			 (temp>480) ||
-			 (pLts_t->input_array[temp]==0x0b)
-			 )
-
-		{
-		if (pKsd_t->halting)
-			return;
-#ifndef ARM7
-			if (phTTS->bInReset)	
-				return;
-#endif
-			pLts_t->first_pass=1;
-			temp_pronflag=pKsd_t->pronflag;
-			pLts_t->input_array[pLts_t->cur_input_pos]=0;
-
-			if (((pCmd_t->skip_mode & SKIP_parser)==0) &&
-				((pKsd_t->modeflag & MODE_READING)==0))
-				ls_task_parse_sentence(phTTS);
-
-			pLts_t->input_array[pLts_t->cur_input_pos]=0;
-			pKsd_t->pronflag=temp_pronflag;
-
-			pLts_t->first_pass=0;
-			if (!pKsd_t->halting)
-			{
-
-#ifndef ARM7
-			if (!phTTS->bInReset)	
-#endif
-				lts_main_loop(phTTS);
-			}
-			pLts_t->cur_input_pos=0;
-			pLts_t->num_indexes=0;
-			pLts_t->cur_index=-1;
-		}
-		else
-		{
-			return;
-		}
-	}
-	else if ((input[0]&PFONT)==(PFCONTROL<<PSFONT))
-	{
-		pLts_t->input_array[pLts_t->cur_input_pos]=0;
-
-		switch (input[0]&(PFONT|PVALUE))
-		{
-			case INDEX:
-			case INDEX_REPLY:
-			case INDEX_BOOKMARK:
-			case INDEX_WORDPOS:
-			case INDEX_START:	
-			case INDEX_STOP:
-			case INDEX_SENTENCE:
-			case INDEX_VOLUME:
-			case INDEX_NOISE:	
-				if (pLts_t->cur_input_pos==0)
-				{
-					goto parse_label;
-				}
-				// add index to index list 
-				pLts_t->cur_index=0;;
-
-				pLts_t->indexes[pLts_t->num_indexes].data[0]=input[0];
-				pLts_t->indexes[pLts_t->num_indexes].data[1]=input[1];
-				pLts_t->indexes[pLts_t->num_indexes].data[2]=input[2];
-				pLts_t->indexes[pLts_t->num_indexes].pos=pLts_t->cur_input_pos;
-				pLts_t->num_indexes++;
-				break;
-			default:
-			{
-				goto parse_label;
-			}
-			break;
-		}
-	}
-	else
-	{
-		pLts_t->input_array[pLts_t->cur_input_pos]=0;
-
-parse_label:		if (pLts_t->cur_input_pos!=0)
-		{
-			pLts_t->first_pass=1;
-			temp_pronflag=pKsd_t->pronflag;
-
-			if (((pCmd_t->skip_mode & SKIP_parser)==0) &&
-				((pKsd_t->modeflag & MODE_READING)==0))
-				ls_task_parse_sentence(phTTS);
-
-			pLts_t->input_array[pLts_t->cur_input_pos]=0;
-			pKsd_t->pronflag=temp_pronflag;
-			pLts_t->first_pass=0;
-#ifndef ARM7
-			if (!phTTS->bInReset)	
-#endif
-				lts_main_loop(phTTS);
-		}
-		pLts_t->cur_input_pos=0;
-		pLts_t->num_indexes=0;
-		pLts_t->cur_index=-1;
-		if (ls_util_next_item_new(phTTS,input))
-			//		{
-			//			ls_util_read_item(phTTS);
-			//			ls_util_write_item(phTTS);
-			//		}
-#ifdef EPSON_ARM7
-		fill_TTP_buffer(phTTS,input,(((input[0])&PNEXTRA) >> PSNEXTRA)+1);
-#else
-			ph_loop(phTTS,input);
-#endif
-		pLts_t->nitem.i_nword = 0;
-		
-		//		lts_main_loop(phTTS);
-	}
-}
-
-	// if character, add to array and if end of clause, run lts
-	// if command or phoneme, run lts below, send command or phoneme
-
-		
-void lts_main_loop(LPTTS_HANDLE_T phTTS)
-{
-	int     done=0; // array_i=0;
-	LETTER  *llp;
-	LETTER  *rlp;
-	LETTER  *elp;
-	LETTER  *lp1;
-	/* MGS 6/16/97 BATS #387 Added to allow case to reach ls_task_process_word */
-	LETTER	origword[NGWORD];
-	int second_time=0;
-	PKSD_T pKsd_t = phTTS->pKernelShareData;
-	PLTS_T pLts_t = phTTS->pLTSThreadData;	
-
-	pLts_t->cur_read_pos=0;
-#endif
-
-
-#ifndef NEW_LTS
 	ls_util_read_item(phTTS);	
 	ls_task_readword(phTTS,&(pLts_t->cword[0]));	
 	pLts_t->fc_index = 0;
 	pLts_t->old_fc_index = -1;
-#endif
 	/*
 	 * Top of the word processing main loop.
 	 * Called with a word in "cword" and the delimiter in
@@ -519,40 +269,22 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 	 * "W" to be in either case. Don't get fooled by
 	 * strippable punctuation.
 	 */
-#ifdef SINGLE_THREADED
-	while ((pLts_t->cur_read_pos<=pLts_t->cur_input_pos)
-		 || pLts_t->stuff_left_in_cword || 
-		 second_time==0)
-#else
+
 	while (1)
-#endif
 	{
-#ifdef SINGLE_THREADED
-		if (second_time)
-			break;
-		if (pLts_t->cur_read_pos>=pLts_t->cur_input_pos)
-			second_time=1;
-		if (pLts_t->stuff_left_in_cword)
-			pLts_t->stuff_left_in_cword=0;
-#endif
-		if (pKsd_t->halting)
-			return;
 
 		/* ET 6/9/1998: BATS #691
 		copied from ...\dapi\src\CMD\cm_pars.c to get the debug win to come up */
 #if defined (WIN32) && defined (PRINTFDEBUG)
 		/* open debug window for window environement */
-		if (/*(windbg_flag == 0) && ET 6/9/1998*/(Thread_Alive == 0) && (in_winmain==0) && (pKsd_t->debug_switch != 0 || pKsd_t->logflag != 0))
+		if (/*(windbg_flag == 0) && ET 6/9/1998*/(pKsd_t->debug_switch != 0 || pKsd_t->logflag != 0))
 		{
 			WINstart_thread();
 		/*	windbg_flag = 1;	ET 6/9/1998: not defined in ls_task. */ 
 		}
 #endif
-#ifdef FRENCH
-		pLts_t->contgc = FALSE; //default is false
-#endif
+
 		/* display debug switch manual once */
-#ifndef ARM7_NOSWI
 		if (pKsd_t->debug_switch == 0x4fff)
 		{
 			printf("LTS debug switch description:\n");
@@ -562,56 +294,18 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 			printf("4040 -- Form class array dump 4080 -- ACNA name type\n");
 			printf("4100 -- log form class        4200 -- dump data before write_pipe\n");
 			printf("4400 -- Spell it rule HIT     4800 -- drain data before write_pipe\n");
-			printf("1002 -- Parser Output\n");
 						
 			/* reset to 0 again */
 			pKsd_t->debug_switch = 0;
 		}
-#endif
-
-#ifdef NEW_LTS
-		pLts_t->first_pass=1; // this is here for now
-		ls_task_read_sentence(phTTS);  // read the sentence
-		ls_task_process_sentence(phTTS); // do the parsing stuff
-		//read the entire sentence into the data array
-		//  fill the word_structure array with the appropriate data
-		//  when a sync or Ctrl-k is encountered, force the stuff to be converted
-		//  read the sentence until a ,_ ._ :_ ;_ ?_ !_ is encountered
-		//  do the dictioanry search now for each word and fill in the 
-		//    dict_index, dict_type, homograph, form_class for each word found in the dictionary
-		//    have to adapt the ls_dict search to return this information.
-		//    the homograph code should be re-written to use the
-		//    right context if it is available
-
-
-		// after the words are read in to the array and processed, each word 
-		// will be put into the cword structure
-		// when lookahead is called, put the next word into the nword structure.
-		// Eventually we should convert all the routines to use the array form of the data
-		// and do away with the LETTER structure entirely.  this means no more llp->l_ch crap,
-		// just *llp
-
-		// create modified dictionary search that returns form_class, dict_index, dict_type, 
-			// dict_hit_type, and homograph info.
-
-		// ls_task_get_word_for_output retrieves the words from the structure
-		// for the rest of the lts rules to process and produce phonemes
-		pLts_t->first_pass=0; 
-		while (ls_task_get_word_for_output(phTTS,*llp,&rlp))
-		{
-#endif
 	
 		/* debug switch */
-#ifndef NEW_LTS
 		if (DT_DBG(LTS_DBG,0x001))
 		{
-#ifndef ARM7_NOSWI
 			ls_util_dump_cword (pLts_t->cword, "LTS Input:");
-#endif
 		}
 #ifdef DUMP_WORD
 		ls_util_dump_cword (pLts_t->cword, "ltsinput:");
-#endif
 #endif
 		done=KEEP_SEARCHING;
 		/* 
@@ -636,20 +330,20 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 
 		if( (pKsd_t->pronflag & PRON_ACNA_NAME) !=0)
 		{
-			if(pLts_t->namef == 1)
+			if(namef == 1)
 			{
-				pLts_t->namef=0;
+				namef=0;
 				/*clear pron name even if we did it with the dic*/
 				pKsd_t->pronflag &= (~PRON_ACNA_NAME);
 			}
 			else
 			{
-				pLts_t->namef++;
+				namef++;
 			}
 		}
 		else
 		{
-			pLts_t->namef=0;
+			namef=0;
 		}
 	
 		/* find out if one of the what words are at the beginning of the clause */
@@ -660,7 +354,6 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 			/* find the end of the word */
 			llp = &(pLts_t->cword[0]);
 			ls_task_find_end_of_word(llp,&rlp,&elp);
-
 #ifdef LS1DEBUG
 			printf("after find end of word ");
 			printf("left=%u  right=%u\n",llp,rlp);
@@ -675,60 +368,17 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 			{
 				ls_task_do_right_punct(phTTS,MISS);
 				ls_task_readword(phTTS,&(pLts_t->cword[0]));
-				// add 1 to isnumabr to restore the value from before the null word
-				// another fix for 43 sq. ft. with multiple index marks
-				if (pLts_t->isnumabr)
-				{
-					pLts_t->isnumabr++;
-				}
 				continue;
 			}
 		}
-		if (!done) 
+		if (!done)
 			done=ls_task_spell_mode(phTTS,llp,rlp);
-		
-		if (!done) 
+		if (!done)
 			done=ls_task_minidic_search(phTTS,llp,rlp); 
-		
-		if (!done) 
+		if (!done)
 			done=ls_task_math_mode(pKsd_t,llp,rlp);
-		
-		if (!done) 	
-			done = ls_task_dictionary_search(phTTS,llp,rlp);
-
-#ifdef GERMAN_out //because it nicht gerverken un reiner's stuff goes gaga
 		if (!done)
-		{
-			if (ls_task_fix_german_vowels(pLts_t,llp,&rlp))
-			{
-				done=ls_task_dictionary_search(phTTS,llp,rlp);
-			}
-		}
-#endif
-
-
-#if 0 //comment out for now breaks in Windows CE mfg 03/21/2000
-		if (!done)
-		{
 			done=ls_task_dictionary_search(phTTS,llp,rlp);
-			//eab 10/5/99 if we messed with prefix fix up pointers 
-			if (done <0)
-			{
-				while(done <0)
-				{
-					rlp --;
-					done++;
-				}
-#ifdef _DEBUG 
-#ifndef UNDER_CE
-			printf("hit it \n");
-#endif
-#endif // _DEBUG
-			//eab what if prefix-looks like another prefix imim should be ok
-			done=ls_task_dictionary_search(phTTS,llp,rlp);
-			}
-		}
-#endif // 0
 
 		if (!done)
 			ls_task_strip_left_punctuation(pLts_t,&llp,rlp);        
@@ -746,8 +396,7 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 			done=ls_task_spell_vs_speak(phTTS,llp,rlp);
 
 		if (!done)
-			done=ls_task_single_letter_spell_rules(phTTS,llp,rlp);
-
+			done=ls_task_single_letter_spell_rules(phTTS,llp,rlp);	           
 		/*
 		 * We are getting ready to feed this
 		 * thing to the default processing rules. The
@@ -757,41 +406,34 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 		 * the dictionary lookup was made more clever, and
 		 * understands case distinctions.
 		 */
-		if (!done) 
+		if (!done)
 			ls_util_is_name(phTTS,llp,rlp);
-		
 		/* MGS 6/16/97 BATS #387  added to keep oroginal word */
-		if (!done) 
+		if (!done)
 			memcpy(&origword,&(pLts_t->cword),sizeof(origword));
-		
-		if (!done) 
+		if (!done)
 			ls_task_remove_case(llp,rlp);
 
 #ifdef ENGLISH
-		if (!done) 
-			done=ls_task_Dr_St_process(phTTS,llp,rlp);
+		if (!done)
+            done=ls_task_Dr_St_process(phTTS,llp,rlp);
 #endif
-		
-		if (!done) 
+		if (!done)
 			done=ls_task_set_sign_flag(phTTS,llp,rlp,&lp1);
 
-#ifndef FRENCH
-		if (!done) 
+		if (!done)
 			done=ls_task_currency_processing(phTTS,lp1,rlp);
-#else
-		if (!done) 
-			done=ls_task_currency_processing(phTTS, llp, lp1, rlp);
-#endif // FRENCH
-		if (!done) 
+
+		if (!done)
 			done=ls_task_date_processing(phTTS,llp,rlp);
-		
-		if (!done) 
+
+		if (!done)
 			done=ls_task_frac_processing(phTTS,lp1,rlp);
-		
-		if (!done) 	
+
+		if (!done)
 			done=ls_task_plain_number_processing(phTTS,llp,rlp,lp1);
 
-		/*	
+		/*
 		 * Well, all of the fancy heuristics have
 		 * failed. Either this is just an ordinary word, or it
 		 * is garbage. This first scan looks for things that might
@@ -800,19 +442,16 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 		 */
 
 		/* MGS 6/16/97 BATS #387  added to restore oroginal word */
-		if (!done) 
+		if (!done)
 			memcpy(&(pLts_t->cword),&origword,sizeof(origword));
-		
-		if (!done) 
+
+		if (!done)
 			done=ls_task_part_number(phTTS,llp,rlp);
 	
-		if (pKsd_t->halting)
-			return;
-		if (!done) 
+		
+		if (!done)
 			done=ls_task_process_word(phTTS,llp,rlp);
-		if (pKsd_t->halting)
-			return;
-#ifndef FRENCH
+
 		switch (done)
 		{
 			case LS_TASK_LOOP:
@@ -824,51 +463,10 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
 				ls_task_read_next_word(phTTS);
 				break;
 		}
-#else
-		switch (done)
-		{   /* no break : we have to do 1 then 2, etc */
-    		/*
-      			1 : Gets things spelled
-      			2 : Means the word was handled by 1:, lookup, dodate, dotime,
-        			dofrac, donumber, dopartnumber, or lts with -
-          			Process any right hand punctuation
-          			in 1: and 2:, no linking with this word, and the following
-      			3 : read next word
-      			4 : Next read, loop around for another word
-    		*/
-      		case 1:
-				// speed=spellspeed (llp, rlp);
-				ls_spel_spell(phTTS, llp, rlp);
-      		case 2:
-    			if ( pLts_t->rbphone!=WBOUND && ls_util_is_white(&(pLts_t->citem)) ) 
-				{	ls_util_send_phone (phTTS, pLts_t->rbphone);
-      				while (ls_util_is_white(&(pLts_t->citem))) 
-					{	ls_util_read_item(phTTS);
-        				while (ls_util_is_index(&(pLts_t->citem)) || (pLts_t->citem.i_word[0]==SYNC)) 
-						{	ls_util_write_item(phTTS);
-          					ls_util_read_item(phTTS);
-	        			} /* while */
-    	  			} /* while */
-    			} /* if */
-
-				// sendindex (rlp, elp);
-      		case 3 :
-    			/* DoRPunct : send punctuation in citem, modify contgc */
-    			ls_task_do_right_punct(phTTS, MISS);
-    			ls_task_readword (phTTS, pLts_t->cword);
-      		case 4:
-    			if (!(pLts_t->contgc)) 
-					strcpy(pLts_t->precedent, ""); /* don't keep cword as left context */
-    	} /* switch */
-#endif	// FRENCH
-
-#ifdef NEW_LTS
-		}
-#endif
 	}
 }
 
-/* ******************************************************************
+/*
  *  Function Name:
  *      ls_task_parse_number() 
  *
@@ -883,16 +481,13 @@ void lts_main_loop(LPTTS_HANDLE_T phTTS)
  * 		block the scanning of additional stuff.
  *
  *
- *  Arguments:	LPTTS_HANDLE_T phTTS
- *				LETTER *llp
- *				LETTER *rlp
- *				NUM *np
+ *  Arguments: LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, NUM *np
  *
  *  Return Value: LETTER  *
  *
  *  Comments:
  *
- * *****************************************************************/
+ */
 
 LETTER  *ls_task_parse_number(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, NUM *np)
 {
@@ -906,26 +501,26 @@ LETTER  *ls_task_parse_number(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, NUM
 	pLts_t = phTTS->pLTSThreadData;
 	pKsd_t = phTTS->pKernelShareData;   
 
-	np->n_ilp = NULL;                       /* Null scan. */
+	np->n_ilp = NULL;                       /* Null scan.           */
 	np->n_flp = NULL;
 	np->n_elp = NULL;
 	tlp1 = llp;
 	if (tlp1 != rlp
-	&& (tlp1->l_ch == 0xBC                  /* 1/4 */
-	||  tlp1->l_ch == 0xBD                  /* 1/2 */
+	&& (tlp1->l_ch == 0xBC                  /* 1/4                  */
+	||  tlp1->l_ch == 0xBD                  /* 1/2                  */
 	||  IS_DIGIT(tlp1->l_ch))) 
 	{
 		np->n_ilp = tlp1;
 		while (tlp1 != rlp) 
 		{
-			/* 1/2 and 1/4. */
+			/* 1/2 and 1/4.                                 */
 			if (tlp1->l_ch==0xBC || tlp1->l_ch==0xBD) 
 			{
 				++tlp1;
 				np->n_irp = tlp1;
 				return (tlp1);
 			}
-			/* Comma (period if this is MODE_EUROPE).*/
+			/* Comma (period if this is MODE_EUROPE).       */
 			if (tlp1->l_ch == pLts_t->schar) 
 			{
 				tlp2 = tlp1;
@@ -1015,7 +610,7 @@ LETTER  *ls_task_parse_number(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, NUM
 }
 
 
-/* ******************************************************************
+/*
  *  Function Name:
  *      ls_task_wlookup() 
  *
@@ -1029,17 +624,15 @@ LETTER  *ls_task_parse_number(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, NUM
  * 		with an EOS on the end, and a bunch of bytes
  * 		that are usually phonemes.
  *
- *  Arguments:	PLTS_T pLts_t
- *				LETTER word[]
- *				unsigned char table[]
+ *  Arguments: PLTS_T pLts_t, LETTER word[], char table[]
  *
  *  Return Value: char*
  *
  *  Comments:
  *
- * *****************************************************************/
+ */
 
-char  *ls_task_wlookup(PLTS_T pLts_t, LETTER word[], unsigned char table[])
+char  *ls_task_wlookup(PLTS_T pLts_t, LETTER word[], char table[])
 {
 	LETTER  *lp;
 	/* GL 03/20/1998, BATS#633  use "unsigned char" instead of "char" */
@@ -1061,21 +654,12 @@ char  *ls_task_wlookup(PLTS_T pLts_t, LETTER word[], unsigned char table[])
 			if (c == EOS)           /* Win.                 */
             {
 #ifdef ENGLISH
-#ifdef NEW_LTS
-                 /* set form class for "to" */
-                 if (ls_lower[(&word[0])->l_ch] == 't') pLts_t->word_info[pLts_t->cur_word_index].form_class = FC_TO | FC_PREP | FC_FUNC;
-                 /* set form class for "and" */
-                 if (ls_lower[(&word[0])->l_ch] == 'a') pLts_t->word_info[pLts_t->cur_word_index].form_class = FC_CONJ | FC_VERB | FC_FUNC;
-                 /* set form class for "for" */
-                 if (ls_lower[(&word[0])->l_ch] == 'f') pLts_t->word_info[pLts_t->cur_word_index].form_class = FC_ADV | FC_PREP | FC_NEG;
-#else
                  /* set form class for "to" */
                  if (ls_lower[(&word[0])->l_ch] == 't') pLts_t->fc_struct[pLts_t->fc_index] = FC_TO | FC_PREP | FC_FUNC;
                  /* set form class for "and" */
                  if (ls_lower[(&word[0])->l_ch] == 'a') pLts_t->fc_struct[pLts_t->fc_index] = FC_CONJ | FC_VERB | FC_FUNC;
                  /* set form class for "for" */
                  if (ls_lower[(&word[0])->l_ch] == 'f') pLts_t->fc_struct[pLts_t->fc_index] = FC_ADV | FC_PREP | FC_NEG;
-#endif
 #endif
                  return (cp);    	/* Return phonemes.     */
             }
@@ -1086,7 +670,7 @@ char  *ls_task_wlookup(PLTS_T pLts_t, LETTER word[], unsigned char table[])
 	return (NULL);
 }
 
-/* ******************************************************************
+/*
  *  Function Name:
  *      ls_task_lookahead()  
  *
@@ -1104,7 +688,8 @@ char  *ls_task_wlookup(PLTS_T pLts_t, LETTER word[], unsigned char table[])
  *
  *  Comments:
  *
- * *****************************************************************/
+ */
+
 void ls_task_lookahead(PLTS_T pLts_t)
 {
     LETTER	*elp;
@@ -1117,8 +702,7 @@ void ls_task_lookahead(PLTS_T pLts_t)
 		++elp;
 	}
 }
-
-/* ******************************************************************
+/*
  *  Function Name:
  *      ls_task_do_right_punct  
  *
@@ -1133,14 +717,13 @@ void ls_task_lookahead(PLTS_T pLts_t)
  * 	only interesting case is "ABBREV", because a
  * 	"." may be a clause terminator too.
  *
- *  Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *				int flag
+ *  Arguments: LPTTS_HANDLE_T phTTS,int flag
  *
  *  Return Value: void
  *
  *  Comments:
  *
- * *****************************************************************/
+ */
 void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 {
 	int   c;
@@ -1162,11 +745,7 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 /* GL 11/06/1997 add switch 4100. form class log can be used by any language */
 //#ifdef ENGLISH		
 		if((pKsd_t->logflag& LOG_FORM_TYPES) || DT_DBG(LTS_DBG,0x100))
-		{
-#ifndef ARM7_NOSWI
 			ls_suff_print_fc(phTTS);
-#endif
-		}
 //#endif
 		return;
 	}
@@ -1185,11 +764,7 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 /* GL 11/06/1997 add switch 4100. form class log can be used by any language */
 //#ifdef ENGLISH			
 			if((pKsd_t->logflag & LOG_FORM_TYPES) || DT_DBG(LTS_DBG,0x100))
-			{
-#ifndef ARM7_NOSWI
 				ls_suff_print_fc(phTTS);
-#endif
-			}
 //#endif				
 			ls_util_read_item(phTTS);
 			pLts_t->wstate = UNK_WH;
@@ -1210,11 +785,7 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 /* GL 11/06/1997 add switch 4100. form class log can be used by any language */
 //#ifdef ENGLISH
 		    if((pKsd_t->logflag& LOG_FORM_TYPES) || DT_DBG(LTS_DBG,0x100))
-			{
-#ifndef ARM7_NOSWI
 				ls_suff_print_fc(phTTS);
-#endif
-			}
 //#endif
 			ls_util_read_item(phTTS);
 			pLts_t->wstate = UNK_WH;
@@ -1227,11 +798,7 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 /* GL 11/06/1997 add switch 4100. form class log can be used by any language */
 //#ifdef ENGLISH			
 		    if((pKsd_t->logflag& LOG_FORM_TYPES) || DT_DBG(LTS_DBG,0x100))
-			{
-#ifndef ARM7_NOSWI
 				ls_suff_print_fc(phTTS);
-#endif
-			}
 //#endif				
 			pLts_t->wstate = UNK_WH;
 			break;
@@ -1245,18 +812,12 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 /* GL 11/06/1997 add switch 4100. form class log can be used by any language */
 //#ifdef ENGLISH			
 			if((pKsd_t->logflag& LOG_FORM_TYPES) || DT_DBG(LTS_DBG,0x100))
-			{
-#ifndef ARM7_NOSWI
 				ls_suff_print_fc(phTTS);
-#endif
-			}
 //#endif				
-#ifndef NEW_LTS
 			pLts_t->fc_index = 0;
 			pLts_t->old_fc_index = -1;
-//			pLts_t->fc_struct[0] = 0;
-//			pLts_t->fc_struct[1] = 0;
-#endif
+			pLts_t->fc_struct[0] = 0;
+			pLts_t->fc_struct[1] = 0;
 
 			buf[0] = BREATH_BREAK;
 			ls_util_write_pipe(pKsd_t,&buf[0],1);
@@ -1268,12 +829,10 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 		case ';':
 		case HT:                                /* Tab, longish pause   */
 
-#ifndef NEW_LTS
 			pLts_t->fc_index = 1;
 			pLts_t->old_fc_index = -1;
-//			pLts_t->fc_struct[0] = 0;
-//			pLts_t->fc_struct[1] = 0;
-#endif
+			pLts_t->fc_struct[0] = 0;
+			pLts_t->fc_struct[1] = 0;
 			ls_util_send_phone(phTTS,COMMA);
 			ls_util_read_item(phTTS);
 			break;
@@ -1291,10 +850,10 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
 			break;
 	}
 }
-
-/* ******************************************************************
+
+/*
  *  Function Name:  
- *      ls_task_readword()
+ *      ls_task_readword
  *
  *  Description:        
  *      this function reads a word in from the pipe and stores it in
@@ -1311,15 +870,15 @@ void ls_task_do_right_punct(LPTTS_HANDLE_T phTTS,int flag)
  *
  *  Arguments:                                           
  *      LPTTS_HANDLE_T phTTS    pointer to the instance specific stuff
- *      LETTER word[]			The array of LETTER nodes to store the word in
+ *      LETTER word[]   The array of LETTER nodes to store the word in
  *
  *  Return Value:                                     
- *      void
+ *      none
  *
  *  Comments:
  *      the maximum word read is NGWORD-1
  *
- * *****************************************************************/
+ */
 void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
 {
 	LETTER        *lp1;
@@ -1327,7 +886,8 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
 	int   ksf=0;
 	int   t;
 	int   c=0;
-	int second_time=0;
+	PHONE *pp1;
+	PHONE *pp2;
 	PLTS_T  pLts_t;
 	PKSD_T  pKsd_t;
 
@@ -1352,32 +912,47 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
         
 /* JDB: simple fix to avoid the goto's that used to be here */
 /* loop: */
-#ifdef SINGLE_THREADED
-	while (pLts_t->cur_read_pos<=pLts_t->cur_input_pos) 
-#else
-	while (TRUE)
-#endif
+  while (1) 
   { 
-#ifdef SINGLE_THREADED
-	if (second_time)
-		break;
-	if (pLts_t->cur_read_pos>=pLts_t->cur_input_pos)
-		second_time=1;
-#endif
 		if (ls_util_is_index(&(pLts_t->citem)) != FALSE)
 		{         
 			/* Index markers.       */
 			if (lp1 == &word[0])            /* Flush through if at  */
 			{
 				ls_util_write_item(phTTS);  /* left edge of word.   */
-				ls_util_read_item(phTTS); /* read next item */ 
-				/* an item is a character with a bunch of other info about it */
-				continue; /* goto loop; */
 			}
-			else
+
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+			else 
 			{
-				break;
+
+				if ((pp1=ls_rule_phone_alloc(pLts_t)) != NULL)
+				{
+
+					pp1->p_itype = pLts_t->citem.i_word[0];   /* allocate PHONE */
+	
+					pp1->p_value = pLts_t->citem.i_word[1];
+					pp1->p_iret = pLts_t->citem.i_word[2];
+					pp2 = (lp1-1)->l_ip;
+					if (pp2 == NULL)                  /* add it to the end of a linked list */
+					{	
+	
+						(lp1-1)->l_ip = pp1;
+					}
+					else 
+					{
+						while (pp2->p_ip != NULL)
+							pp2 = pp2->p_ip;
+						pp2->p_ip = pp1;
+					}
+					pp1->p_ip = NULL;
+				}
 			}
+#endif
+			ls_util_read_item(phTTS); /* read next item */ 
+			/* an item is a character with a bunch of other info about it */
+			continue; /* goto loop; */
 
 		}
 
@@ -1410,7 +985,7 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
 					lp1->l_ch = c;
 				++lp1;
 				ls_util_read_item(phTTS);
-				continue; /* goto loop; */
+				continue; /* goto loop;*/
 			}
 		} 
 		else
@@ -1423,30 +998,20 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
 					ls_util_write_item(phTTS);
 					ls_util_read_item(phTTS);
 					ksf = TRUE;             /* Kept something       */
-				continue; /* goto loop; */
+					continue; /* goto loop; */
 				}
 
 				if (t==ALWAYS || (t==MIGHT && ksf==FALSE)) 
 				{
 
 					lp1->l_ch = c;
-					//	lp1->l_ip = NULL;
+					lp1->l_ip = NULL;
 					++lp1;
 					++lp2;
 					ls_util_read_item(phTTS);
 					ksf = TRUE;             /* Kept something.      */
-				continue; /* goto loop; */
+					continue; /* goto loop; */
 				}
-#ifdef FRENCH
-				if (t==SINGLE)
-				{
-					lp1->l_ch=c;
-					++lp1;
-					++lp2;
-					ksf=TRUE;
-					ls_util_read_item(phTTS);
-				}
-#endif
 			}
 			else 
 			{
@@ -1455,12 +1020,12 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
 					if (lp1 < &word[NGWORD-1]) 
 					{
 						lp1->l_ch = c;
-						//	lp1->l_ip = NULL;
+						lp1->l_ip = NULL;
 						++lp1;
 						++lp2;
 					}
 					ls_util_read_item(phTTS);
-				continue; /* goto loop; */
+					continue; /* goto loop; */
 				}
 			}
 		}
@@ -1468,10 +1033,11 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
 	}
 
 	lp1->l_ch = EOS;
-	// lp1->l_ip = NULL; 
-}
+	lp1->l_ip = NULL; 
 
-/* ******************************************************************
+	
+}
+/*
  *  Function Name:  
  *      ls_task_spell_word
  *
@@ -1480,7 +1046,6 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
  *          then read the next wod from the pipe
  *
  *  Arguments:
- *		LPTTS_HANDLE_T	Text-to-speech handle
  *      LETTER *llp     the left bounding pointer of the word
  *      LETTER *rlp     The right bounding pointer of the word
  *
@@ -1489,8 +1054,8 @@ void ls_task_readword(LPTTS_HANDLE_T phTTS,LETTER word[])
  *
  *  Comments:
  *
- * *****************************************************************/
-void ls_task_spell_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+void ls_task_spell_word(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {     
 
 	int     speed;
@@ -1504,11 +1069,7 @@ void ls_task_spell_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 		   
 		   
 	speed = FAST;/* always fast now ls_spel_spell_speed(llp, rlp);*/
-#ifdef NEW_LTS
-	pLts_t->word_info[pLts_t->cur_word_index].form_class = FC_NOUN;
-#else
 	pLts_t->fc_struct[pLts_t->fc_index] = FC_NOUN;
-#endif
 	ls_spel_spell(phTTS,llp, rlp);
 	if (speed!=FAST && rlp!=llp+1 && pLts_t->rbphone==WBOUND)
 		pLts_t->rbphone = COMMA;        
@@ -1519,23 +1080,22 @@ void ls_task_spell_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 	}
 	ls_task_read_next_word(phTTS);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_read_next_word()
+ *      ls_task_read_next_word
  *
  *  Description:              
  *      after a word has been spoken read the enxt word from the pipe
  *
  *  Arguments:                                                       
- *      LPTTS_HANDLE_T phTTS	text-to-speech handle
+ *      None
  *
  *  Return Value:
- *      void
+ *      None
  *
  *  Comments:
  *
- * *****************************************************************/
+ */
 void ls_task_read_next_word(LPTTS_HANDLE_T phTTS)
 {
 	PLTS_T pLts_t;
@@ -1560,8 +1120,8 @@ void ls_task_read_next_word(LPTTS_HANDLE_T phTTS)
 	ls_task_do_right_punct(phTTS,MISS);
 	ls_task_readword(phTTS,&(pLts_t->cword[0]));
 }
-	 
-/* ******************************************************************
+	 
+/*
  *  Function Name:  
  *      ls_task_set_what_state
  *
@@ -1570,8 +1130,7 @@ void ls_task_read_next_word(LPTTS_HANDLE_T phTTS)
  *      is in the whdic.  
  *
  *  Arguments:            
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      PLTS_T  pLts_t			a pointer to the thread specific data
+ *      PLTS_T  pLts_t  a pointer to the thread specific data
  *
  *  Return Value:
  *      None
@@ -1580,8 +1139,8 @@ void ls_task_read_next_word(LPTTS_HANDLE_T phTTS)
  *      the pLts_t->wstate flag is used in ls_task_do_right_punct to change a ?
  *      to a . if pLts_t->wstate is set to IS_WH
  *
- * *****************************************************************/
-int ls_task_set_what_state(LPTTS_HANDLE_T phTTS, PLTS_T pLts_t)  
+ */
+int ls_task_set_what_state(LPTTS_HANDLE_T phTTS,PLTS_T pLts_t)  
 {
 	LETTER *llp;
 #ifdef LS1DEBUG
@@ -1589,98 +1148,59 @@ int ls_task_set_what_state(LPTTS_HANDLE_T phTTS, PLTS_T pLts_t)
 #endif
 	if (pLts_t->wstate==UNK_WH && pLts_t->cword[0].l_ch!=EOS)
 	{
-#ifdef NEW_LTS
-		// This will probably have to change when the rest of the stuff is done
-		if (pLts_t->first_pass)
-		{
-			pLts_t->cur_word_index = 1;
-//			pLts_t->old_fc_index = -1;
-			pLts_t->word_info[0].form_class = 0;
-			pLts_t->word_info[1].form_class = 0;
-		}
-#else
 		pLts_t->fc_index = 1;
 		pLts_t->old_fc_index = -1;
-//		pLts_t->fc_struct[0] = 0;
-//		pLts_t->fc_struct[1] = 0;
-		pLts_t->isnumabr=0;
-#endif // NEW_LTS
-
+		pLts_t->fc_struct[0] = 0;
+		pLts_t->fc_struct[1] = 0;
 		pLts_t->wstate = NOT_WH;
 		llp = &(pLts_t->cword[0]);
 		while ((lsctype[llp->l_ch]&LS) != 0)
 			++llp;                                              
 
 #if defined (ENGLISH) || defined (GERMAN)
-		// CAB 08/15/2002	Removed warnings by typecast
-		if ( (ls_task_wlookup(pLts_t, llp,(unsigned char *)&whdic[0])) != NULL)
+		if ( (ls_task_wlookup(pLts_t, llp,&whdic[0])) != NULL)
 		{
 			pLts_t->wstate = IS_WH;
 		}        
 #ifdef ENGLISH
 /* MGS 8/20/97 hack for stressing first words in the sentence for kerzweil */
-		//eab 1/1199 Modify the stress to a secondary stress which is more appropriate.
 		if (ls_task_lookup_first_verbs(phTTS))
 			return(FINISHED_WORD);
-#endif // ENGLISH
-#endif // defined (ENGLISH) || defined (GERMAN)
-#ifdef FRENCH
-		if ( ls_lower[(char)llp->l_ch]=='q' && (llp+1)->l_ch=='u' ) 
-		{
-			pLts_t->wstate = IS_WH;
-		}
+#endif
 #endif
 #ifdef SPANISH
-		// CAB 08/15/2002	Removed warnings by typecast
-	  	if ((ls_task_wlookup(pLts_t, llp, (unsigned char *)&spwhword[0])) != NULL)
-		{
-			/*	we need to look at potential legal combinations of wh
-				question introducers so if first word is an introducer
-				then firstnum !=0 and wstate is rest to UNK_wh indicating
-				beginning of sentence
-			*/
+	  	if ((ls_task_wlookup(pLts_t, llp, &spwhword[0])) != NULL)
+			{
+				/*we need to look at potential legal combinations of wh
+					question introducers so if first word is an introducer
+					then firstnum !=0 and wstate is rest to UNK_wh indicating
+					beginning of sentence*/
 /* 		   sendlist(cp);*/
 			pLts_t->wstate = IS_WH;
 /*			goto out; */
-		}
-	  	else if (ls_task_wlookup(pLts_t, llp, (unsigned char*)&spwhword[0]) != NULL)	// CAB 08/15/2002	Removed warnings by typecast
-		{
-			pLts_t->wstate = UNK_WH;			
-			/*pretend start of sentence*/
-			/*becuase got an intro word*/
-		}
+			}
+	  	else if (ls_task_wlookup(pLts_t, llp, &prewhword[0]) != NULL)
+			{
+			pLts_t->wstate = UNK_WH;			/* pretend start of sentence.	*/
+						/*becuase got an intro word*/
+			}
 
 #endif
 		
 	}   /*  if (pLts_t->wstate==UNK_WH && cword[0].l_ch!=EOS) */
-#ifndef FRENCH
 	else
 	{
-#ifdef NEW_LTS
-		if (pLts_t->first_pass)
-		{
-			if((pLts_t->cword[0].l_ch!=SIL ) && pLts_t->cur_word_index != MAX_WORDS)
-			{
-				pLts_t->cur_word_index += 1;
-				pLts_t->word_info[pLts_t->cur_word_index].form_class = 0;
-			}
-		}
-#else
 		if((pLts_t->cword[0].l_ch!=SIL ) && pLts_t->fc_index != sizeof(pLts_t->fc_struct)/4)
 		{
 			pLts_t->fc_index += 1;
-			if (pLts_t->first_pass==1)
-				pLts_t->fc_struct[pLts_t->fc_index] = 0;
+			pLts_t->fc_struct[pLts_t->fc_index] = 0;
 		}
-#endif // NEW_LTS
 	}   /*  if (pLts_t->wstate==UNK_WH && cword[0].l_ch!=EOS) */
-#endif // FRENCH
 	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:                      
- *      ls_task_find_end_of_word()
+ *      ls_task_find_end_of_word
  *
  *  Description:                
  *      finds the end of the word contained the global cword array
@@ -1697,8 +1217,8 @@ int ls_task_set_what_state(LPTTS_HANDLE_T phTTS, PLTS_T pLts_t)
  *      rlp and elp are set by this function and passed back to the 
  *      caller
  *
- * *****************************************************************/
-void ls_task_find_end_of_word(LETTER *llp, LETTER **rlp, LETTER **elp)
+ */
+void ls_task_find_end_of_word(LETTER *llp,LETTER **rlp, LETTER **elp)
 {
 #ifdef LS1DEBUG
 		printf("entering ls_task_find_end_of_word\n");
@@ -1721,104 +1241,20 @@ void ls_task_find_end_of_word(LETTER *llp, LETTER **rlp, LETTER **elp)
 #ifdef LS1DEBUG
 		printf("found the end of word ");
 		printf("left=%u  right=%u\n",llp,*rlp);
-#endif
+#endif    
+
 }
 
-/* ******************************************************************
- *  Function Name:                      
- *      ls_task_fix_german_vowels()
- *
- *  Description:                
- *      converts the ae oe and ue vowels to their umlated cousins
- *
- *  Arguments:
- *		PLTS_T pLts_t
- *      LETTER  *llp    the left bounding pointer to the word
- *      LETTER **rlp    the right bounding pointer to the word
- *
- *  Return Value:                               
- *      Int				returns if the dictionar shoudl be searched again with this
- *						new word.
- *
- *  Comments:
- *		This function can be optimized a little (but not much)
- *
- *
- * *****************************************************************/
-int ls_task_fix_german_vowels(PLTS_T pLts_t, LETTER *llp, LETTER **rlp)
-{
-	int ret=0;
-	int move=0;
-	LETTER *elp;
-	LETTER *flp;
-	//mgs fix for	u eab added eue fix for neue...
-	for (elp=llp;elp->l_ch!=EOS;elp++)
-	{
-		if (ls_lower[(elp->l_ch)]=='q' && (ls_lower[((elp+1)->l_ch)]=='u'))
-		{
-			elp++;
-			continue;
-		}
-		if (ls_lower[(elp->l_ch)]=='e' && (ls_lower[((elp+1)->l_ch)]=='u'))
-		{
-			elp++;
-			continue;
-		}
-		if (ls_lower[((elp+1)->l_ch)] == 'e')
-		{
-			switch (elp->l_ch)
-			{
-			case 'a':
-				elp->l_ch=(unsigned char)0xE4;	//'ä';
-				move=1;
-				break;
-			case 'A':
-				elp->l_ch=(unsigned char)0xC4;	//'Ä';
-				move=1;
-				break;
-			case 'o':
-				elp->l_ch=(unsigned char)0xF6;	//'ö';
-				move=1;
-				break;
-			case 'O':
-				elp->l_ch=(unsigned char)0xD6;	//'Ö';
-				move=1;
-				break;
-			case 'u':
-				elp->l_ch=(unsigned char)0xFC;	//'ü';
-				move=1;
-				break;
-			case 'U':
-				elp->l_ch=(unsigned char)0xDC;	//'Ü';
-				move=1;
-				break;
-			}
-			if (move)
-			{
-				move=0;
-				ret=1;
-				for (flp=elp+1;flp->l_ch!=EOS;flp++)
-				{
-					flp->l_ch=(flp+1)->l_ch;
-				}
-				(*rlp)--;
-			}
-		}
-	}
-	return(ret);
-}
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_spell_mode()
+ *      ls_task_spell_mode
  *
  *  Description:          
  *      this function handles the case when [:mode spell on] is used
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -1831,8 +1267,8 @@ int ls_task_fix_german_vowels(PLTS_T pLts_t, LETTER *llp, LETTER **rlp)
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_spell_mode(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_spell_mode(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {
 	/*
 	 * Word spelling.
@@ -1859,21 +1295,16 @@ int ls_task_spell_mode(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 #endif
 
 		ls_spel_spell(phTTS,llp, rlp);
-#ifndef FRENCH
 		ls_task_do_right_punct(phTTS,MISS);
 		ls_task_readword(phTTS,&(pLts_t->cword[0]));
 
 		return(LS_TASK_LOOP);
-#else
-		return 3;
-#endif // FRENCH
 	}                  
 	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_minidic_search()
+ *      ls_task_minidic_search
  *
  *  Description:              
  *      search the mini dictionary sdic for any word in it
@@ -1881,56 +1312,6 @@ int ls_task_spell_mode(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *      these words ahve special pronunciations and attrubutes
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
- *
- *  Return Value:                                   
- *      a value that indicates what action to take next
- *      possible values are
- *      KEEP_SEARCHING  Tells ls_task_to continue the search for a possible
- *                      text type
- *      LS_TASK_LOOP    Return to the top of the while loop on ls_task_main
- *      SPELL_WORD      Spell the entire word
- *      FINISHED_WORD   The word was spoken. Read the next word from the pipe
- *
- *  Comments:
- *
- * *****************************************************************/
-int ls_task_minidic_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
-{
-#if (defined ENGLISH) || (defined SPANISH) || (defined ITALIAN)
-	char    *cp;
-	PLTS_T  pLts_t;
-	PKSD_T  pKsd_t;
-
-	pLts_t = phTTS->pLTSThreadData;
-	pKsd_t = phTTS->pKernelShareData;   
-#ifdef LS1DEBUG
-		printf("entering ls_task_minidic_search\n");
-#endif
-	// CAB 08/15/2002	Removed warning by typecast
-	if ( (cp = (char *)ls_task_wlookup(pLts_t, llp, (unsigned char *)&sdic[0])) != NULL)
-	{       /*eab mini dictionary lookup */
-		ls_util_send_phone_list(phTTS,cp);
-		pLts_t->lbphone=WBOUND;
-		pLts_t->rbphone=WBOUND;
-		return(FINISHED_WORD);
-	}
-#endif // (defined ENGLISH) || (defined SPANISH)
-	return(KEEP_SEARCHING);
-}
-
-/* ******************************************************************
- *  Function Name:  
- *      ls_task_math_mode()
- *
- *  Description:
- *      this function handles pronouncing some punctuation correctly when
- *      [:mode math on] is used
- *
- *  Arguments:                                                      
- *		PKSD_T pKsd_t
  *      LETTER *llp     the left bounding pointer of the word
  *      LETTER *rlp     The right bounding pointer of the word
  *
@@ -1945,83 +1326,40 @@ int ls_task_minidic_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_math_mode(PKSD_T pKsd_t, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_minidic_search(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {
-	if (llp+1==rlp && (pKsd_t->modeflag & MODE_MATH))   
-	{
-		if (ls_math_do_math(pKsd_t,(unsigned char )llp->l_ch)!=FALSE)
-			return(FINISHED_WORD);
+#if (defined ENGLISH) || (defined SPANISH)
+	char    *cp;
+	PLTS_T  pLts_t;
+	PKSD_T  pKsd_t;
+
+	pLts_t = phTTS->pLTSThreadData;
+	pKsd_t = phTTS->pKernelShareData;   
+#ifdef LS1DEBUG
+		printf("entering ls_task_minidic_search\n");
+#endif
+	if ( (cp = (char *)ls_task_wlookup(pLts_t, llp,&sdic[0])) != NULL)
+	{       /*eab mini dictionary lookup */
+		ls_util_send_phone_list(phTTS,cp);
+		pLts_t->lbphone=WBOUND;
+		pLts_t->rbphone=WBOUND;
+		return(FINISHED_WORD);
 	}
+#endif
 	return(KEEP_SEARCHING);
 }
-
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_categ_gram()
+ *      ls_task_math_mode
  *
  *  Description:
+ *      this function handles pronouncing some punctuation correctly when
+ *      [:mode math on] is used
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	text-to-speech handle
- *
- *  Return Value:                                   
- *		void
- *
- *  Comments:
- *
- * *****************************************************************/
-#ifdef FRENCH
-void ls_task_categ_gram(LPTTS_HANDLE_T phTTS)
-{
-	char *pt;
-	char c;
-	PLTS_T pLts_t = phTTS->pLTSThreadData;
-//	PKSD_T pKsd_t = phTTS->pKernelShareData;
-#ifdef DEBG
-    //if (DbgLs1) printf ("ls1.c categgram entree\n");
-#endif
-	
-	c = ls_lower [(char)(pLts_t->cword[0].l_ch)];
-	
-	pt = NULL;
-	if ( c>='a' && c<='z' )
-	{
-		if (categ [c-'a'] != NULL) 
-			pt = ls_task_wlookup(pLts_t, pLts_t->cword, (unsigned char *)categ[c-'a']);	// CAB 08/15/2002 removed warnings by typecast
-	}
-	else
-	{	// CAB 08/15/2002 removed warnings by typecast
-		pt = ls_task_wlookup(pLts_t, pLts_t->cword, (unsigned char *)categ[26]);
-	}
-
-	if (pt!=NULL) 
-	{
-		//sendpipe ((FRGC << 8) | *pt); 
-		//send the grammatical category through the pipe
-		//picked up in ph_task.c
-		ls_util_send_phone( phTTS, ((FRGC << 8) | *pt));
-	}
-#ifdef DEBG
-    if (DbgLs1) printf ("ls_task.c ls_task_categ_gram sortie %4x\n", (FRGC << 8) | *pt);
-#endif
-	
-} /* ls_task_categ_gram */
-#endif //FRENCH
-
-/* ******************************************************************
- *  Function Name:  
- *      ls_task_dictionary_search()
- *
- *  Description:       
- *      this function searches the usd dictionary and the main dictionary
- *      looking out for abbreviations
- *
- *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -2034,16 +1372,43 @@ void ls_task_categ_gram(LPTTS_HANDLE_T phTTS)
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_dictionary_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_math_mode(PKSD_T pKsd_t,LETTER *llp,LETTER *rlp)
+{
+	if (llp+1==rlp && (pKsd_t->modeflag & MODE_MATH))   
+	{
+		if (ls_math_do_math(pKsd_t,(unsigned char )llp->l_ch)!=FALSE)
+			return(FINISHED_WORD);
+	}
+	return(KEEP_SEARCHING);
+}
+/*
+ *  Function Name:  
+ *      ls_task_dictionary_search
+ *
+ *  Description:       
+ *      this function searches the usd dictionary and the main dictionary
+ *      looking out for abbreviations
+ *
+ *  Arguments:                                                      
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
+ *
+ *  Return Value:                                   
+ *      a value that indicates what action to take next
+ *      possible values are
+ *      KEEP_SEARCHING  Tells ls_task_to continue the search for a possible
+ *                      text type
+ *      LS_TASK_LOOP    Return to the top of the while loop on ls_task_main
+ *      SPELL_WORD      Spell the entire word
+ *      FINISHED_WORD   The word was spoken. Read the next word from the pipe
+ *
+ *  Comments:
+ *
+ */
+int ls_task_dictionary_search(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {
 	int flag;
-	int has_dot=0;
-
-#ifdef WORK_IN_PROGRESS
-	int i, count;
-#endif
-
 	int context;
 	char    *cp;
 	PLTS_T pLts_t;
@@ -2053,7 +1418,6 @@ int ls_task_dictionary_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 #ifdef LS1DEBUG
 		printf("entering ls_task_dictionary_search\n");
 #endif
-
 	/*
 	 * Before you do *anything*, look up the word
 	 * in the dictionaries. This gives the client the ability
@@ -2074,71 +1438,44 @@ int ls_task_dictionary_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 	 *	with numbers it does a ls_task_lookahead to see if the next item is in
 	 *	nabtab
 	 */
-
 #ifdef LS1DEBUG
 	printf("%c %02x -- %c %02x\n",llp->l_ch,llp->l_ch,(llp+1)->l_ch,(llp+1)->l_ch);
 #endif
 
-	if (rlp>=llp+2 && (rlp-1)->l_ch=='.' && ls_util_is_dot(pLts_t) == FALSE) 
-	{	
-
-		if ((flag = ls_util_lookup(phTTS,llp, rlp-1, FABBREV)) != MISS) 
+	if (rlp>=llp+2 && (rlp-1)->l_ch=='.')
+	{
+		if ((flag=ls_util_lookup(phTTS,llp, rlp-1, FABBREV)) != MISS)
 		{
-#ifndef FRENCH
 			ls_task_do_right_punct(phTTS,flag);
 			ls_task_readword(phTTS,&(pLts_t->cword[0]));
-			return LS_TASK_LOOP;
-#else
-	return 3;
-#endif // FRENCH
+			return(LS_TASK_LOOP);
 		}
-	} 
-	else 
+	}
+	else
 	{
-#ifdef FRENCH
-		ls_task_categ_gram(phTTS);
-#endif
 		context = FIRST;
 		if (ls_util_is_dot(pLts_t) != FALSE)
 		{
 			context = FABBREV;
-			if (rlp>=llp+2 && (rlp-1)->l_ch=='.')
-			{
-				has_dot=1;
-				(rlp-1)->l_ch=0;
-			}
-		}
-		if (ls_util_is_clause(pLts_t)==TRUE && rlp>=llp+2 && (rlp-1)->l_ch=='.')
-		{
-			context=FABBREV;
-			has_dot=1;
-			(rlp-1)->l_ch=0;
 		}
 		/* xxxx eab 9/94 added to take care of 5 sq. ft. double
-		abbrev in context*/
+			abbrev in context*/
 		/* Change 7/11/96 to fix 5 sq. ft. problem by removing pLts_t->isnumab.  GL */
 		/* GL 11/21/1996, set the handling approach based on the language */
 		/* GL 02/25/1997, restore pLts_t->isnumabr back  */  
-#ifndef GWMICRO
 #ifdef ENGLISH
-		// CAB 08/15/2002 Removed warning by typecast
 		if(pLts_t->isnumabr && context == FABBREV &&
-			(cp=(char *)ls_task_wlookup(pLts_t, &(pLts_t->cword[0]), (unsigned char *)&nabtab[0])) != NULL)
+			(cp=(char *)ls_task_wlookup (pLts_t, &(pLts_t->cword[0]), &nabtab[0])) != NULL)
 #endif
-#if (defined SPANISH) || (defined ITALIAN)
+#ifdef SPANISH
 		/* GL 10/05/1998, Handle Spanish number abbreviation like German */
 		/* if(pLts_t->isnumabr && context == FABBREV && */
-		// CAB 08/15/2002 Removed warning by typecast
 		if(pLts_t->isnumabr &&
-			(cp=(char *)ls_task_wlookup(pLts_t, &(pLts_t->cword[0]), (unsigned char *)&nabtab[0])) != NULL)
+			(cp=(char *)ls_task_wlookup (pLts_t, &(pLts_t->cword[0]), &nabtab[0])) != NULL)
 #endif
 #ifdef GERMAN
-		// CAB 08/15/2002 Removed warning by typecast
 		if(pLts_t->isnumabr &&
-			(cp=(char *)ls_task_wlookup(pLts_t, &(pLts_t->cword[0]), (unsigned char *)&nabtab[0])) != NULL)
-#endif
-#ifdef FRENCH
-		if (0)
+			(cp=(char *)ls_task_wlookup (pLts_t, &(pLts_t->cword[0]), &nabtab[0])) != NULL)
 #endif
 		{
 			if(pLts_t->pflag != FALSE)      /* Pick right form.     */
@@ -2146,91 +1483,34 @@ int ls_task_dictionary_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 				while (*cp++ != SIL);
 			}
 			ls_util_send_phone_list(phTTS,cp);  /* Send abbreviation.    */
-			if (!has_dot)
-				ls_util_read_item(phTTS);           /* Eat up the ".".      */
+			ls_util_read_item(phTTS);             /* Eat up the ".".      */
 			ls_task_do_right_punct(phTTS,MISS);
 			ls_task_readword(phTTS,&(pLts_t->cword[0]));    /* Advance, continue.   */
 			return(LS_TASK_LOOP);
 		}
-		if (has_dot)
-		{
-			// restore the removed dot.
-			(rlp-1)->l_ch='.';
-		}
-#endif		
-		if ((flag=ls_util_lookup(phTTS,llp, rlp, context)) != MISS) 
+		
+		if ((flag=ls_util_lookup(phTTS,llp, rlp, context)) != MISS)
 		{
 			if (flag == ABBREV)     /* Need to gobble up    */
-			{
 				ls_util_read_item(phTTS);                     /* the "." here.        */
-#ifdef GWMICRO
-				return(KEEP_SEARCHING);
-#endif
-			}
-#ifndef FRENCH
 			ls_task_do_right_punct(phTTS,flag);
+
 			ls_task_readword(phTTS,&(pLts_t->cword[0]));
+
 			return(LS_TASK_LOOP);
-#else
-			return FINISHED_WORD;
-#endif // FRENCH
 		}
 	}
-	/*eab 1/5/99 temporary code for ce to reduce dictionary
-	will get more eligant with the re-write*/
-
-	/* this is fir a class of imxxx words */
-#ifdef nevermore	
-	if( ( (llp->l_ch,llp->l_ch == 'i') && 
-		(llp+1)->l_ch == 'm') &&
-		( (llp+2)->l_ch == 'p'||
-		(llp+2)->l_ch == 'b' )
-		)
-	{
-		ls_util_send_phone(phTTS,IX);
-		ls_util_send_phone(phTTS,M);
-		for(i=0;i<NGWORD;i++)
-		{
-			pLts_t->cword[i] = pLts_t->cword[i+2];
-		}
-		return(-2);
-	}
-#endif
-
-		/*eab 1/5/99 temporary code for ce to reduce dictionary
-	will get more eligant with the re-write*/
-#ifdef WORK_IN_PROGRESS
-
-	if ( (cp = (char *)ls_task_prelookup(pLts_t, llp, &count,&predic[0])) != NULL)
-	{       /*eab mini dictionary lookup */
-		ls_util_send_phone_list(phTTS,cp);
-		pLts_t->lbphone = WBOUND;
-		// pLts_t->rbphone = WBOUND;
-		// ls_util_send_phone(phTTS,IX);
-		// ls_util_send_phone(phTTS,N);
-		for(i=0; i<NGWORD; i++)
-		{
-			pLts_t->cword[i] = pLts_t->cword[i+count];
-			if(pLts_t->cword[i+2]. l_ch == '0')
-				break;
-		}
-		return(-count);
-	}
-#endif 
-
-	return (KEEP_SEARCHING);
+	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_strip_left_punctuation()
+ *      ls_task_strip_left_punctuation
  *
  *  Description:             
  *      this function strips off the right punctuation from the word
  *      and changes llp for the character stripped
  *
  *  Arguments:                                                      
- *		PLTS_T pLts_t
  *      LETTER **llp    the left bounding pointer of the word
  *      LETTER *rlp     The right bounding pointer of the word
  *
@@ -2240,8 +1520,8 @@ int ls_task_dictionary_search(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *  Comments:       
  *      llp is changed by this function and is passed back to the caller
  *
- * *****************************************************************/
-void ls_task_strip_left_punctuation(PLTS_T pLts_t, LETTER **llp, LETTER *rlp)        
+ */
+void ls_task_strip_left_punctuation(PLTS_T pLts_t,LETTER **llp,LETTER *rlp)        
 {
 	/*
 	 * Pull off all left and
@@ -2267,7 +1547,7 @@ void ls_task_strip_left_punctuation(PLTS_T pLts_t, LETTER **llp, LETTER *rlp)
 	pLts_t->rbphone = WBOUND;
 	/* Change this "while" to an "if" to strip only 1 layer.        */
 	while ((lsctype[(*llp)->l_ch]&LS) != 0)
-	{
+	{                    
 #ifdef LS1DEBUG
 			printf("in left stripping loop %c\n",(*llp)->l_ch);
 #endif
@@ -2279,17 +1559,15 @@ void ls_task_strip_left_punctuation(PLTS_T pLts_t, LETTER **llp, LETTER *rlp)
 		++(*llp);
 	}
 }           
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_strip_right_punctuation()
+ *      ls_task_strip_right_punctuation
  *
  *  Description:             
  *      this function strips off the left punctuation from the word
  *      and changes rlp for the character stripped
  *
  *  Arguments:                                                      
- *		PLTS_T pLts_t
  *      LETTER *llp     the left bounding pointer of the word
  *      LETTER **rlp    The right bounding pointer of the word
  *
@@ -2299,13 +1577,13 @@ void ls_task_strip_left_punctuation(PLTS_T pLts_t, LETTER **llp, LETTER *rlp)
  *  Comments:       
  *      rlp is changed by this function and is passed back to the caller
  *
- * *****************************************************************/
-void ls_task_strip_right_punctuation(PLTS_T pLts_t, LETTER *llp, LETTER **rlp)
+ */
+void ls_task_strip_right_punctuation(PLTS_T pLts_t,LETTER *llp,LETTER **rlp)
 {
 #ifdef LS1DEBUG
 		printf("entering ls_task_strip_right_punctuation\n");
 #endif
-	/* Change this "while" to an "if" to strip only 1 layer. */
+	/* Change this "while" to an "if" to strip only 1 layer.        */
 	while ((*rlp)!=llp && (lsctype[((*rlp)-1)->l_ch]&RS)!=0) 
 	{
 #ifdef LS1DEBUG
@@ -2341,20 +1619,18 @@ void ls_task_strip_right_punctuation(PLTS_T pLts_t, LETTER *llp, LETTER **rlp)
 		}
 	}
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_spell_all_punct()
+ *      ls_task_spell_all_punct
  *
  *  Description:               
  *      handles speaking words that are all punctuation
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
- *      LETTER *lp1				The left bounding pointer of the whole word
- *      LETTER *lp2				The right bounding pointer of the whole word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
+ *      LETTER *lp1     The left bounding pointer of the whole word
+ *      LETTER *lp2     The right bounding pointer of the whole word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -2367,8 +1643,8 @@ void ls_task_strip_right_punctuation(PLTS_T pLts_t, LETTER *llp, LETTER **rlp)
  *
  *  Comments:
  *
- * ******************************************************************/
-int ls_task_spell_all_punct(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, LETTER *lp1, LETTER *lp2)
+ */
+int ls_task_spell_all_punct(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp,LETTER *lp1,LETTER *lp2)
 {
 	PLTS_T pLts_t;
 	pLts_t = phTTS->pLTSThreadData;
@@ -2382,14 +1658,10 @@ int ls_task_spell_all_punct(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, LETTE
 			printf("null word spell\n");
 #endif
 
-#ifndef FRENCH
 		ls_task_do_right_punct(phTTS,MISS);
 		ls_task_readword(phTTS,&(pLts_t->cword[0]));
 
 		return(LS_TASK_LOOP);
-#else
-		return 3;
-#endif
 	}
 	/*
 	 * Deal with any side effects of the
@@ -2408,18 +1680,17 @@ int ls_task_spell_all_punct(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, LETTE
 	return(KEEP_SEARCHING);
 }
 
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_dictionary_after_punct()
+ *      ls_task_dictionary_after_punct
  *
  *  Description:                      
  *      this function searches the dictionaries after all the puntiation 
  *      is stripped
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Tetx-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -2432,8 +1703,8 @@ int ls_task_spell_all_punct(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp, LETTE
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_dictionary_after_punct(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER **rlp)
+ */
+int ls_task_dictionary_after_punct(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER **rlp)
 {
 	int context;
 	int flag;
@@ -2482,20 +1753,18 @@ int ls_task_dictionary_after_punct(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER **r
 		return(FINISHED_WORD);
 	}
 	return(KEEP_SEARCHING);
-}
-
-/* ******************************************************************
+} 
+/*
  *  Function Name:  
- *      ls_task_spell_vs_speak()
+ *      ls_task_spell_vs_speak
  *
  *  Description:              
  *      this function decides weather or not to spell the word
  *      if the word is to be spelled, spell the word now
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -2508,14 +1777,16 @@ int ls_task_dictionary_after_punct(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER **r
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_spell_vs_speak(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_spell_vs_speak(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {   
 /*
  *  run through the new speak/spell rule tables ...
  */
 	PKSD_T	pKsd_t;
 	pKsd_t = phTTS->pKernelShareData;   
+
+
 
 #ifdef LS1DEBUG
 	printf("entering ls_task_spell_vs_speak\n");
@@ -2531,32 +1802,29 @@ int ls_task_spell_vs_speak(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 				/* debug switch */
 		if (DT_DBG(LTS_DBG,0x400))
 			{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
 				if (pKsd_t->dbglog)			/*mfg 05/13/98 added debug support*/
-					fprintf((FILE *)pKsd_t->dbglog,"\nSPELL IT (HIT)");
-#endif // MSDOS
+					fprintf(pKsd_t->dbglog,"\nSPELL IT (HIT)");
+#endif     
 				printf("\nSPELL IT (HIT)");
-#endif // ARM7_NOSWI
-		}
+			}
+
 
 		ls_spel_spell(phTTS,llp,rlp);
 		return(FINISHED_WORD);
 	}                         
 	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_single_letter_spell_rules()
+ *      ls_task_single_letter_spell_rules
  *
  *  Description:                         
  *      this function takes care of spelling single lettter correctly
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -2569,15 +1837,12 @@ int ls_task_spell_vs_speak(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {
 	int c;
-#ifndef FRENCH
 	LETTER *lp1;
 	int flag;
-#endif //warning removal
-	//int done=0;
 	PLTS_T pLts_t;
 	pLts_t = phTTS->pLTSThreadData;
 
@@ -2619,14 +1884,10 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
 			printf(" spell cap letter \n");
 #endif
 
-#ifndef FRENCH
 			return(SPELL_WORD);
-#else
-			return 1;
-#endif // FRENCH
 		}                                         
 
-#ifdef ENGLISH_US
+#ifdef ENGLISH
 		/*
 		 * I    => [`A].        Note stress.
 		 * "I"  => ['A].        This is consistant with
@@ -2640,53 +1901,7 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
 			else            
 				ls_util_send_phone(phTTS,S2);
 
-			ls_util_send_phone(phTTS,US_AY);			
-			return(FINISHED_WORD);
-		}
-
-		/*
-		 * The single character word "a" has two
-		 * different pronounciations. The default one, from
-		 * the spelling entry in the dictionary, is ['e]. The
-		 * exception (actually the most common case) is [x].
-		 * Use [x] if no stripping, and the "a" is not sitting
-		 * against a punctuation mark ("a box." vs "box a.").
-		 */
-        /*
-           GL 9/10/1996, add checking isnumabr to fix "4.4 a" problem
-		   GL 8/14/1997, for BATS#441 only pLts_t->isnumabr is 0  or 1 "a" will be "AX"
-         */
-		if ((c=='a' || c=='A') && (pLts_t->isnumabr == 0 || pLts_t->isnumabr == 1)
-			&& ((pLts_t->lflag)&(LSTRIP|RSTRIP))==0 && ls_util_is_white(&(pLts_t->citem))==TRUE)
-		{
-#ifdef NEW_LTS
-			pLts_t->word_info[pLts_t->cur_word_index].form_class = FC_ART;
-#else
-			pLts_t->fc_struct[pLts_t->fc_index] = FC_ART;
-#endif
-			ls_util_send_phone(phTTS,SPECIALWORD);	
-			ls_util_send_phone(phTTS,US_AX);			
-#ifdef LS1DEBUG
-			printf(" a to ah code \n");
-#endif
-			return(FINISHED_WORD);
-		}
-#endif // ENGLISH_US
-#ifdef ENGLISH_UK
-		/*
-		 * I    => [`A].        Note stress.
-		 * "I"  => ['A].        This is consistant with
-		 * (I)  => ['A].        the spelling entry.
-		 */
-
-		if (c=='i' || c=='I')
-		{
-			if (((pLts_t->lflag)&(LSTRIP|RSTRIP)) != 0)
-				ls_util_send_phone(phTTS,S1);
-			else            
-				ls_util_send_phone(phTTS,S2);
-
-			ls_util_send_phone(phTTS,UK_AY);			
+			ls_util_send_phone(phTTS,AY);			
 			return(FINISHED_WORD);
 		}
 
@@ -2707,35 +1922,20 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
 		{
 			pLts_t->fc_struct[pLts_t->fc_index] = FC_ART;
 			ls_util_send_phone(phTTS,SPECIALWORD);	
-			ls_util_send_phone(phTTS,UK_AX);			
+			ls_util_send_phone(phTTS,AX);			
 #ifdef LS1DEBUG
 			printf(" a to ah code \n");
 #endif
 			return(FINISHED_WORD);
 		}
-#endif //ENGLISH_UK
-#ifdef SPANISH_SP
-		/*igrega or i code*/
-		if ((c=='y' || c=='Y')
-		&& ((pLts_t->lflag)&(LSTRIP|RSTRIP))==0 && ls_util_is_white(&(pLts_t->citem))!=FALSE)
-		{
-			pLts_t->fc_struct[pLts_t->fc_index] = FC_CONJ;
-			ls_util_send_phone(phTTS,SP_I);
-#ifdef LS1DEBUG
-			printf(" iggre to i  code \n");
 #endif
-			return(FINISHED_WORD);
-		}
-
-#endif // SPANISH_SP
-
-#ifdef SPANISH_LA
+#ifdef SPANISH
 		/*igrega or i code*/
 		if ((c=='y' || c=='Y')
 		&& ((pLts_t->lflag)&(LSTRIP|RSTRIP))==0 && ls_util_is_white(&(pLts_t->citem))!=FALSE)
 		{
 			pLts_t->fc_struct[pLts_t->fc_index] = FC_CONJ;
-			ls_util_send_phone(phTTS,LA_I);
+			ls_util_send_phone(phTTS,E_I);
 #ifdef LS1DEBUG
 			printf(" iggre to i  code \n");
 #endif
@@ -2743,27 +1943,7 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
 			return(FINISHED_WORD);
 		}
 
-#endif // SPANISH_LA
-#ifdef ITALIAN
-		/*igrega or i code*/
-		if ((c=='y' || c=='Y')
-		&& ((pLts_t->lflag)&(LSTRIP|RSTRIP))==0 && ls_util_is_white(&(pLts_t->citem))!=FALSE)
-		{
-			pLts_t->fc_struct[pLts_t->fc_index] = FC_CONJ;
-			ls_util_send_phone(phTTS,LA_I);
-#ifdef LS1DEBUG
-			printf(" iggre to i  code \n");
-#endif
-
-			return(FINISHED_WORD);
-		}
-		if (IS_LOWER(c))
-		{
-			return(KEEP_SEARCHING);
-		}
-#endif //ITALIAN
-
-
+#endif		
 		/*
 		 * Most other single letter words get
 		 * spelled. Watch out for single character numbers
@@ -2771,70 +1951,15 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
 		 * characters) which must go through the number
 		 * processing heuristics.
 		 */
-#ifndef FRENCH
 		if (c!=0xBC && c!=0xBD && !IS_DIGIT(llp->l_ch))
-#else
-		if (c!=0xBC && c!=0xBD && ( (lsctype[c] & O) == 0)
-		&& !IS_DIGIT(llp->l_ch) )
-#endif // FRENCH
 		{
 #ifdef LS1DEBUG
 			printf("single letter spell\n");
 #endif
 
-#ifndef FRENCH
 			return(SPELL_WORD);
-#else
-			switch (c)
-			{
-				case ':':
-				case '-':
-					if ( ls_util_is_white (&(pLts_t->citem)) )
-					{	ls_util_send_phone(phTTS, COMMA);
-						return 2;  /* il dit : il ... */
-					}
-					else
-					{
-						return 1; /* Spell  :, */
-					}
-					break;
-				case '?':
-					if ( ls_util_is_white (&(pLts_t->citem)) || ls_util_is_dot(pLts_t) )
-					{	if (pLts_t->wstate == IS_WH)
-						{
-							ls_util_send_phone (phTTS, PERIOD); /* qui est-tu ?  ou  ... ?. */
-						}
-						else
-						{
-							ls_util_send_phone (phTTS, QUEST);  /* viens ? ou viens ?. */
-						}
-						pLts_t->wstate = FIRST;
-						return 2;
-					}
-					else
-					{
-						return 1; /* Spell  ?, */
-					}
-					break;
-				case '!':
-					if ( ls_util_is_white (&(pLts_t->citem)) || ls_util_is_dot(pLts_t) )
-					{	ls_util_send_phone (phTTS, EXCLAIM);
-						pLts_t->wstate = FIRST;
-						return 2;  /* Ah bon ! Il dit ... ou Ah !. */
-					}
-					else
-					{
-						return 1; /* Spell  :, */
-					}
-					break;
-				default : /* D G % " { = ] */
-					return 1;   /* spell */
-					break;
-			} /* switch */
-#endif //FRENCH
 		}
 	}
-#ifndef FRENCH
 	else
 	{
 		flag = FALSE;                   /* Start validation.    */
@@ -2890,13 +2015,11 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
 			return(FINISHED_WORD);
 		}
 	}
-#endif //#ifndef FRENCH
 	return(KEEP_SEARCHING);
-}
-
-/* ******************************************************************
+}           
+/*
  *  Function Name:  
- *      ls_task_remove_case()
+ *      ls_task_remove_case
  *
  *  Description:           
  *      this function removes the case from the current word
@@ -2916,27 +2039,25 @@ int ls_task_single_letter_spell_rules(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER 
  *
  *  Comments:
  *
- * *****************************************************************/
-void ls_task_remove_case(LETTER *llp, LETTER *rlp)
+ */
+void ls_task_remove_case(LETTER *llp,LETTER *rlp)
 {       
 	while (llp != rlp) 
 	{
-		llp->l_ch = ls_lower[(llp->l_ch)];
+		llp->l_ch = ls_lower[llp->l_ch];
 		++llp;
 	}
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_Dr_Sr_process()
+ *      ls_task_Dr_Sr_process
  *
  *  Description:             
  *      this function takes care of the Dr. and St. abbreviations
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -2950,10 +2071,10 @@ void ls_task_remove_case(LETTER *llp, LETTER *rlp)
  *  Comments:
  *      doctor and saint if the first letter of the next word 
  *      is capitlaized
- * *****************************************************************/
-#ifdef ENGLISH // NAL warning removal
-int ls_task_Dr_St_process(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_Dr_St_process(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 { 
+#ifdef ENGLISH
 	int     c1;
 	int     c2;
 	PLTS_T pLts_t;
@@ -3002,11 +2123,7 @@ int ls_task_Dr_St_process(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 				else
 				{
 					/* GL 03/03/1997  it is doctor or saint if is the first word of sentenct */
-#ifdef NEW_LTS
-					if (pLts_t->cur_word_index == 1)
-#else
 					if (pLts_t->fc_index == 1)
-#endif // NEW_LTS
 						ls_util_send_phone_list(phTTS,c1=='s' ? psaint : pdoctor);
 					else
 						ls_util_send_phone_list(phTTS,c1=='s' ? pstreet : pdrive);
@@ -3014,7 +2131,6 @@ int ls_task_Dr_St_process(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 
 				ls_util_send_phone(phTTS,pLts_t->rbphone);
 				ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-				pLts_t->stuff_left_in_cword=1;
 
 				return(LS_TASK_LOOP);
 			}
@@ -3024,21 +2140,21 @@ int ls_task_Dr_St_process(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 		}
 	}   
 	return(KEEP_SEARCHING);
+#endif /* end of #ifdef ENGLISH */
 }
-#endif /* #ifdef ENGLISH */
 
-/* ******************************************************************
+
+/*
  *  Function Name:  
- *      ls_task_set_sign_flag()
+ *      ls_task_set_sign_flag
  *
  *  Description:             
  *      This function takes care of setting the sign flag for numbers
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
- *      LETTER **lp1			the left bounding pointer after the sign was removed
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
+ *      LETTER **lp1    the left bounding pointer after the sign was removed
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -3052,8 +2168,8 @@ int ls_task_Dr_St_process(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *  Comments:
  *      this function changes lp1 for use in the later number 
  *      processing functions
- * *****************************************************************/
-int ls_task_set_sign_flag(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, LETTER **lp1)
+ */
+int ls_task_set_sign_flag(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp,LETTER **lp1)
 {
 	PKSD_T  pKsd_t;
 	PLTS_T  pLts_t;
@@ -3086,7 +2202,7 @@ int ls_task_set_sign_flag(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, LETTER
 	}
 	/* GL 11/07/1996, change to fix Spanish Decimal number */
 	/* SPANISH use the "." and "," just as MODE_EUROPE for both Latin and Spanish */
-#if defined (SPANISH_SP) || defined (GERMAN)
+#if defined (SPANISH) || defined (GERMAN)
 		pLts_t->fchar = ',';
 		pLts_t->schar = '.';
 #endif
@@ -3109,28 +2225,21 @@ int ls_task_set_sign_flag(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, LETTER
 #ifdef LS1DEBUG
 			printf(" spell from num processing\n");
 #endif
-
-#ifndef FRENCH
 			return(SPELL_WORD);
-#else
-			return 1;
-#endif
 		}
 	}                          
 	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:
- *      ls_task_currency_processing()
+ *      ls_task_currency_processing 
  *
  *  Description:
  *      this function takes care of the currency processing 
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE-T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -3143,27 +2252,18 @@ int ls_task_set_sign_flag(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, LETTER
  *
  *  Comments:
  *
- * *****************************************************************/
-#ifndef FRENCH
-int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
-#else
-int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, LETTER *rlp)
-#endif
+ */
+int ls_task_currency_processing(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {   
 	NUM     num;
 	LETTER *lp2;
-	PLTS_T pLts_t;
-#ifndef FRENCH 
 	int     type;
 	int     flag;
 	char    *cp;
-#else
-	int Fini=0;
-#endif
+	PLTS_T pLts_t;
 	
 	pLts_t = phTTS->pLTSThreadData;
-
-#ifndef FRENCH
+	
 #ifdef LS1DEBUG
 		printf("entering ls_task_currency_processing\n");
 #endif
@@ -3178,7 +2278,7 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 	printf("currency rules ");
 	printf("left=%u  right=%u\n",llp,rlp);
 #endif
-	if (llp->l_ch=='$' || llp->l_ch==0xA3 || llp->l_ch==0x80) 
+	if (llp->l_ch=='$' || llp->l_ch==0xA3) 
 	{
 		type = llp->l_ch;
 		if (++llp == rlp)               /* Lone currency mark.  */
@@ -3237,8 +2337,7 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 		{
 			flag = TRUE;            /* Did ls_task_lookahead.       */
 			ls_task_readword(phTTS,&(pLts_t->nword[0]));
-			// CAB 08/15/2002 Removed warning by typecast
-			cp = ls_task_wlookup(pLts_t, &(pLts_t->nword[0]), (unsigned char *)&nwdtab[0]);
+			cp = ls_task_wlookup(pLts_t, &(pLts_t->nword[0]), &nwdtab[0]);
 			if (cp != FALSE) 
 			{
 				ls_proc_do_sign(phTTS,pLts_t->sign);
@@ -3249,61 +2348,31 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 				while (llp->l_ch != EOS)
 					++llp;
 
-#ifdef SPANISH_SP
+#ifdef SPANISH
 				/* GL 11/16/1998, BATS#721 fix number with currency sign */
 				ls_util_send_phone(phTTS,WBOUND);
-				ls_util_send_phone(phTTS,SP_D);
+				ls_util_send_phone(phTTS,E_D);
 //				ls_util_send_phone(phTTS,S1);
-				ls_util_send_phone(phTTS,SP_E);
+				ls_util_send_phone(phTTS,E_E);
 #endif
-#ifdef SPANISH_LA
-				/* GL 11/16/1998, BATS#721 fix number with currency sign */
-				ls_util_send_phone(phTTS,WBOUND);
-				ls_util_send_phone(phTTS,LA_D);
-//				ls_util_send_phone(phTTS,S1);
-				ls_util_send_phone(phTTS,LA_E);
-#endif
-#ifdef ITALIAN
-				/* GL 11/16/1998, BATS#721 fix number with currency sign */
-				ls_util_send_phone(phTTS,WBOUND);
-				ls_util_send_phone(phTTS,IT_D);
-//				ls_util_send_phone(phTTS,S1);
-				ls_util_send_phone(phTTS,IT_E);
-#endif
-				if (type==0x80)
-				{
-					ls_util_send_phone_list(phTTS,peuro);
-				}
-				else
-				{
-					ls_util_send_phone_list(phTTS,type=='$' ? pdollar : ppound);
-				}
+
+				ls_util_send_phone_list(phTTS,type=='$' ? pdollar : ppound);
 
 /* 
  * JDB: this looks like it is only for ENGLISH_US, so for now it's
  *  conditional
  */				
 #ifdef ENGLISH_US
-				ls_util_send_phone(phTTS,US_Z);
+				ls_util_send_phone(phTTS,Z);
 #endif
 #ifdef ENGLISH_UK
-				ls_util_send_phone(phTTS,UK_Z);
+				ls_util_send_phone(phTTS,Z);
 #endif
 /* GL 02/14/1997, add pural for Spanish */
-#ifdef SPANISH_SP
+#ifdef SPANISH
 				/* GL 11/16/1998, BATS#721 fix number with currency sign */
-				ls_util_send_phone(phTTS,SP_E);
-				ls_util_send_phone(phTTS,SP_S);
-#endif
-#ifdef SPANISH_LA
-				/* GL 11/16/1998, BATS#721 fix number with currency sign */
-				ls_util_send_phone(phTTS,LA_E);
-				ls_util_send_phone(phTTS,LA_S);
-#endif
-#ifdef ITALIAN
-				/* GL 11/16/1998, BATS#721 fix number with currency sign */
-				ls_util_send_phone(phTTS,IT_E);
-				ls_util_send_phone(phTTS,IT_S);
+				ls_util_send_phone(phTTS,E_E);
+				ls_util_send_phone(phTTS,E_S);
 #endif
 				return(FINISHED_WORD);
 			}
@@ -3330,14 +2399,7 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 #endif
 				pLts_t->pflag = ls_proc_do_number(phTTS,num.n_ilp, num.n_irp, FALSE);
 
-				if (type==0x80)
-				{
-					ls_util_send_phone_list(phTTS,peuro);
-				}
-				else
-				{
-					ls_util_send_phone_list(phTTS,type=='$' ? pdollar : ppound);
-				}
+				ls_util_send_phone_list(phTTS,type=='$' ? pdollar : ppound);
 
 /* 
  * JDB: this is more plural stuff that doesn't seem to happen
@@ -3345,41 +2407,21 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
  */
 #ifdef ENGLISH_US
 				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,US_Z);
-#endif
+					ls_util_send_phone(phTTS,Z);
+#endif			
 #ifdef ENGLISH_UK
 				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,UK_Z);
-#endif
+					ls_util_send_phone(phTTS,Z);
+#endif							
 /* GL 02/14/1997, add pural for Spanish */
-#ifdef SPANISH_SP
+#ifdef SPANISH
 				if (pLts_t->pflag != FALSE)
 				{
 					/* GL 11/16/1998, BATS#721 fix number with currency sign */
-					ls_util_send_phone(phTTS,SP_E);
-				    ls_util_send_phone(phTTS,SP_S);
+					ls_util_send_phone(phTTS,E_E);
+				    ls_util_send_phone(phTTS,E_S);
 				}
 #endif
-#ifdef SPANISH_LA
-				if (pLts_t->pflag != FALSE)
-				{
-					/* GL 11/16/1998, BATS#721 fix number with currency sign */
-					ls_util_send_phone(phTTS,LA_E);
-				    ls_util_send_phone(phTTS,LA_S);
-				}
-#endif
-#ifdef ITALIAN
-				if (pLts_t->pflag != FALSE)
-				{
-					/* GL 11/16/1998, BATS#721 fix number with currency sign */
-					ls_util_send_phone(phTTS,IT_E);
-				    ls_util_send_phone(phTTS,IT_S);
-				}
-#endif
-#ifdef FRENCH
-				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,F_Z);
-#endif	
 				if (num.n_flp == NULL) 
 				{
 					if (flag == FALSE)
@@ -3387,7 +2429,6 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 					ls_util_send_phone(phTTS,pLts_t->rbphone);
 
 					ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-					pLts_t->stuff_left_in_cword=1;
 
 					return(LS_TASK_LOOP);
 				}
@@ -3400,7 +2441,6 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 					ls_util_send_phone(phTTS,pLts_t->rbphone);
 
 					ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-					pLts_t->stuff_left_in_cword=1;
 					return(LS_TASK_LOOP);
 				}
 #ifndef ENGLISH_UK
@@ -3418,36 +2458,23 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 #endif
 			pLts_t->pflag = ls_proc_do_number(phTTS,lp2, num.n_frp, FALSE);
 			ls_util_send_phone(phTTS,WBOUND);
-			if (type == '$' || type==0x80) 
+			if (type == '$') 
 			{
 				ls_util_send_phone_list(phTTS,pcent);
 				
 /* JDB: again, ENGLISH plurals made conditional... */				
 #ifdef ENGLISH_US
 				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,US_S);
-#endif
+					ls_util_send_phone(phTTS,S);
+#endif					
 #ifdef ENGLISH_UK
 				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,UK_S);
-#endif
+					ls_util_send_phone(phTTS,S);
+#endif					
 /* GL 02/14/1997, add pural for Spanish */
-#ifdef SPANISH_SP
+#ifdef SPANISH
 				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,SP_S);
-#endif
-#ifdef SPANISH_LA
-				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,LA_S);
-#endif
-#ifdef ITALIAN
-				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,IT_S);
-#endif
-
-#ifdef FRENCH
-				if (pLts_t->pflag != FALSE)
-					ls_util_send_phone(phTTS,F_S);
+					ls_util_send_phone(phTTS,E_S);
 #endif
 			} 
 			else
@@ -3456,7 +2483,6 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 			{
 				ls_util_send_phone(phTTS,pLts_t->rbphone);
 				ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-				pLts_t->stuff_left_in_cword=1;
 				return(LS_TASK_LOOP);
 			}
 			return(FINISHED_WORD);
@@ -3467,112 +2493,42 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
 		pLts_t->pflag = -1;
 #endif
 		pLts_t->pflag = ls_proc_do_number(phTTS,llp, rlp, FALSE);
-		if (type==0x80)
-		{
-			ls_util_send_phone_list(phTTS,peuro);
-		}
-		else
-		{
-			ls_util_send_phone_list(phTTS,type=='$' ? pdollar : ppound);
-		}
+		ls_util_send_phone_list(phTTS,type=='$' ? pdollar : ppound);
 
 /* JDB: again, ENGLISH plurals made conditional... */						
 #ifdef ENGLISH_US
 		if (pLts_t->pflag != FALSE)
-			ls_util_send_phone(phTTS,US_Z);
+			ls_util_send_phone(phTTS,Z);
 #endif
 #ifdef ENGLISH_UK
 		if (pLts_t->pflag != FALSE)
-			ls_util_send_phone(phTTS,UK_Z);
+			ls_util_send_phone(phTTS,Z);
 #endif
 /* GL 02/14/1997, add pural for Spanish */
-#ifdef SPANISH_SP
+#ifdef SPANISH
 		if (pLts_t->pflag != FALSE)
-			ls_util_send_phone(phTTS,SP_S);
-#endif
-#ifdef SPANISH_LA
-		if (pLts_t->pflag != FALSE)
-			ls_util_send_phone(phTTS,LA_S);
-#endif
-#ifdef ITALIAN
-		if (pLts_t->pflag != FALSE)
-			ls_util_send_phone(phTTS,IT_S);
-#endif
-
-#ifdef FRENCH
-		if (pLts_t->pflag != FALSE)
-			ls_util_send_phone(phTTS,F_Z);
+			ls_util_send_phone(phTTS,E_S);
 #endif
 		if (flag != FALSE) 
 		{
 			ls_util_send_phone(phTTS,pLts_t->rbphone);
 			ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-			pLts_t->stuff_left_in_cword=1;
 			return(LS_TASK_LOOP);
 		}
 		return(FINISHED_WORD);
 	}
 	return(KEEP_SEARCHING);
-#endif // #ifndef FRENCH
-
-#ifdef FRENCH
-	//printf ("\nls1.c **** Somme_en_frcs nombre suivi de F pour francs\n");
-    //printf ("******** %c %c %c\n", (llp)->l_ch, (lp1)->l_ch, (rlp-1)->l_ch);
-
-	if ( llp!=rlp-1 && ((rlp-1)->l_ch=='F' || (rlp-1)->l_ch=='f' || (rlp-1)->l_ch==0x80)) { /* 20F, 12.23F */	//0x80='€'
-											 /*
-											 8-1 : CURRENCY SYMBOL.
-											 The last character in the remaining string is a currency symbol.
-											 ex : +123F   llp points +, lp1 points 1, rlp-1 points f
-		*/
-		lp2=ls_task_parse_number (phTTS, lp1, rlp-1, &num); /* lp2 : last analysed digit */
-		if (num.n_elp != NULL) {
-			Fini=1;   /* 237.21e+10f is spelled */
-		} 
-		else
-		{
-			if (lp2==rlp-1) { /* number from lp1 to rlp-1 */
-				ls_proc_do_sign (phTTS, pLts_t->sign);
-				//    sendindex (llp, lp1); /* sign */
-				ls_proc_do_number (phTTS, lp1, rlp-1, FALSE);
-				//    sendindex (rlp, elp);   /* elp equal rlp if no stripping done */
-				ls_util_send_phone (phTTS, WBOUND);
-				if ((rlp-1)->l_ch==0x80)	//0x80='€'
-				{
-					ls_util_send_phone_list (phTTS, peuro);
-				}
-				else
-				{
-					ls_util_send_phone_list (phTTS, francs);
-				}
-				ls_util_send_phone (phTTS, WBOUND);
-				Fini=2;
-#ifdef DEBG
-				if (DbgLs1)
-		 		{
-					printf ("ls1.c Somme_en_frcs nombre suivi de F pour francs\n");
-					//Ecrit (llp, rlp);
-				}
-#endif
-			} /* elp exists or not */
-		} /* if last char is f */
-	} /* dernier car. est F de francs */
-	
-	return (Fini);
-#endif // FRENCH
-} /* ls_task_currency_processing*/
-
-/* ******************************************************************
+}
+/*
  *  Function Name:  
- *      ls_task_date_processing()
+ *      ls_task_date_processing
  *
  *  Description:               
  *      this function processes dates and times
  *
  *  Arguments:                                                      
-		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -3585,12 +2541,10 @@ int ls_task_currency_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *lp1, 
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_date_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_date_processing(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {  
-#ifndef FRENCH
 	LETTER *lp1;
-#endif //warning removal
 	PLTS_T pLts_t;
 	
 	pLts_t = phTTS->pLTSThreadData;
@@ -3612,17 +2566,12 @@ int ls_task_date_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 		if (ls_proc_is_date(llp, rlp) != FALSE) 
 		{
 			ls_proc_do_date(phTTS,llp, rlp);
-#ifndef FRENCH
 			return(FINISHED_WORD);
-#else
-			return 2;
-#endif
 		} 
 		
 		if (ls_proc_is_time(pLts_t,llp, rlp) != FALSE) 
 		{
 			ls_proc_do_time(phTTS,llp, rlp);
-#ifndef FRENCH
 			ls_task_lookahead(pLts_t);
 			if (ls_util_is_white(&(pLts_t->citem)) == FALSE)
 				return(FINISHED_WORD);
@@ -3635,6 +2584,7 @@ int ls_task_date_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 				++lp1;       
 				
 /* GL 02/13/1997, support am, pm for spanish as well since sometime they do use */
+//#if defined (ENGLISH) || defined (GERMAN)	
 			if (ls_proc_is_am_pm(&(pLts_t->nword[0]), lp1) != FALSE)
 			{
 #ifdef LS1DEBUG
@@ -3645,33 +2595,24 @@ int ls_task_date_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 				ls_task_readword(phTTS,&(pLts_t->cword[0]));
 
 				return(LS_TASK_LOOP);
-			} 	
+			} 
+//#endif			
 			ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-			pLts_t->stuff_left_in_cword=1;
 			return(LS_TASK_LOOP);
 		}
 	}
-#endif // #ifndef FRENCH
-
-#ifdef FRENCH
-			return 2;
-		}
-	}
-#endif
 	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:
- *      ls_task_frac_processing()
+ *      ls_task_frac_processing 
  *
  *  Description:               
  *      this function processes fractions
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -3684,8 +2625,8 @@ int ls_task_date_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_frac_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_frac_processing(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {
 	PLTS_T pLts_t;
 	pLts_t = phTTS->pLTSThreadData;
@@ -3694,7 +2635,7 @@ int ls_task_frac_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 #endif             
 
 /* GL 10/03/96  include fraction processing for Spanish */
-#if defined (ENGLISH) || defined (SPANISH)	|| defined (FRENCH)
+#if defined (ENGLISH) || defined (SPANISH)	
 	if (ls_proc_is_frac(llp, rlp) != FALSE) 
 	{
 		ls_proc_do_sign(phTTS,pLts_t->sign);
@@ -3705,10 +2646,9 @@ int ls_task_frac_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 #endif	
 	return(KEEP_SEARCHING);
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_plain_number_processing()
+ *      ls_task_plain_number_processing
  *
  *  Description:
  *      This function process plain numbers.
@@ -3728,9 +2668,8 @@ int ls_task_frac_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  * 		common. I'll accept their judgement on this one.
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -3743,17 +2682,14 @@ int ls_task_frac_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, LETTER *lp1)
+ */
+int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp,LETTER *lp1)
 {
 	LETTER  *lp2;
 	int     c;
 	NUM     num;
 	char    *cp;
 	PLTS_T pLts_t;
-#ifdef FRENCH
-//	int Fini=0;
-#endif
 	pLts_t = phTTS->pLTSThreadData;
 
 	 /* Kurz. now wants it to be symetrical with negative numbers
@@ -3775,14 +2711,10 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 		if (lp2 == rlp)
 		{           
 			/* All digits.          */
-#ifdef NEW_LTS
-			pLts_t->word_info[pLts_t->cur_word_index].form_class = FC_ADJ;
-#else
 			pLts_t->fc_struct[pLts_t->fc_index] = FC_ADJ;
-#endif
 
 			/*eab 8/94 numbers form class needs to be marked xxx*/
-#ifndef FRENCH
+
 			if (pLts_t->sign==0 && ls_util_is_year(llp, rlp)!=FALSE)
 			{
 /* GL 11/15/1996, only English need to take special care of 4 digits year */
@@ -3797,33 +2729,28 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 				else
 					ls_proc_do_4_digits(phTTS,llp);
 #endif
-#if defined SPANISH || defined ITALIAN
+#ifdef SPANISH
 				pLts_t->pflag = ls_proc_do_number(phTTS,lp1, rlp, FALSE);
 #endif
 				pLts_t->pflag = TRUE;   /* 1984 is plural.      */
 			}
 			else
-#endif // FRENCH
 			{
 				ls_proc_do_sign(phTTS,pLts_t->sign);
 #ifdef GERMAN
 				/* German use ending period to send ordial number */
                 pLts_t->pflag = ls_proc_do_number(phTTS,lp1, rlp, ls_util_is_dot(pLts_t));
-#else
+#endif
+#if defined (ENGLISH) || defined (SPANISH)
 				pLts_t->pflag = ls_proc_do_number(phTTS,lp1, rlp, FALSE);
 #endif
-
 			}
 			
 			ls_task_lookahead(pLts_t);            			/* Watch for "ft."      */
 
 			if (ls_util_is_white(&(pLts_t->citem)) == FALSE)
 			{
-#ifndef FRENCH
 				return(FINISHED_WORD);
-#else
-				return 2; //Fini = 2
-#endif // FRENCH
 			}
 			ls_util_send_phone(phTTS,pLts_t->rbphone);
 
@@ -3845,89 +2772,28 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 
 				return(LS_TASK_LOOP);
 			}
-#endif // defined (ENGLISH) || defined (GERMAN)
-			// 08/15/2002 CAB Removed warning by typecast
-			if (ls_util_is_dot(pLts_t) == FALSE    /* Check if special.    */
-			|| (cp=ls_task_wlookup(pLts_t, &(pLts_t->nword[0]), (unsigned char *)&nabtab[0]) ) == NULL)
-			{
-#ifdef FRENCH
-      /*
-        right word not an abreviation :
-        next not ending in .,  like 10 avions
-        or not in nabtab         like 10 TT.
-      */
+#endif
 
-      /* for the linking, keep graphemes of the last digit */
-      if (llp==rlp-1                   /* one digit */
-        || ( (rlp-1)->l_ch != '0'
-        && (rlp-2)->l_ch!='1' && (rlp-2)->l_ch!='7'
-        && (rlp-2)->l_ch!='9') ) {
-        /*
-          1 digit : 1 enfant
-          not : ..0    : 70, 100
-          not 1. 7. 9. : 12, 17, 99
-          OK : 0, 1, 5, 31, 55, 82
-        */
-        pLts_t->contgc = TRUE;
-        switch ( (rlp-1)->l_ch) {
-          case '1': strcpy( pLts_t->precedent, "un");     break;
-          case '2': strcpy( pLts_t->precedent, "deux");   break;
-          case '3': strcpy( pLts_t->precedent, "trois");  break;
-          case '4': strcpy( pLts_t->precedent, "quatre"); break;
-          case '5': strcpy( pLts_t->precedent, "cinq");   break;
-          case '6': strcpy( pLts_t->precedent, "six");    break;
-          case '7': strcpy( pLts_t->precedent, "sept");   break;
-          case '8': strcpy( pLts_t->precedent, "huit");   break;
-          case '9': strcpy( pLts_t->precedent, "neuf");   break;
-        }
-      } else if ( (rlp-1)->l_ch=='0' && (rlp-2)->l_ch!='0' ) {
-        /* 10, 70, 2370 120, 80 */
-        pLts_t->contgc = TRUE;
-        switch ( (rlp-2)->l_ch) {
-          case '1':
-          case '7':
-          case '9': strcpy( pLts_t->precedent, "dis");    break;
-          case '2': strcpy( pLts_t->precedent, "vingt");  break;
-          case '8': strcpy( pLts_t->precedent, "vingts"); break;
-        }
-      } else if ( llp<=(rlp-3) && (rlp-3)->l_ch!='0') {
-        if ( (rlp-2)->l_ch=='0' && (rlp-1)->l_ch=='0' ) {
-          pLts_t->contgc = TRUE;
-          if ( (rlp-3)->l_ch=='1' ) {
-        strcpy( pLts_t->precedent, "cent"); /* 100 */
-          } else if ( (rlp-3)->l_ch!='0' ) {
-        strcpy( pLts_t->precedent, "cents");  /* 800 */
-          }
-        }
-      }
-#endif // FRENCH
+			if (ls_util_is_dot(pLts_t) == FALSE    /* Check if special.    */
+			|| (cp=ls_task_wlookup (pLts_t, &(pLts_t->nword[0]), &nabtab[0]) ) == NULL)
+			{
 				ls_util_copyword(&(pLts_t->cword[0]), &(pLts_t->nword[0]));
-				pLts_t->stuff_left_in_cword=1;
-#ifndef FRENCH
 				return(LS_TASK_LOOP);
-#else
-				return 4; //Fini = 4;
-#endif // FRENCH
 			}
 			pLts_t->isnumabr=3;
-#ifndef FRENCH
+
 			if (pLts_t->pflag != FALSE)
 			{   /* Pick right form.     */
 				while (*cp++ != SIL)
 					;
 			}
-#endif
 			ls_util_send_phone_list(phTTS,cp);           	/* Send abbreviation.   */
 
 			ls_util_read_item(phTTS);             			/* Eat up the ".".      */
-#ifndef FRENCH
 			ls_task_do_right_punct(phTTS,MISS);
 			ls_task_readword(phTTS,&(pLts_t->cword[0]));    /* Advance, continue.   */
 
 			return(LS_TASK_LOOP);
-#else
-			return 3;
-#endif // FRENCH
 		}
 
 		/*
@@ -3947,17 +2813,9 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 			/* Plurals, like "60's".                        */
 			if (lp2->l_ch=='\'' && (lp2+1)->l_ch=='s') 
 			{
-				if (pLts_t->sign==0 && ls_util_is_year(llp, lp2)!=FALSE)
-				{
-					ls_proc_do_4_digits(phTTS,llp);
-				}
-				else
-				{
-					ls_proc_do_sign(phTTS,pLts_t->sign);
-				
-				
-					pLts_t->pflag=ls_proc_do_number(phTTS,lp1, lp2, FALSE);
-				}
+				ls_proc_do_sign(phTTS,pLts_t->sign);
+
+				pLts_t->pflag=ls_proc_do_number(phTTS,lp1, lp2, FALSE);
 				ls_util_pluralize(phTTS);
 				return(FINISHED_WORD);
 			}               
@@ -3965,64 +2823,12 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 /* JDB: end of dependent section */
 			
 			/* Ordinals, like "1st", "2nd", "3rd".          */
-#ifndef FRENCH
 			if (pLts_t->sign==0 && ls_util_is_ordinal(phTTS,&num)!=FALSE) 
 			{
 				pLts_t->pflag=ls_proc_do_number(phTTS,llp, lp2, TRUE);
 				return(FINISHED_WORD);
 			}
-#else
-		if (lp2+3 == rlp && lp2->l_ch==(unsigned char)0xe8 && (lp2+1)->l_ch=='m' 	//0xe8='è'
-			&& ((lp2+2)->l_ch=='e')) 
-			{
-				pLts_t->pflag= ls_proc_do_number (phTTS, llp, lp2, TRUE); /* TRUE for ordinal */
-				return(2);
-		} 
-		else if ( llp+3 == rlp && llp->l_ch=='1'    /* 1er */
-		&& (llp+1)->l_ch=='e' && (llp+2)->l_ch=='r' ) 
-		{
-			ls_util_send_phone_list (phTTS, premier);
-//			sendindex (llp, rlp);
-//			Fini=2;
-			return (2);
-		} 
-		else if ( llp+4 == rlp && llp->l_ch=='1'    /* 1e2re */
-		&& (llp+1)->l_ch==(unsigned char)0xe8 && (llp+2)->l_ch=='r'	//0xe8='è'
-		&& (llp+3)->l_ch=='e' ) 
-		{
-			ls_util_send_phone_list (phTTS, premiere);
-//			sendindex (llp, rlp);
-//			Fini=2;
-			return (2);
-		} 
-		else if (lp2+1 == rlp) 
-		{
-    /* there is 1 character after last digit like 10% or 10° */
-		if ( (c=lp2->l_ch)=='%' || c==(unsigned char)0xb0) 	//0xb0='°'
-		{
-			ls_proc_do_sign (phTTS, pLts_t->sign);
-//			sendindex (llp, lp1);
-			ls_proc_do_number (phTTS, lp1, lp2, FALSE);
-		if ( c=='%') 
-		{
-			ls_util_send_phone_list (phTTS, ppercent);
-		} 
-		else 
-		{
-			ls_util_send_phone (phTTS, WBOUND);
-			ls_util_send_phone_list (phTTS, pdegree);
-		}
-//			sendindex (lp2,rlp);
-//			Fini=2;
-		return (2);
-		} /* if % ou ° */
-      } /* else if one char after number */
-		}
-		
-		return KEEP_SEARCHING;
-#endif // FRENCH
 
-#ifndef FRENCH
 /* JDB:  Spanish doesn't use this section! */                        
 #ifdef ENGLISH			
 		}
@@ -4034,15 +2840,8 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 			/* Plurals, like "60s". */
 			if ((c=lp2->l_ch) == 's') 
 			{           
-				if (pLts_t->sign==0 && ls_util_is_year(llp, lp2)!=FALSE)
-				{
-					ls_proc_do_4_digits(phTTS,llp);
-				}
-				else
-				{
-					ls_proc_do_sign(phTTS,pLts_t->sign);
-					pLts_t->pflag=ls_proc_do_number(phTTS,lp1, lp2, FALSE);
-				}
+				ls_proc_do_sign(phTTS,pLts_t->sign);
+				pLts_t->pflag=ls_proc_do_number(phTTS,lp1, lp2, FALSE);
 				ls_util_pluralize(phTTS);
 				return(FINISHED_WORD);
 			}
@@ -4060,27 +2859,19 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 					{
 						ls_util_send_phone_list(phTTS,pcent);        
 /* JDB: again, English plurals made conditional... */							
-#ifdef ENGLISH_US
+#ifdef ENGLISH						
 						if (pLts_t->pflag != FALSE)
-							ls_util_send_phone(phTTS,US_S);
-#endif							
-#ifdef ENGLISH_UK					
-						if (pLts_t->pflag != FALSE)
-							ls_util_send_phone(phTTS,UK_S);
+							ls_util_send_phone(phTTS,S);
 #endif							
 					} 
 					else 
 					{
 						ls_util_send_phone_list(phTTS,pdegree);
 /* JDB: again, English plurals made conditional... */				
-#ifdef ENGLISH_US
+#ifdef ENGLISH						
 						if (pLts_t->pflag != FALSE)
-							ls_util_send_phone(phTTS,US_Z);
+							ls_util_send_phone(phTTS,Z);
 #endif							
-#ifdef ENGLISH_UK
-						if (pLts_t->pflag != FALSE)
-							ls_util_send_phone(phTTS,UK_Z);
-#endif								
 					}
 				}
 				return(FINISHED_WORD);
@@ -4088,20 +2879,17 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
 		}
 	}
 	return(KEEP_SEARCHING);
-#endif // #ifndef FRENCH
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_part_number()
+ *      ls_task_part_number
  *
  *  Description:
  *      this function processes part numbers
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -4114,8 +2902,8 @@ int ls_task_plain_number_processing(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *r
  *
  *  Comments:
  *
- * *****************************************************************/
-int ls_task_part_number(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_part_number(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {              
 	int c;
 	LETTER *lp1;
@@ -4145,11 +2933,7 @@ int ls_task_part_number(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 			printf(" drop through spell %c  \n",c);
 #endif
 
-#ifndef FRENCH
 			return(SPELL_WORD);
-#else
-			return 1;
-#endif // FRENCH
 		}
 		++lp1;
 	}
@@ -4160,26 +2944,16 @@ int ls_task_part_number(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 #ifdef LS1DEBUG
 			printf(" punt spell \n");
 #endif
-
-#ifndef FRENCH
 			return(SPELL_WORD);
-#else
-			return 1;
-#endif // FRENCH
 		}
 		ls_proc_do_part_number(phTTS,llp, rlp);
-#ifndef FRENCH
 		return(FINISHED_WORD);
-#else
-		return 2;
-#endif // FRENCH
 	}
 	return(KEEP_SEARCHING);                           
 }
-
-/* ******************************************************************
+/*
  *  Function Name:  
- *      ls_task_process_word()
+ *      ls_task_process_word
  *
  *  Description:        
  *      this function takes care of compound nouns, and all other words
@@ -4187,9 +2961,8 @@ int ls_task_part_number(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *      this function eventally calls ls_rule_do_lts
  *
  *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
+ *      LETTER *llp     the left bounding pointer of the word
+ *      LETTER *rlp     The right bounding pointer of the word
  *
  *  Return Value:                                   
  *      a value that indicates what action to take next
@@ -4202,25 +2975,15 @@ int ls_task_part_number(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
  *
  *  Comments:
  *
- * *****************************************************************/
-
-#ifndef FRENCH
-int ls_task_process_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
+ */
+int ls_task_process_word(LPTTS_HANDLE_T phTTS,LETTER *llp,LETTER *rlp)
 {
 	volatile int    firsttim;
 	LETTER *lp1;
 	LETTER *lp2;
 	int     type;
 	int     c;
-#ifdef FRENCH
-	int    done=0;
-	LETTER *elp;   /* always right end of cword */
-	FLAG   Echec;
-	FLAG   Trouve_Voy;
-	int    lflag=0;
-#endif //FRENCH
 	PLTS_T pLts_t;
-	PKSD_T                  pKsd_t = phTTS->pKernelShareData;
 	pLts_t = phTTS->pLTSThreadData;
 	
 	/*
@@ -4238,41 +3001,21 @@ int ls_task_process_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 
 	lp1 = llp;
 	firsttim=1;                             
-#ifdef FRENCH
-	Echec = FALSE;
-	Trouve_Voy = FALSE;
-#endif // FRENCH
-	while (lp1 != rlp
-#ifdef FRENCH
-		&& !Echec
-#endif
-		   ) /* while */
+
+	while (lp1 != rlp)
 	{
 		lp2 = lp1;
-#ifndef FRENCH
 		pLts_t->lflag &= ~(HNONY|HCONS|HVOWEL);
-#else
-		pLts_t->lflag &= ~(HCONS|HVOWEL);
-#endif // FRENCH
-		// GWMICRO FIX for blowinf up on the word "Rev."
-		while (lp1<rlp && (c=lp1->l_ch)!='-')
+		while (lp1!=rlp && (c=lp1->l_ch)!='-')
 		{
 			type = lsctype[c];
 			if ((type&C) != 0)
-#ifndef FRENCH
 				pLts_t->lflag |= HNONY|HCONS;
-#else
-				pLts_t->lflag |= HCONS;
-#endif // FRENCH
 			else 
 			{
 				/* 1/2/1997 GL, use OO (defined in ls_defs.h" for vowel checking */
 				if ((type&OO) != 0)
-#ifndef FRENCH
 					pLts_t->lflag |= HNONY|HVOWEL;
-#else
-					pLts_t->lflag |= HVOWEL;
-#endif // FRENCH
 				else 
 				{
 					/* MG 11/04/1997 BATS#509 add 'Y for checking */  
@@ -4295,9 +3038,6 @@ int ls_task_process_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 #ifdef SPANISH
                         pLts_t->lflag |= (HNONY | HCONS);							
 #endif                        
-#ifdef FRENCH
-							pLts_t->lflag |= HVOWEL;
-#endif
 					}
 				}
 			}
@@ -4320,8 +3060,7 @@ int ls_task_process_word(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp)
 
 			printf("got a hit");
 #endif
-			// GWMICRO FIX for blowing up on the word "Rev."
-			if(firsttim == 1 && lp1<rlp)
+			if(firsttim == 1)
 			{
 				lp1++;
 #ifdef LS1DEBUG
@@ -4362,10 +3101,10 @@ printf("sending hypen");
 				printf("done lts1 ");
 				printf("left=%u  right=%u\n",lp2,lp1);
 #endif
-				if (lp1 < rlp)
+				if (lp1 != rlp)
 				{               /* Inter-chunk gap.     */
 					lp2 = lp1;
-					while (lp1<rlp && lp1->l_ch=='-')
+					while (lp1!=rlp && lp1->l_ch=='-')
 						++lp1;
 					llp=lp1; 
 					/* GL 03/04/1997  Who add this one? it is a bug */
@@ -4413,18 +3152,13 @@ printf("sending hypen");
 #ifdef LS1DEBUG
 					printf(" spell no cons. \n");
 #endif
-if(pKsd_t->lang_curr != LANG_italian)
-{
 					ls_spel_spell(phTTS,lp2,lp1);
-}
-else
-ls_rule_do_lts(phTTS,lp2, lp1);
 					/* return(SPELL_WORD); */   /* are legal.*/         
 			/*  } */
 
 			}
 		}
-		if (lp1 < rlp)
+		if (lp1 != rlp)
 		{               /* Hit "-", allow long  */
 			pLts_t->lflag |= HHYPHEN;       /* blocks of "---".     */
 			while (lp1!=rlp && lp1->l_ch=='-')
@@ -4433,254 +3167,47 @@ ls_rule_do_lts(phTTS,lp2, lp1);
 	}
 	return(FINISHED_WORD);
 }
-#endif // #ifndef FRENCH
-
-/* ******************************************************************
- *  Function Name:  
- *      ls_task_process_word()
- *
- *  Description:        
- *      this function takes care of compound nouns, and all other words
- *      that no other function took care of.
- *      this function eventally calls ls_rule_do_lts
- *
- *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *      LETTER *llp				the left bounding pointer of the word
- *      LETTER *rlp				The right bounding pointer of the word
- *
- *  Return Value:                                   
- *      a value that indicates what action to take next
- *      possible values are
- *      KEEP_SEARCHING  Tells ls_task_to continue the search for a possible
- *                      text type
- *      LS_TASK_LOOP    Return to the top of the while loop on ls_task_main
- *      SPELL_WORD      Spell the entire word
- *      FINISHED_WORD   The word was spoken. Read the next word from the pipe
- *
- *  Comments:
- *
- * *****************************************************************/
-#ifdef FRENCH
-int ls_task_process_word(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp)
-{
-	int    Fini=0;
-	LETTER *lp1;
-	LETTER *lp2;
-	//  LETTER *elp;   /* always right end of cword */
-	FLAG   Echec;
-	FLAG   Trouve_Voy;
-	unsigned char   c;
-	int    lflag=0;
-	int    type;
-	PLTS_T pLts_t;
-	pLts_t = phTTS->pLTSThreadData; 
-	/*
-    10 : COMPOUND WORD or WORD
-	*/
-	/* each part between - has a vowel : coq-au-vin */
-	lp1 = llp;
-	Echec = FALSE;
-	Trouve_Voy = FALSE;
-	while (lp1 != rlp && !Echec)
-	{	c=(unsigned char)lp1->l_ch;
-		if (c=='-') {
-			if (!Trouve_Voy) {
-				Echec=TRUE;
-			} else {
-				Trouve_Voy=FALSE; /* for next chunk */
-				lp1++;
-			}
-		} else {
-			if ( (lsctype[c] & O) != 0) 
-				Trouve_Voy=TRUE;
-			lp1++;
-		}
-	} /* while */
-	
-	if (lp1==rlp && Trouve_Voy) { /* analyse the entire word */
-		/* Trouve_Voy for last part :
-		   sous-officier, c'est-à-dire, tout-à-coup, vis-à-vis, dit-elle
-	       petit, papa
-		*/
-		if (ls_util_is_white(&(pLts_t->citem))) 
-		{  
-			/* for : "tous les" with tous in cword */
-			/* we have swapped the readword and these lts & sendphone calls from their
-			   original ordering. this code used to hold each word which was entered
-			   until the next word was retrieved, now it sends each word to the 
-			   pipe as it is seen and sync'ing works correctly.
-			*/ 
-			ls_rule_lts (phTTS, llp, rlp, FALSE); /* "tous" */
-			/* chj 8/21/00 changed fourth argument to false 
-		 	   because nword no longer contains the next word because of
-			   the above-mentioned 'swap' that happened in 1995.
- 			*/
-			ls_util_send_phone (phTTS, WBOUND);
-			
-			pLts_t->contgc=TRUE;          /* keep "tous" as left context in lts */
-			ls_task_readword (phTTS, pLts_t->nword);     /* "les" */
-			
-			
-			Fini=4;
-			
-#ifdef DEBG
-			if (DbgLs1) {
-				printf ("ls1.c Word_or_Compound LTS for word without - : ");
-				//Ecrit (llp, rlp);
-			}
-#endif
-			/* copyword after printf : nword in cword for next loop */
-			ls_util_copyword (pLts_t->cword, pLts_t->nword);
-			pLts_t->stuff_left_in_cword=1;
-			
-		} else {
-			/* not followed by a space, no liaison */
-			ls_rule_lts (phTTS, llp, rlp, FALSE); /* les ANS.     ET,  */
-			/* helpme should pLts_t->precedent get set to "" here? or contgc to FALSE? */
-			Fini=2;
-#ifdef DEBG
-			if (DbgLs1) {
-				printf ("ls1.c Word_or_Compound LTS for word with - : ");
-				//Ecrit (llp, rlp);
-			}
-#endif
-			
-		}
-		
-	} else {
-    /*
-	not a regular word : hyphen with no vowel for one chunk
-	check each chunk and spell it or present it to LTS
-		*/
-		lp1 = llp;
-		while (lp1 != rlp) { /* 3 loops hiv-cv-dc */
-			lp2=lp1;
-			lflag &= ~(HCONS|HVOWEL);
-			
-			/* loop for one chunk */
-			while (lp1 != rlp && (c = (char)lp1->l_ch) != '-') {
-				type = lsctype [c];
-				if ((type & C) != 0) {
-					lflag |= HCONS;
-				} else if ((type & O) != 0) {
-					lflag |= HVOWEL;
-				} else if (c=='y') {
-					lflag |= HVOWEL;
-				}
-				++lp1;
-			} /* while not found a chunk */
-			
-#ifdef DEBG
-			if (DbgLs1) {
-				printf ("ls1.c Word_or_Compound spell or lts? : ");
-				//Ecrit (lp2, lp1);
-			}
-#endif
-			
-			if ( (lflag & HVOWEL) == 0) {
-				/* Spell if no vowel except : t  of va-t-en, sera-t-elle */
-				// CAB 08/15/2002 Removed warnings by typecast
-				if (lp2+1==lp1 && lp1->l_ch=='-'
-					&& ls_task_wlookup (pLts_t, lp2, (unsigned char *)apres_tiret) )  {
-					/* -t-... : va-t-en, sera-t-elle, or -z-en... */
-					lp1->l_ch = '\''; /* va-t'en */
-					while (++lp1 != rlp && lp1->l_ch!='-');
-					ls_rule_lts (phTTS, lp2, lp1, FALSE);    /* lp1 points on - or rlp */
-				} else {
-					/* spell : BC, b-c-d, MS-dos */
-					ls_spel_spell (phTTS, lp2, lp1);
-					//    sendindex (lp2, lp1);
-				}
-			} else {     /* the chunk has a vowel */
-				/* ms-DOS : lp2 sur D, lp1 sur S */
-				
-#ifdef DEBG
-				if (DbgLs1) {
-					printf ("ls1.c Word_or_Compound hyphen  LTS : ");
-					//Ecrit (lp2, lp1);
-				}
-#endif
-				
-				/* don't keep DOS for next time */
-				strcpy(pLts_t->precedent, "");       /* nothing on the left */
-				ls_rule_lts (phTTS, lp2, lp1, FALSE); /* DOS */
-			} /* if has or has not a vowel */
-			
-			if (lp1 != rlp) {
-				lp2=lp1;
-				/* blocks of "----" */
-				while (lp2 != rlp && lp1->l_ch=='-') lp1++;
-				ls_util_send_phone (phTTS, WBOUND);  /* comma ? if several - */
-				// sendindex (lp2, lp1);
-			} /* if */
-			
-		} /* while not reached the end of cword */
-		
-		Fini=2;
-		
-	} /* if regular word or word with hyphen */
-	
-	return (Fini);
-}
-#endif // FRENCH
 
 /* MGS this code is for kerzweil and is a hack */
-#ifdef ENGLISH // (1)
+#ifdef ENGLISH
 typedef struct verb_words {
 	char word[5];
 	int phone[5];
 	int fc;
 } verb_words_t;
 
-const verb_words_t verbs[6]=
+verb_words_t verbs[6]=
 {	
 #ifdef ENGLISH_US
-	{{"are" }, { S2, US_AA, US_R,  SIL, SIL }, 0x00820020},
-	{{"had" }, { US_HX, S2, US_EH, US_D,   SIL }, 0x00820100},
-	{{"is"  }, { S2, US_IH, US_Z,  SIL, SIL }, 0x00820020},
-	{{"was" }, { US_W,  S2, US_AH, US_Z,   SIL }, 0x00820020},
-	{{"were"}, { US_W,  S2, US_RR, SIL, SIL }, 0x00820020},
-	{{"will"}, { US_W,  S2, US_IH, US_LX,  SIL }, 0x00820408},
+	{{"are" }, { S1, AA, R,  SIL, SIL }, {0x00820020}},
+	{{"had" }, { HX, S1, EH, D,   SIL }, {0x00820100}},
+	{{"is"  }, { S1, IH, Z,  SIL, SIL }, {0x00820020}},
+	{{"was" }, { W,  S1, AX, Z,   SIL }, {0x00820020}},
+	{{"were"}, { W,  S1, RR, SIL, SIL }, {0x00820020}},
+	{{"will"}, { W,  S1, IH, LX,  SIL }, {0x00820408}},
 #endif
 /* GL 11/03/1997  add UK code */
 #ifdef ENGLISH_UK
-	{{"are" }, { S2, UK_AA, SIL, SIL, SIL }, 0x00820020},
-	{{"had" }, { UK_HX, S2, UK_AE, UK_D,   SIL }, 0x00820100},
-	{{"is"  }, { S1, UK_IH, UK_Z,  SIL, SIL }, 0x00820020},
-	{{"was" }, { UK_W,  S2, UK_AH, UK_Z,   SIL }, 0x00820020},
-	{{"were"}, { UK_W,  S2, UK_RR, SIL, SIL }, 0x00820020},
-	{{"will"}, { UK_W,  S2, UK_IH, UK_LX,  SIL }, 0x00820408},
+	{{"are" }, { S1, AA, SIL, SIL, SIL }, {0x00820020}},
+	{{"had" }, { HX, S1, AE, D,   SIL }, {0x00820100}},
+	{{"is"  }, { S1, IH, Z,  SIL, SIL }, {0x00820020}},
+	{{"was" }, { W,  S1, AX, Z,   SIL }, {0x00820020}},
+	{{"were"}, { W,  S1, RR, SIL, SIL }, {0x00820020}},
+	{{"will"}, { W,  S1, IH, LX,  SIL }, {0x00820408}},
 #endif
 
 };
 
-/* ******************************************************************
- *  Function Name:  
- *      ls_task_lookup_first_verbs()
- *
- *  Description:        
- *
- *  Arguments:                                                      
- *		LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *
- *  Return Value:                                   
- *		int
- *  Comments:
- *
- * *****************************************************************/
 int ls_task_lookup_first_verbs(LPTTS_HANDLE_T phTTS)
 {
 	PLTS_T pLts_t;
 	PKSD_T pKsd_t;
-	LETTER *llp, *elp;
-
+	LETTER *llp, *rlp, *elp;
 	int j,i;
 	pKsd_t = phTTS->pKernelShareData;
 	pLts_t = phTTS->pLTSThreadData;
 	llp = &(pLts_t->cword[0]);
 	
-/* ***************** NOT USED **************************************/
 #if 0
 	for (i=0;i<6;i++)
 	{
@@ -4691,9 +3218,7 @@ int ls_task_lookup_first_verbs(LPTTS_HANDLE_T phTTS)
 			pKsd_t->arpabet[(verbs[i].phone[3])<<1],pKsd_t->arpabet[((verbs[i].phone[3])<<1)+1],
 			pKsd_t->arpabet[(verbs[i].phone[4])<<1],pKsd_t->arpabet[((verbs[i].phone[4])<<1)+1]);
 	}
-#endif // 0
-/* *****************************************************************/
-
+#endif
 	for (i=0;i<6;i++)
 	{
 		j=0;
@@ -4709,11 +3234,7 @@ int ls_task_lookup_first_verbs(LPTTS_HANDLE_T phTTS)
 		}
 		if (verbs[i].word[j]==ls_lower[elp->l_ch] && verbs[i].word[j]==0)
 		{
-#ifdef NEW_LTS
-			pLts_t->word_info[1].form_class = verbs[i].fc;
-#else
 			pLts_t->fc_struct[1] = verbs[i].fc;
-#endif // NEW_LTS
 			j=0;
 			while (verbs[i].phone[j]!=SIL)
 			{
@@ -4727,608 +3248,6 @@ int ls_task_lookup_first_verbs(LPTTS_HANDLE_T phTTS)
 	}
 	return(KEEP_SEARCHING);
 }
- 
-#endif // ENGLISH (1)
-
-/* ******************************************************************
- *  Function Name:
- *      ls_task_prelookup() 
- *
- *  Description:
- * 		The "word" is just an array of
- * 		LETTER structures, containing a word which
- * 		might just be special. Look it up in a table, and
- * 		return either the phoneme string, or NULL, which
- * 		indicates "no match". Case insensitive. This differ from
- *		wlookup in that it mathes for parts of words from left to right and
- *		ends on the match string ending now the word
- *
- *  Arguments:	PLTS_T pLts_t
- *				LETTER word[]
- *				char table[]
- *
- *  Return Value: char*
- *
- *  Comments:
- *
- * *****************************************************************/
-#ifdef WORK_IN_PROGRESS
-char  *ls_task_prelookup(PLTS_T pLts_t, LETTER word[], int *count, char table[])
-{
-	LETTER  *lp;
-	/* GL 03/20/1998, BATS#633  use "unsigned char" instead of "char" */
-	char  	*cp;
-	char  	*tp;
-	int   	c;
-	int   	len;
-
-	tp = &table[0];                 /* Start at the start.  */
-	while ((len = *tp++) != 0) 
-	{            					/* 0 => end of table.   */
-		lp = &word[0];              
-		*count=0;
-		cp = tp;                    /* Start of text.       */
-		for (;;) 
-		{
-			c = ls_lower[lp->l_ch]; /* Fold case.           */
-		if (*cp == EOS || *cp < 0 )           /* Win.                 */
-            {
-			if(*cp != EOS)
-			{
-				//modify replacement count and move to EOS
-				*count += *cp++;
-			}
-			//bump pointer past the EOS char
-                 return (++cp);    	/* Return phonemes.     */
-            }
-			if (c != *cp++)         /* Lose.                */
-			{
-				break;
-			}
-
-			++lp;   
-			*count +=1;
-		}
-		tp += len;                  /* Next.                */
-	}
-	return (NULL);
-}
-
-#endif
-#ifdef NEW_LTS
-/* ******************************************************************
- *  Function Name:
- *      ls_task_read_sentence() 
- *
- *  Description:
- *
- *  Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *
- *  Return Value: void
- *
- *  Comments:
- *
- * *****************************************************************/
-void ls_task_read_sentence(LPTTS_HANDLE_T phTTS)
-{
-	//on the first pass {
-	// read the characters up until the end of the clause
-	// add commands to the command table
-	// add phonemes to the word string, be sure they are aligned
-	// add characters to the word string.
-
-	// after every word, look it up in the dictionaries
-	// if the word ends in '.' and it is an abbreviation, keep adding words.
-	// if the word ends in a clause boundary, stop adding words.
-	// for hits
-	// add the dic_type, dict_index, fc, homograph to the structure
-
-}
-#endif
-
-
-/* ******************************************************************
- *  Function Name: find_next_marker() 
- *
- *  Description:
- *
- *  Arguments:	PLTS_T pLts_t
- *				int pos
- *
- *  Return Value: int
- *
- *  Comments:
- *
- * *****************************************************************/
-int find_next_marker(PLTS_T pLts_t,int pos)
-{
-	int i;
-	int count=1;
-	for (i=pos+1;i<pLts_t->fc_index;i++)
-	{
-		if (pLts_t->pro_markers[i]&0x00FFFFFF)
-		{
-			break;
-		}
-		count++;
-	}
-	return(count);
-}
-
-#ifndef ARM7
-#ifdef ENGLISH
-#include "proverbs.h"
-#elif defined ITALIAN
-#include "proverbs_it.h"
-#endif
-#endif
-
-#if defined ARM7 || defined _UNIX_LIKE_
-#define stricmp strcasecmp
-#endif
-
-#ifdef UNDER_CE
-#define stricmp _stricmp
-#endif
-
-int ls_task_find_verb_particles(LPTTS_HANDLE_T phTTS,LETTER *word_start,LETTER *word_end)
-{
-#ifndef ARM7
-#if defined ENGLISH || defined ITALIAN
-	PLTS_T  pLts_t;
-	unsigned char word[200];
-	int high;
-	int low;
-	int mid;
-	int value;
-
-	int i=0;
-	int found=0;
-
-	pLts_t = phTTS->pLTSThreadData;	
-
-	if (word_start>=word_end)
-	{
-		return(0);
-	}
-	while (word_start!=word_end)
-	{
-		word[i++]=(unsigned char)word_start->l_ch;
-		word_start++;
-	}
-	word[i]='\0';
-
-	low=1;
-	high=sizeof(verb_pairs_index)/sizeof(verb_pairs_index[0]);
-
-	
-	while (high>=low)
-	{
-		mid=(high+low)>>1;
-		value=stricmp(word,&(verb_pairs_words[verb_pairs_index[mid]]));
-		if (value==0)
-		{
-			found=1;
-			break;
-		}
-		if (value<0)
-		{
-			high=mid-1;
-			continue;
-		}
-		if (value>0)
-		{
-			low=mid+1;
-			continue;
-		}
-	}
-	if (!found)
-	{
-		mid=high;
-		value=stricmp(word,&(verb_pairs_words[verb_pairs_index[mid]]));
-		if (value==0)
-		{
-			found=1;
-		}
-	}
-	if (!found)
-	{
-		mid=low;
-		value=stricmp(word,&(verb_pairs_words[verb_pairs_index[mid]]));
-		if (value==0)
-		{
-			found=1;
-		}
-	}
-	if (found)
-	{
-		return(mid);
-	}
-#endif
-#endif
-	return(0);
-}
-
-
-#ifndef ARM7
-int ls_task_search_for_conj(PLTS_T pLts_t)
-{
-#if defined ENGLISH || defined ITALIAN
-	int i,j;
-	int num_conj=sizeof(conj_words)/(sizeof(char)*4);
-	unsigned char value;
-	unsigned char temp;
-	int found_it=0;
-
-	for (i=0;i<pLts_t->fc_index;i++)
-	{
-		if (pLts_t->pro_markers[i] & 0xFF000000)
-		{
-			found_it=0;
-			value=(unsigned char)((pLts_t->pro_markers[i] & 0xFF000000)>>24);
-			for (j=0;j<num_conj && value>=conj_words[j][0] && found_it==0;j++)
-			{
-				if (conj_words[j][0]==value)
-				{
-					if ((i+1)<pLts_t->fc_index)
-					{
-						temp=(unsigned char)((pLts_t->pro_markers[i+1] & 0xFF000000)>>24);
-						if (temp!=conj_words[j][1])
-						{
-							continue;
-						}
-						if (conj_words[j][2]==0)
-						{
-							found_it=1;
-							break;
-						}
-						if ((i+2)<pLts_t->fc_index)
-						{
-							temp=(unsigned char)((pLts_t->pro_markers[i+2] & 0xFF000000)>>24);
-							if (temp!=conj_words[j][2])
-							{
-								continue;
-							}
-							if (conj_words[j][3]==0)
-							{
-								found_it=3;
-								break;
-							}
-							if ((i+3)<pLts_t->fc_index)
-							{
-								temp=(unsigned char)((pLts_t->pro_markers[i+3] & 0xFF000000)>>24);
-								if (temp==conj_words[j][3])
-								{
-									found_it=3;
-								}
-							}
-						}
-					}
-				}
-			}
-			if (found_it)
-			{
-				switch (found_it)
-				{
-				case 3:
-					pLts_t->pro_markers[i+3]=0xFF000000;
-				case 2:
-					pLts_t->pro_markers[i+2]=0xFF000000;
-				case 1:
-					pLts_t->pro_markers[i+1]=0xFF000000;
-				case 0:
-					pLts_t->pro_markers[i]|=PRO_MULTI_CONJ;
-					break;
-				}
-				i+=found_it;
-			}
-		}
-	}
-#endif
-	return(0);
-}
-#endif
-
-/* ******************************************************************
- *  Function Name:ls_task_parse_sentence() 
- *
- *  Description:
- *
- *  Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *
- *  Return Value: void
- *
- *  Comments:
- *
- * *****************************************************************/
-void ls_task_parse_sentence(LPTTS_HANDLE_T phTTS)
-{
-	PKSD_T  pKsd_t;
-	PLTS_T  pLts_t;
-	int i,j,k;
-	int start;
-	int stat=0;
-#if defined ENGLISH || defined ITALIAN
-	int last_marker=0;
-#endif
-	LETTER cur_word[200];
-#if defined ENGLISH || defined ITALIAN
-	int verb_num;
-#endif
-	
-	pKsd_t = phTTS->pKernelShareData;
-	pLts_t = phTTS->pLTSThreadData;	
-
-	pLts_t->fc_index = 1;
-	pLts_t->old_fc_index = -1;
-	pLts_t->fc_struct[0] = 0;
-	pLts_t->fc_struct[1] = 0;
-	pLts_t->pro_markers[0]=0;
-	pLts_t->pro_markers[1]=0;
-	for (i=0;i<pLts_t->cur_input_pos;i++)
-	{
-		for (j=i;(j<pLts_t->cur_input_pos && 
-			(char_types[pLts_t->input_array[j]]&MARK_space) ); j++,i++);
-
-		k=0;
-		for (j=i;(j<pLts_t->cur_input_pos && 
-			(!(char_types[pLts_t->input_array[j]]&MARK_space)) && k<199);j++,k++,i++)
-		{
-			cur_word[k].l_ch=pLts_t->input_array[j];
-		}
-		start=0;
-		cur_word[k].l_ch=0;
-#if defined ENGLISH || defined ITALIAN
-		switch(cur_word[0].l_ch)
-		{
-		case '(':
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_OPEN_PAREN;
-			start++;
-			break;
-		case '"':
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_OPEN_QUOTE;
-			start++;
-			break;
-		}
-		if ((k-start)>=1)
-		{
-		switch(cur_word[k-1].l_ch)
-		{
-		case ')':
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_CLOSE_PAREN;
-			k--;
-			cur_word[k].l_ch=0;
-			break;
-		case '"':
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_CLOSE_QUOTE;
-			k--;
-			cur_word[k].l_ch=0;
-		break;
-		}
-		}
-		stat=ls_dict_blook(phTTS,&cur_word[start],&cur_word[k],0);
-
-		if (stat==0 && cur_word[k-1].l_ch=='.')
-		{
-			stat=ls_dict_blook(phTTS,&cur_word[start],&cur_word[k-1],FABBREV);
-		}
-
-		verb_num=ls_task_find_verb_particles(phTTS,&cur_word[start],&cur_word[k]);
-		if (verb_num)
-		{
-			pLts_t->pro_markers[pLts_t->fc_index]|=(verb_num<<24);
-		}
-#endif
 		
-#if defined ENGLISH || defined ITALIAN
-		if (k==1 && cur_word[0].l_ch=='-')
-		{
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_DASH;
-		}
-
-		if ((pLts_t->fc_struct[pLts_t->fc_index]&FC_CONJ))
-		{
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_CONJ;
-		}
-
-		if ((pLts_t->fc_struct[pLts_t->fc_index]&FC_FUNC))
-		{
-		//	pLts_t->pro_markers[pLts_t->fc_index]|=PRO_FUNC;
-		}
-
-
-		if ((pLts_t->fc_struct[pLts_t->fc_index]&FC_PREP) && 
-			(pLts_t->fc_struct[pLts_t->fc_index]&FC_PART)==0)
-			// to shouldn't be a category 
-		if((pLts_t->fc_struct[pLts_t->fc_index]&FC_TO)==0)
-		{
-			//preposition but not a to
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_PREP;
-		}
-		
-
-		if ((pLts_t->fc_struct[pLts_t->fc_index]&FC_THAT))
-		{
-			pLts_t->pro_markers[pLts_t->fc_index]|=PRO_THAT;
-		}
+			   
 #endif
-		pLts_t->old_fc_index =pLts_t->fc_index;
-		pLts_t->fc_index++;
-		pLts_t->fc_struct[pLts_t->fc_index]=0;
-		pLts_t->pro_markers[pLts_t->fc_index]=0;
-
-	}
-
-
-#ifndef ARM7
-	ls_task_search_for_conj(pLts_t);
-#endif
-
-	// insert prosidic markers on ";" ":" " - " "?" """ "(" ")" 
-	//    conjunctions, "that", prepositions that are not particles
-#if defined ENGLISH || defined ITALIAN
-	last_marker=0;
-	pLts_t->length = pLts_t->fc_index-1;
-	for (i=0;i<pLts_t->fc_index;i++)
-	{
-		if (pLts_t->pro_markers[i] == 0xFF000000)
-		{
-			pLts_t->pro_markers[i] |= PRO_CONJ;
-			if (pLts_t->pro_markers[i+1] == 0xFF000000)
-			{
-				pLts_t->pro_markers[i+1] |= PRO_CONJ;
-			}
-			if (pLts_t->pro_markers[i+2] == 0xFF000000)
-			{
-				pLts_t->pro_markers[i+2] |= PRO_CONJ;
-			}
-			if (pLts_t->pro_markers[i+3] == 0xFF000000)
-			{
-				pLts_t->pro_markers[i+3] |= PRO_CONJ;
-			}
-		}
-		if (pLts_t->pro_markers[i] & 0x00FFFFFF)
-		{
-			if (i-last_marker<=3)
-			{
-				last_marker=i;
-				continue;
-			}
-			if (find_next_marker(pLts_t,i)==1)
-			{
-				last_marker=i;
-				continue;
-			}
-			if (i-last_marker>=6)
-			{
-				pLts_t->pro_markers[i]|=PRO_REQ_BREAK;
-				last_marker=i;
-				continue;
-			}
-			if (find_next_marker(pLts_t,i)>=6)
-			{
-				pLts_t->pro_markers[i]|=PRO_REQ_BREAK;
-				last_marker=i;
-				continue;
-			}
-			//not sure what rule is supposse to do
-			//but don't want to do it if near end and this isn't checked for anywhere
-			if (i-last_marker>=4)
-			{
-				pLts_t->pro_markers[i]|=PRO_OPT_BREAK;
-				last_marker=i;
-				continue;
-			}
-			if (find_next_marker(pLts_t,i)>=2)
-			{
-				pLts_t->pro_markers[i]|=PRO_OPT_BREAK;
-				last_marker=i;
-				continue;
-			}
-			last_marker=i;
-		}
-	}
-
-#endif
-	// run the simple rules on the markers.
-
-	//do parsing stuff here.....
-#ifndef ARM7_NOSWI
-	if (DT_DBG(VTM_DBG,0x002))
-	{
-		for (i=0;i<pLts_t->cur_input_pos;i++)
-		{
-			printf("%c",pLts_t->input_array[i]);
-		}
-		printf("\n");
-		i=1;
-		for (j=0;j<pLts_t->cur_input_pos;j++)
-		{
-			if ((char_types[pLts_t->input_array[j]]&MARK_space))
-			{
-				printf(" ");
-			}
-			else
-			{
-				printf("%c",pLts_t->input_array[j]);
-			}
-			if ((char_types[pLts_t->input_array[j]]&MARK_space) && 
-				(char_types[pLts_t->input_array[j-1]]&MARK_space)==0)
-			{
-				printf("      ");
-				if (pLts_t->pro_markers[i]& 0x00C00000)
-				{
-					printf("PB ");
-				}
-				if (pLts_t->pro_markers[i] & 0x000FFFFF)
-				{
-					printf("PM ");
-				}
-				printf("      ");
-				start=1;
-				for (k=0;k<32;k++)
-				{
-					if (pLts_t->fc_struct[i] & start)
-					{
-						printf("%s ",form_class_strings[k]);
-					}
-					start<<=1;
-				}
-				i++;
-				printf("\n");
-			}
-		}
-	}
-#endif
-
-	pLts_t->fc_index = 1;
-	pLts_t->old_fc_index = -1;
-//	pLts_t->fc_struct[0] = 0;
-//	pLts_t->fc_struct[1] = 0;
-}
-
-/* ******************************************************************
- *  Function Name:
- *      ls_task_process_sentence() 
- *
- *  Description:
- *
- *  Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *
- *  Return Value: void
- *
- *  Comments:
- *
- * *****************************************************************/
-void ls_task_process_sentence(LPTTS_HANDLE_T phTTS)
-{
-	//}
-	// do the parsing stuff from here
-	//on the second pass {
-	// set the llp and rlp pointers correctly for each word
-	// capture the phonemes
-	// do any necessary allophonic/stress changing
-	// send them on their way
-	//}
-}
-
-/* ******************************************************************
- *  Function Name:
- *      ls_task__read_sentence() 
- *
- *  Description:
- *
- *  Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *				LETTER *llp
- *				LETTER *rlp
- *
- *  Return Value: void
- *
- *  Comments:
- *
- * *****************************************************************/
-void ls_task_get_word_for_output(LPTTS_HANDLE_T phTTS,LETTER *llp, LETTER *rlp)
-{
-	// retrieve the next word from the structure and
-	// set its start and end with llp and rlp respectively
-}

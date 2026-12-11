@@ -1,8 +1,7 @@
 /*
  ***********************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2000-2001 Force Computers Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1995, 1998. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -27,24 +26,20 @@
  ***********************************************************************
  *    Revision History:
  *
- *  Rev	Who		Date		Description
- *  ---	-----	-----------	-----------------------------------------------
- *  001	MGS		05/12/1996	first release 
- *  002	MGS		05/15/1996	changed MAX_ * defines to PAR_MAX_ 
- *  003	MGS		05/24/1996	Changed the max rule length to 200
+ *	Rev	Who		Date		Description
+ *	---	-----	-----------	-----------------------------------------------
+ * 	001	MGS		05/12/1996	first release 
+ *	002	MGS		05/15/1996	changed MAX_ * defines to PAR_MAX_ 
+ *	003	MGS		05/24/1996	Changed the max rule length to 200
  *  004	MGS		06/24/1996	Added types TYPE_punct_some and TYPE_vowel_non_y
  *                          'Y' and 'T' respectively
- *  005	MGS		08/05/1996	Added define and struct for indexes
- *  006	GL		08/30/1996	Add PAR_INIT AND PAR_INDEX_INIT macro
- *  007 GL		10/01/1996  Add TYPE_quot
+ *	005	MGS		08/05/1996	Added define and struct for indexes
+ *	006	GL		08/30/1996	Add PAR_INIT AND PAR_INDEX_INIT macro
+ *	007 GL		10/01/1996  Add TYPE_quot
  *  008 GL		02/08/1997	Add STATUS_DELIMITER
  *  						also add a parser_flag in return_value structure.
- *  009	MGS		06/08/1998	Added phTTS to return value structure for File loading
- *  010	GL		10/14/1998	BATS#771 reduce PAR_MIN_INPUT_SIZE to 3 for non-MSDOS
- *  011	MGS		12/13/2000	Increased the size of the buffers for the parser
- *  012	CAB		01/19/2001	Fixed copyright info
- *  013	MGS		02/22/2002	Added stuff for phrase parsing
- *  014	MGS		04/16/2002		ARM7 port
+ *	009	MGS		06/08/1998	Added phTTS to return value structure for File loading
+ *	010	GL		10/14/1998	BATS#771 reduce PAR_MIN_INPUT_SIZE to 3 for non-MSDOS
  *
  */
 
@@ -59,22 +54,15 @@
 #ifdef PRINTFDEBUG
 #define printf WINprintf
 #endif
-#define PAR_MAX_INPUT_ARRAY			900
-#define PAR_MAX_OUTPUT_ARRAY		900
+#define PAR_MAX_INPUT_ARRAY			500
+#define PAR_MAX_OUTPUT_ARRAY		500
 #define PAR_MAX_RULE_LENGTH			300
 #define PAR_ROLLING_STOP_VALUE      300
 #else
-#ifdef ARM7
-#define PAR_MAX_INPUT_ARRAY			400
-#define PAR_MAX_OUTPUT_ARRAY		400
+#define PAR_MAX_INPUT_ARRAY			300
+#define PAR_MAX_OUTPUT_ARRAY		300
 #define PAR_MAX_RULE_LENGTH			200
 #define PAR_ROLLING_STOP_VALUE      200
-#else
-#define PAR_MAX_INPUT_ARRAY			600
-#define PAR_MAX_OUTPUT_ARRAY		600
-#define PAR_MAX_RULE_LENGTH			200
-#define PAR_ROLLING_STOP_VALUE      200
-#endif
 #endif
 
 #define PAR_MAX_ARRAYS				10 
@@ -273,7 +261,6 @@
 
 #define DICT_HIT_VALUE     	1
 #define DICT_MISS_VALUE    	0
-#define DICT_ABBREV_VALUE 	2
 
 
 /* for phoneme translation */
@@ -283,10 +270,10 @@
 
 /* the phonemes are ascky !!!!! */
 
-#define	PAR_PHONES_ON_D			0x81
-#define PAR_PHONES_OFF_D		0x82
+#define	PAR_PHONES_ON_D			0x80
+#define PAR_PHONES_OFF_D		0x81
 
-#define PAR_INDEX_DUMMY_CHAR	0x83
+#define PAR_INDEX_DUMMY_CHAR	0x82
 	
 #ifdef OLD_CODE
 #pragma pack(2)

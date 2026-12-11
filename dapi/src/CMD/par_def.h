@@ -259,10 +259,10 @@
 
 /* the phonemes are ascky !!!!! */
 
-#define	PAR_PHONES_ON_D			0x81
-#define PAR_PHONES_OFF_D		0x82
+#define	PAR_PHONES_ON_D			0x80
+#define PAR_PHONES_OFF_D		0x81
 
-#define PAR_INDEX_DUMMY_CHAR	0x83
+#define PAR_INDEX_DUMMY_CHAR	0x82
 	
 #pragma pack(2)
 struct rule_struct

@@ -31,12 +31,12 @@
  *  002 MGS		13-Feb-1996		Moved file to ls_acna.h    
  *	003 MGS		27-Mar-1996		Changed lsa_prot.h to lsa_prop.h for automatic
  *								prototype generation
- *	004 MGS		02/25/2002		CHanges for smaller ACNA.
  * 
  */
 #ifndef LS_ACNAH
 #define LS_ACNAH
 
+#include	"lsa_prot.h"
 
 #define TG_start    0x80
 #define TG_end  	0x40
@@ -46,7 +46,6 @@
 struct  langs   
 {
 	unsigned char _far      *tri_grams;
-	int                     entries;
 	int                     hits;
 	int                     last_prob;
 	char                    eliminate;
@@ -81,8 +80,6 @@ struct  langs
 
 #define M_R_LANG        0x7FFF          /* rule's language tag field */
 #define M_R_SPECIFIC    0x8000          /* rule's specificity field */
-
-//#include "lsa_prot.h"
 
 #endif
   

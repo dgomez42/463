@@ -30,11 +30,9 @@
  * ---	---		--------	--------------------------------------------
  * 001	DR 		07/22/1997	Created, copied from us_err.tab
  */
-#ifdef OS_PALM
-const unsigned char _far * uk_error[] = {
-#else
-const unsigned char _far *const uk_error[] = {
-#endif
+
+
+unsigned char _far *uk_error[] = {
 	"Command error in command parser",
 	"Command error in string value",
 	"Command error in numeric value",

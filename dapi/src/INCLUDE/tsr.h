@@ -214,14 +214,33 @@ struct		dectalk_load_dic	{
 		unsigned long			entries;			/* number of dictionary entries */
 		unsigned int 			type;				/* user, primary, command, etc. */
 /* GL 09/25/1997 add for language dictionary loading */
+#ifndef NWSNOAA
 		unsigned int 			lang;				/* english spanish, etc. */
-
+#endif
 };
 
 /* GL 09/25/1997 use new symbol for dictionary loading */
+#ifndef NWSNOAA
 #define PRIMARY_DIC                 0
 #define USER_DIC                    1
 #define ABBREV_DIC                  2
+#else
+#define EPRIMARY_DIC                    0
+#define USER_DIC                                1
+#define COMMAND_DIC                     2
+#define ABBREV_DIC                      3
+#define SPRIMARY_DIC                    4
+#define SUSER_DIC                               5
+#define FPRIMARY_DIC                    6
+#define FUSER_DIC                               7
+#define GPRIMARY_DIC                    8
+#define GUSER_DIC                               9
+#define BPRIMARY_DIC                    10
+#define BUSER_DIC                               11
+#define LPRIMARY_DIC                    12
+#define LUSER_DIC                               13
+#endif
+
 
 /*
  *  character send/receive structure ...

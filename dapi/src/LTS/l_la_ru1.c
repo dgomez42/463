@@ -1,8 +1,7 @@
 /*
  ***********************************************************************
  *
- *                           Copyright ©
- *    Copyright © 2000 Force Computer, Inc., a Solectron company. All rights reserved. 
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -32,24 +31,16 @@
  *
  * Rev  Who     Date            Description
  * ---  -----   -----------     -------------------------------------------- 
- * 001  GL      07/29/1996  	use ls_util_write_pipe() to replace write_pipe()
- * 002  GL		10/23/1996	    remove the unused index handling code.
- * 003	MFG		06/17/1998		Copied from l_la_ru1.c
- * 004	MGS		04/13/2000		Changes for integrated phoneme set 
- * 005 	CAB		10/18/2000		Changed copyright info
+ * 01   GL      07/29/1996  	use ls_util_write_pipe() to replace write_pipe()
+ * 02   GL		10/23/1996	    remove the unused index handling code.
+ * 03	MFG		06/17/1998		Copied from l_la_ru1.c
  */
-#include "ls_def.h"
-#include "ls_rule.h"
 
 /* JDB: these just in for compile            
 #include "port.h"
 #include "ls_defs.h"
 #include "ls_data.h"                         
 */
-  
-#ifndef LTS_DEBUG
-#define LTS_DEBUG 0
-#endif
                  
 #if LTS_DEBUG
 #define RULE(what)                                              \
@@ -59,12 +50,6 @@
 #define RULE(what)
 #endif
 
-extern PHONE *ls_rule_unfix(PLTS_T pLts_t, int c, PHONE *outp);
-PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp);
-extern PHONE * ls_rule_lts_unfix(PLTS_T pLts_t, LETTER *word, LETTER *wend);
-extern PHONE *ls_rule_dic_unfix(PLTS_T pLts_t);
-
-
 extern  char    *sppname[];
 #define SPPNAME(phone)  (sppname[phone]+1)
 
@@ -72,6 +57,7 @@ extern  char    *sppname[];
 PHONE * ls_rule_append(PLTS_T pLts_t, PHONE *current, int c);
 PHONE * ls_rule_phone_alloc (PLTS_T pLts_t);
 void ls_rule_phone_free (PLTS_T pLts_t, struct PHONE *pp);
+void ls_rule_attach_index(PHONE *pp, PHONE *ip);
 void ls_rule_lts_out(LPTTS_HANDLE_T pLts_t, PHONE *lsp, PHONE *endp,int context);
 void ls_rule_lts_index (LPTTS_HANDLE_T phTTS, PHONE *ip);
      
@@ -89,7 +75,7 @@ void ls_rule_lts_index (LPTTS_HANDLE_T phTTS, PHONE *ip);
  *              further hacked by the letter to sound rules.
  */
 
-const  char   unfix_out[] = {
+ char   unfix_out[] = {
 /*    0     1     2     3     4     5     6     7                       */
      'a',  'A',  'a',  'a',  'a',  'a',  001,  002,     /* C0-C7        */
      'e',  'E',  'e',  'e',  'i',  'I',  'i',  'i',     /* C8-CF        */
@@ -106,7 +92,7 @@ const  char   unfix_out[] = {
  * the others would have been eaten by the lscrush table in ls1.c.
  */
 
-const char   fix_text[][2] = {
+ char   fix_text[][2] = {
 	'\0','\0',      /* Unused                                       */
 	'a','e',        /* 001  C6,D6   ae ligature                     */
 	't','h',        /* 002  C7,D7   c, c-cedilla                    */
@@ -115,7 +101,7 @@ const char   fix_text[][2] = {
 	's','s'         /* 005  DF      ss (German sharp s)             */
 };
 
-//PHONE   *pflp;                  /* Head of free phoneme chain           */
+PHONE   *pflp;                  /* Head of free phoneme chain           */
                        
 /*
  *      Function Name:       
@@ -151,6 +137,10 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int isdict, int
 {
 	PHONE          *lsp;         		/* -> word string       */
 	PHONE          *endp;          		/* -> trailing w.bound  */
+	extern PHONE   *ls_rule_unfix();    /* Builds PHONE list    */
+	extern PHONE   *l_sp_ru1_orthophon(PLTS_T, PHONE *);  /* Letter to sound      */
+	extern PHONE   *ls_rule_lts_unfix();
+	extern PHONE   *ls_rule_dic_unfix();
 
     PLTS_T pLts_t = phTTS->pLTSThreadData;                    
 	/*
@@ -170,7 +160,7 @@ void ls_rule_lts(LPTTS_HANDLE_T phTTS, LETTER *llp, LETTER *rlp, int isdict, int
 		goto oops;
 	}
 
-	if ((endp = l_la_ru1_orthophon(pLts_t, lsp)) == NULL)
+	if ((endp = l_sp_ru1_orthophon(pLts_t, lsp)) == NULL)
 	    goto oops;
 	    
 
@@ -184,7 +174,7 @@ ls_util_dump_lsp_endp(1,lsp,endp,"p_phone");
 	if (DEBUG(LTS_DEBUG))
 	    ls_rule_pdump(lsp, NULL, "after orthophon", TRUE);
 #endif
-	if (l_la_ad1_syll(pLts_t, lsp, endp) == NULL) {        /* Syllabify & stress   */
+	if (l_sp_ad1_syll(pLts_t, lsp, endp) == NULL) {        /* Syllabify & stress   */
 oops:       ls_spel_spell(phTTS, llp, rlp);              /* Out of room!         */
 	    goto done;
 	}
@@ -201,7 +191,7 @@ done:   for (lsp = pLts_t->phead.p_fp; lsp != NULL; lsp = endp) {
 	}
 }                      
 
-
+ 
 /*
  *      Function Name: ls_rule_lts_unfix()      
  *
@@ -234,18 +224,32 @@ PHONE * ls_rule_lts_unfix(PLTS_T pLts_t, LETTER *word, LETTER *wend)
 	 PHONE          *wordp;
 	 PHONE          *outp;
 	 int            c;
+	 PHONE          *ip;
+	extern PHONE            *ls_rule_unfix();
                        
 	if ((outp = wordp = ls_rule_phone_alloc(pLts_t)) == NULL)
 	    return (NULL);
 
 	outp->p_letter = EOS;                   /* Initial guard        */
 	for (; word < wend; word++) {
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	    ip = word->l_ip;
+#endif
         outp->p_phone = 0;
 		if ((c = word->l_ch) == '\'') {     /* Random apostrophe?   */
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+		ls_rule_attach_index(outp, ip);     /* Stuff on prev. phone */
+#endif
 		continue;                       	/* Ignore leftover '    */
 	    }
 	    if ((outp = ls_rule_append(pLts_t, outp, c)) == NULL)
 		return (NULL);
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	    ls_rule_attach_index(outp, ip);
+#endif
 	    if ((outp = ls_rule_unfix(pLts_t, c, outp)) == NULL)
 		return (NULL);
 	}
@@ -260,7 +264,7 @@ PHONE * ls_rule_lts_unfix(PLTS_T pLts_t, LETTER *word, LETTER *wend)
 
 	return (wordp);
 }
-
+ 
 /*
  *      Function Name: ls_rule_dic_unfix()      
  *
@@ -277,7 +281,9 @@ PHONE *ls_rule_dic_unfix(PLTS_T pLts_t)
 {
     int    offset;
     PHONE  *outp;
+    int    c;
     PHONE  *wordp;
+	extern PHONE    *ls_rule_unfix();
 
 	offset = pLts_t->dic_offset;
 	if ((outp = wordp =ls_rule_phone_alloc(pLts_t)) == NULL)
@@ -303,7 +309,7 @@ PHONE *ls_rule_dic_unfix(PLTS_T pLts_t)
 	return (wordp);
 }
                          
-
+ 
 /*
  *      Function Name: ls_rule_unfix()      
  *
@@ -354,8 +360,41 @@ PHONE *ls_rule_unfix(PLTS_T pLts_t, int c, PHONE *outp)
 	return (outp);
 }
 
- 
+  
+/*
+ *      Function Name: ls_rule_attach_index()      
+ *
+ *  	Description: This routine attaches an index pointer chain (if any)
+ * 					 to the end of the index pointer chain on this phoneme.
+ *                 
+ *      Arguments: PHONE *pp, PHONE*ip
+ *
+ *      Return Value: void
+ *
+ *      Comments:
+ *
+ */
 
+void ls_rule_attach_index(PHONE *pp, PHONE*ip)
+{
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	if (ip != NULL) {
+	    if (pp->p_ip == NULL)
+		pp->p_ip = ip;
+	    else {
+		while (pp->p_ip != NULL)
+		    pp = pp->p_ip;
+		pp->p_ip = ip;
+	    }
+	}
+#endif
+}
+
+/*
+ * 
+ */
+ 
 /*
  *      Function Name: ls_rule_append()      
  *
@@ -391,7 +430,7 @@ PHONE *ls_rule_append(PLTS_T pLts_t, PHONE *current, int c)
 	return (new);
 }
 
-
+ 
 /*
  *      Function Name: ls_rule_delete()      
  *
@@ -410,12 +449,24 @@ PHONE *ls_rule_delete(PLTS_T pLts_t, PHONE *lsp)
 	 PHONE          *result;
 	 PHONE          *index;
 
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	index = lsp->p_ip;
+#endif
 	if ((result = PREV(lsp)) != NULL) {
 	    NEXT(result) = NEXT(lsp);
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	    ls_rule_attach_index(result, index);
+#endif
 	    index = NULL;                       /* Don't attach twice   */
 	}
 	if ((result = NEXT(lsp)) != NULL) {
 	    PREV(result) = PREV(lsp);
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	    ls_rule_attach_index(result, index);         /* Shouldn't happen     */
+#endif
 	}
 	ls_rule_phone_free(pLts_t, lsp);
 	return (result);
@@ -441,7 +492,7 @@ PHONE *ls_rule_delete(PLTS_T pLts_t, PHONE *lsp)
 #error the following will not work
 #endif
 
-const static  char    stress_phone_tab[LS_ANY_STRESS] = {
+static  char    stress_phone_tab[LS_ANY_STRESS] = {
 	SIL,                    /* No stress            */
 	S1,
 	S2,
@@ -451,7 +502,7 @@ const static  char    stress_phone_tab[LS_ANY_STRESS] = {
 	SEMPH,
 };                    
 
-
+ 
 /*
  *      Function Name: ls_rule_lts_out()      
  *
@@ -470,9 +521,10 @@ const static  char    stress_phone_tab[LS_ANY_STRESS] = {
 void ls_rule_lts_out(LPTTS_HANDLE_T phTTS, PHONE *lsp, PHONE *endp,int context)
 {
 	PHONE          *startp;
+	int            phone;
 	int            stress_phone;        
 	 
-//    PLTS_T pLts_t = phTTS->pLTSThreadData;
+    PLTS_T pLts_t = phTTS->pLTSThreadData;
 
    	
 	/*      Don't use rule_lts_index anymore...
@@ -480,9 +532,9 @@ void ls_rule_lts_out(LPTTS_HANDLE_T phTTS, PHONE *lsp, PHONE *endp,int context)
  	 */
 	for (startp = lsp; lsp != endp; lsp = lsp->p_fp) {
 
-//		if (context == SNOPARS // NAL warning removal
-//		 && (phone == PPSTART || phone == VPSTART))
-//		    goto onward;                /* Too lazy to indent   */
+		if (context == SNOPARS
+		 && (phone == PPSTART || phone == VPSTART))
+		    goto onward;                /* Too lazy to indent   */
 		if (LSISSBOUND(lsp)
 		 && lsp->p_phone != WBOUND
 		 && lsp != startp)
@@ -491,12 +543,12 @@ void ls_rule_lts_out(LPTTS_HANDLE_T phTTS, PHONE *lsp, PHONE *endp,int context)
 		if (stress_phone != SIL)
 		    ls_util_send_phone(phTTS, stress_phone);
 		ls_util_send_phone(phTTS, lsp->p_phone);
-//		onward: ; // NAL warning removal
+		onward: ;
 		/* ls_rule_lts_index(phTTS, lsp->p_ip); */
 	}
 }
 
-
+ 
 /*
  *      Function Name: ls_rule_lts_index()      
  *
@@ -512,19 +564,69 @@ void ls_rule_lts_out(LPTTS_HANDLE_T phTTS, PHONE *lsp, PHONE *endp,int context)
  */
 void ls_rule_lts_index(LPTTS_HANDLE_T phTTS, PHONE *ip)
 {
+    PHONE  *nextindex;
+	short           buf[3];
 	PLTS_T pLts_t;
 	PKSD_T  pKsd_t;
 
 	pLts_t = phTTS->pLTSThreadData;
 	pKsd_t = phTTS->pKernelShareData;   
 
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	while (ip != NULL) 
+	{
+		buf[0] = (2<<PSNEXTRA) + ip->p_itype;
+		buf[1] = ip->p_value;
+		buf[2] = ip->p_iret;
+		ls_util_write_pipe(pKsd_t,&buf[0], 3);
+		nextindex = ip->p_ip;
+		ls_rule_phone_free(pLts_t, ip);
+		ip = nextindex;
+	}
+#endif
 }
 
+#ifdef  VMS
+ 
+/*
+ *      Function Name: ls_rule_show_index()      
+ *
+ *  	Description: Display the phoneme chain,
+ * 					 along with a little title and the flags.
+ * 					 This is just a big nop if the "dflag" isn't set.
+ * 					 The calls to this in the "lts" mainline are just a
+ * 					 null body macro on the board.
+ *
+ *      Arguments: PHONE ip
+ *
+ *      Return Value: void
+ *
+ *      Comments:
+ *
+ */
 
+void ls_rule_show_index(PHONE ip)
+{
+/* GL 10/23/1996, remove unused index handling code */
+#if 0
+	if (ip != NULL) {
+	    log("<");
+	    while (ip != NULL) {
+		log("%d%c", ip->p_value,
+			(ip->p_ip == NULL) ? ' ' : ',');
+		ip = ip->p_ip;
+	    }
+	    log(">");
+	}
+#endif
+}
+#endif 
+
 #if LTS_DEBUG || SYL_DEBUG || STR_DEBUG
 
 /* JDB: not in English */ 
-
+ 
 /*
  *      Function Name: ls_rule__pdump()      
  *
@@ -599,18 +701,18 @@ void ls_rule__pdump(PHONE *lsp, PHONE *endp, char *why, int dump_phonemes)
  * handled by the orthographic rules.
  */
 
-const static  char fonemequiv[] = {
-      /* @ .. G */   LA_NH,   LA_A,   LA_B,   NOVALID,LA_D,   LA_E,   LA_F,   NOVALID,
-      /* H .. O */   NOVALID,LA_I,   LA_J,   LA_K,   LA_L,   LA_M,   LA_N,   LA_O,
-      /* P .. W */   LA_P,   NOVALID,NOVALID,NOVALID,LA_T,   NOVALID,LA_B,   NOVALID,
-      /* X .. Z */   NOVALID,LA_Y,   LA_TH,   NOVALID,NOVALID,NOVALID,NOVALID,NOVALID
+static  char fonemequiv[] = {
+      /* @ .. G */   E_NH,   E_A,   E_B,   NOVALID,E_D,   E_E,   E_F,   NOVALID,
+      /* H .. O */   NOVALID,E_I,   E_J,   E_K,   E_L,   E_M,   E_N,   E_O,
+      /* P .. W */   E_P,   NOVALID,NOVALID,NOVALID,E_T,   NOVALID,E_B,   NOVALID,
+      /* X .. Z */   NOVALID,E_Y,   E_TH,   NOVALID,NOVALID,NOVALID,NOVALID,NOVALID
       };
 
 
 extern PHONE      *ls_rule_delete(PLTS_T, PHONE *);
-
+ 
 /*
- *      Function Name: l_la_ru1_orthophon()      
+ *      Function Name: l_sp_ru1_orthophon()      
  *
  *  	Description: Orthographic to phonemic transcription.
  *                   Programming note:
@@ -632,7 +734,7 @@ extern PHONE      *ls_rule_delete(PLTS_T, PHONE *);
  *      Comments:
  *
  */
-PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
+PHONE * l_sp_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 {
    	int      c;   	 /* Current letter in the word */
    	PHONE    *nextp;
@@ -668,18 +770,18 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	       			{
 	       				case 'h':
 	       					/* RULE("ch -> [ch]"); */
-	       					lsp->p_phone = LA_CH;
+	       					lsp->p_phone = E_CH;
 	       					ls_rule_delete(pLts_t, nextp);
 							break;
 	       				case 'e':
 	       				case 'i':
 	       				case 'y':
 	       					/* RULE("c -> [th] / ... {e, i, y}"); */
-	       					lsp->p_phone = LA_TH;
+	       					lsp->p_phone = E_TH;
 							break;
 	       				default:
 	       					/* RULE("c -> [k]"); */
-	       					lsp->p_phone = LA_K;
+	       					lsp->p_phone = E_K;
 							break;
 	       			}
 	    			break;
@@ -700,7 +802,7 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	       				case 'e':
 	       				case 'i':
 	       					/* RULE("g -> [j] / ... {e, i}"); */
-	       					lsp->p_phone = LA_J;
+	       					lsp->p_phone = E_J;
 						break;
 	       				case 'u':
 	       					if (!LSISSTRESS(nextp))
@@ -715,7 +817,7 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 		     					}
 		  					}
 	       				default:
-	       					lsp->p_phone = LA_G;
+	       					lsp->p_phone = E_G;
 							break;
 	       			}
 	    			break;
@@ -728,7 +830,7 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	      				&& !LSISSTRESS(nextp)
 	      				&& ISVOWEL(NEXT(nextp)->p_letter))
 	       			{
-	       				lsp->p_phone = LA_Y;
+	       				lsp->p_phone = E_Y;
 	       				/* RULE("hi -> [y] / ... [vowel]"); */
 	       				ls_rule_delete(pLts_t, nextp);
 	       			}
@@ -746,12 +848,12 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	    			if (next != 'l')
 	       			{
 		       			/* RULE("l -> [l] / ... {not l}"); */
-	       				lsp->p_phone = LA_L;
+	       				lsp->p_phone = E_L;
 	       			}
 	    			else
 	       			{   /* 'll'             */
 		       			/* RULE("ll -> [ll]"); */
-	       				lsp->p_phone = LA_LL;
+	       				lsp->p_phone = E_LL;
 	       				ls_rule_delete(pLts_t, nextp);      /* Skip 2nd 'l'   */
 	       			}
 	    			break;
@@ -761,7 +863,7 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	    		 	 * Q  -> [K]
 	    		 	 * Note: "qu'e" -> [ku'e], not [k'e]
 	    		 	 */
-	    			lsp->p_phone = LA_K;
+	    			lsp->p_phone = E_K;
 	    			/* RULE("q -> [k]"); */
 	    			if (next == 'u')
 	       			{      /* "que" or "qui" */
@@ -784,7 +886,7 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	    			if (next == 'r')
 	       			{
 		       			/* RULE("rr -> [rr]"); */
-	       				lsp->p_phone = LA_RR;
+	       				lsp->p_phone = E_RR;
 	       				ls_rule_delete(pLts_t, nextp);
 	       			}
 	    			else if (last == EOS
@@ -793,11 +895,11 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 		   				 	|| last == 's')
 	       			{
 	       				/* RULE("r -> [rr] / {wbound, n, l, s} ..."); */
-	       				lsp->p_phone = LA_RR;
+	       				lsp->p_phone = E_RR;
 	       			}
 	    			else
 	       			{
-		       			lsp->p_phone = LA_R;
+		       			lsp->p_phone = E_R;
 	       			}
 	    			break;
 	    		case 's':
@@ -810,12 +912,12 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	       				|| NEXT(nextp)->p_letter == 'e'))
 	       			{
 	       				/* RULE("sc -> [th] / {n} ... {i, e}"); */
-	       				lsp->p_phone = LA_TH;
+	       				lsp->p_phone = E_TH;
 	       				ls_rule_delete(pLts_t, nextp);
 	       			}
 	    			else
 	      			{
-	      				lsp->p_phone = LA_S;
+	      				lsp->p_phone = E_S;
 	      			}
 	    			break;
 	    		case 'u':
@@ -827,7 +929,7 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	       				/* RULE("uu -> [u]"); */
 	       				ls_rule_delete(pLts_t, nextp);
 	       			}
-	    			lsp->p_phone = LA_U;
+	    			lsp->p_phone = E_U;
 	    			break;
 	    		case 'w':
 	    			/*
@@ -843,16 +945,16 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	    			if (next == 'h')
 	       			{
 	       				/* RULE("wh -> [w]"); */
-	       				lsp->p_phone = LA_W;
+	       				lsp->p_phone = E_W;
 	       				ls_rule_delete(pLts_t, nextp);
 	       			}
 	    			else
 	       			{
 	       				/* RULE("w -> [gu]"); */
-	       				lsp->p_phone = LA_G;
+	       				lsp->p_phone = E_G;
 	       				if ((nextp = ls_rule_append(pLts_t, lsp, 'u')) == NULL)
 		  					return (NULL);
-	       				lsp->p_phone = LA_U;
+	       				lsp->p_phone = E_U;
 	       			}
 	    			break;
 	    		case 'x':
@@ -867,20 +969,20 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	    			if (ISVOWEL(next) || next == 'y')
 	       			{
 	       				/* RULE("x -> [k s] / ... [yvowel]"); */
-	       				lsp->p_phone = LA_K;
+	       				lsp->p_phone = E_K;
 	       				if ((lsp = ls_rule_append(pLts_t,lsp, 's')) == NULL)
 	       					return (NULL);
-	       				lsp->p_phone = LA_S;
+	       				lsp->p_phone = E_S;
 	       			}
 	    			else
 	       			{
 	       				/* RULE("x -> [s]"); */
-		       			lsp->p_phone = LA_K;
+		       			lsp->p_phone = E_K;
 	       				if ((lsp = ls_rule_append(pLts_t, lsp, 's')) == NULL)
 						{
 		      				return (NULL);
 						}
-	       				lsp->p_phone = LA_S;
+	       				lsp->p_phone = E_S;
 	       			}
 	    			break;
 	    		case 'y':
@@ -893,16 +995,16 @@ PHONE * l_la_ru1_orthophon(PLTS_T pLts_t, PHONE * lsp)
 	    			if (!ISVOWEL(next) && !ISVOWEL(last))
 	        		{
 	       				/* RULE("y -> [i] / [-vowel] ... [-vowel]"); */
-	       				lsp->p_phone = LA_I;
+	       				lsp->p_phone = E_I;
 	       			}
 	    			else if (next == EOS)
 	       			{
 		       			/* RULE("y -> [i] / ... [wbound]"); */
-		       			lsp->p_phone = LA_I;
+		       			lsp->p_phone = E_I;
 	    	   		}
 	    			else
 	       			{
-	       				lsp->p_phone = LA_Y;
+	       				lsp->p_phone = E_Y;
 	       			}
 	    			break;
 	    		default:

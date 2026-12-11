@@ -1,28 +1,11 @@
-/* ********************************************************************
- *                			Copyright                         
- *
- *    Copyright © 2002 Fonix Coporation. All rights reserved.
- *
- *    This is an unpublished work, and is confidential and proprietary: 
- *    technology and information of Fonix corporation.  No part of this
- *    code may be reproduced, used or disclosed without written consent of 
- *    Fonix corporation in each and every instance.
- * ********************************************************************
- *
- **********************************************************************
- *
- *  Include File: vtm.h
- *
- *  This include declares most of the variables used by the DECtalk
- *  vocal tract model vtm.c
- *
- **********************************************************************
- *  Revision History:
- *  Rev Name    Date			Description
- *  --- -----   -----------		--------------------------------------------
- * 	001	CAB		08/08/2002		Added Copyright info
- */
-
+/**********************************************************************/
+/*                                                                    */
+/*  Include File: vtm.h                                               */
+/*                                                                    */
+/*  This include declares most of the variables used by the DECtalk   */
+/*  vocal tract model vtm.c                                           */
+/*                                                                    */
+/**********************************************************************/
 #if 0
 double SamplePeriod = 9.07029478458E-5;	 /* Later move this to Kernel_share_data*/
 
@@ -52,7 +35,7 @@ double SamplePeriod = 9.07029478458E-5;
 /**********************************************************************/
 /**********************************************************************/
 
-DT_PIPE_T parambuff[41];
+DT_PIPE_T parambuff[33];
 S16 iwave[MAXIMUM_FRAME_SIZE];
 
 /**********************************************************************/
@@ -237,15 +220,7 @@ S16 rnpc;      /*  "c" coefficient                                    */
 S16 rnza;      /*  "a" coefficient for nasal zero                     */
 S16 rnzb;      /*  "b" coefficient                                    */
 S16 rnzc;      /*  "c" coefficient                                    */
-#ifdef HLSYN
-S16 rnp2a;      /*  "a" coef for nasal pole                            */
-S16 rnp2b;      /*  "b" coefficient                                    */
-S16 rnp2c;      /*  "c" coefficient                                    */
 
-S16 rnz2a;      /*  "a" coefficient for nasal zero                     */
-S16 rnz2b;      /*  "b" coefficient                                    */
-S16 rnz2c;      /*  "c" coefficient                                    */
-#endif
 S16 rlpa;      /*  "a" coefficient for low-pass filter                */
 S16 rlpb;      /*  "b" coefficient                                    */
 S16 rlpc;      /*  "c" coefficient                                    */

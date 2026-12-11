@@ -61,9 +61,6 @@ extern S16 B0[224];
 /*  Data arrays for conversion of nasal antiresonator FZinHZ & BW to  */
 /*  difference equation coeficients azero, bzero, and czero           */
 /**********************************************************************/
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif
 extern S16 azero_tab[35];
 extern S16 bzero_tab[35];
 extern S16 czero_tab[35];
@@ -72,9 +69,6 @@ extern S16 czero_tab[35];
 /*  Convertion table, db to linear,                                   */
 /**********************************************************************/
 extern S16 amptable[88];
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif
 
 /**********************************************************************/
 /*  Cosine table used by function setb()                              */

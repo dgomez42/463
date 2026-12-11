@@ -1,19 +1,18 @@
 /*
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                              
- *	  Copyright © 2000, 2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
- *
+ *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
  *    This software is proprietary to and embodies the confidential     
- *    technology of Force Computers Incorporated and other parties.    
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an        
+ *    only pursuant to a valid written license from Digital or an        
  *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
@@ -39,19 +38,11 @@
  * 008	GL		11/22/1996		remove extra SIL in ls_spel_spell()
  * 009	DR		07/21/1997		UK BUILD: ENGLISH_US was changed to ENGLISH or added a copy as ENGLISH_UK 
  * 010  GL		05/14/1999		BATS#865 use OHpunits[] for NWS_US time reading 
- * 011	MGS		04/13/2000		Changes for integrated phoneme set 
- * 012 	CAB		10/18/2000		Changed copyright info
- * 013	MGS		12/28/2000		Removed l_ip from LETTER structure
- * 014	MFG		05/29/2001		Included dectalkf.h
- * 015	CAB		06/01/2001		Updated copyright info
- * 016	MGS		06/19/2001		Solaris Port BATS#972
+ *
  */
  
-#include	"dectalkf.h"
 #include	"ls_def.h"
-#ifndef NO_INCLUDED_C_FILES
 #include 	"ls_spel1.c"
-#endif
 
                      
 /*
@@ -84,9 +75,6 @@ void ls_spel_spell(LPTTS_HANDLE_T phTTS,LETTER *lp1, LETTER *lp2)
 	LETTER  lbuf[2];
 	unsigned char _far *tp;
 	unsigned int phone;           
-#ifdef _BIGENDIAN_
-	U16 short_phone;
-#endif
 	PKSD_T pKsd_t;
 	
 	pKsd_t = phTTS->pKernelShareData;
@@ -129,35 +117,27 @@ void ls_spel_spell(LPTTS_HANDLE_T phTTS,LETTER *lp1, LETTER *lp2)
 			
 			lbuf[0].l_ch=ls_lower[lbuf[0].l_ch]; /* case folding for all characters now */	
 												 /* why are we folding the case anyway */
-//			lbuf[0].l_ip = NULL;
-#ifdef ENGLISH_US
+			lbuf[0].l_ip = NULL;
+#ifdef ENGLISH
 			if(lbuf[0].l_ch == 'a')
 			{
 				ls_util_send_phone(phTTS,S1);
-				ls_util_send_phone(phTTS,US_EY);
-			}
-			else
-#endif
-#ifdef ENGLISH_UK
-			if(lbuf[0].l_ch == 'a')
-			{
-				ls_util_send_phone(phTTS,S1);
-				ls_util_send_phone(phTTS,UK_EY);
+				ls_util_send_phone(phTTS,EY);
 			}
 			else
 #endif
 #if (defined SPANISH) || (defined GERMAN)
 			if(1)
 #endif
-#ifdef FRENCH
-			if(1)
-
-#endif
 			{
 				if (lbuf[0].l_ch>='0' && lbuf[0].l_ch<='9')
 				{
-					ls_util_send_phone_list(phTTS,punits[(lbuf[0].l_ch-'0')]);
 
+#ifdef NWS_US
+					ls_util_send_phone_list(phTTS,OHpunits[(lbuf[0].l_ch-'0')]);
+#else
+					ls_util_send_phone_list(phTTS,punits[(lbuf[0].l_ch-'0')]);
+#endif
 					/* ls_util_send_phone(phTTS,SIL); */
 				}
 				else
@@ -166,15 +146,8 @@ void ls_spel_spell(LPTTS_HANDLE_T phTTS,LETTER *lp1, LETTER *lp2)
 					for(tp = (unsigned char _far *)pKsd_t->typing_table[lbuf[0].l_ch];*tp;tp++)
 					{
 						phone = pKsd_t->reverse_ascky[*tp];
-#ifdef _BIGENDIAN_
-						short_phone=phone;
-						ls_util_send_phone(phTTS,short_phone);
-						//ls_util_write_pipe(pKsd_t,&short_phone,1);
-#else
 						/* printf("lbuf = %02x, tp= %02x,phone %04x\n",lbuf[0].l_ch,*tp,phone);  */
-						ls_util_send_phone(phTTS,phone);
-						//ls_util_write_pipe(pKsd_t,(short *)&phone,1);
-#endif
+						ls_util_write_pipe(pKsd_t,(short *)&phone,1);
 					}
 
 				 		/* if (ls_dict_blook(&lbuf[0], &lbuf[1], SINGLE_CHAR) == MISS) */
@@ -185,7 +158,7 @@ void ls_spel_spell(LPTTS_HANDLE_T phTTS,LETTER *lp1, LETTER *lp2)
 		++lp1;
 		if (lp1 != lp2)
 		{
-#if defined (ENGLISH) || defined (GERMAN) || defined (FRENCH)
+#if defined (ENGLISH) || defined (GERMAN)
 			ls_util_send_phone(phTTS,WBOUND);
 #endif
 #ifdef SPANISH

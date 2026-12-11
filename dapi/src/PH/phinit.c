@@ -1,8 +1,7 @@
 /*
  ***********************************************************************
  *
- *                           Copyright ©
- *    Copyright © 2000, 2001 Force Computers, Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +10,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -37,25 +36,16 @@
  * Rev	Who		Date			Description                    
  * ---	-----	-----------		---------------------------------------
  * 001	GL		04/21/1997		BATS#357  Add the code for __osf__ build 
- * 002  ETT		10/05/1998		Added Linux code.
- * 003  EAB		09/20/2000		Chris found Product and AD different in two place.
- *								Removal of redundant usevoice and unused variable dcflag
- * 004	CAB		10/18/2000		Changed copyright info and formatted comments
- * 005	MGS		05/09/2001		Some VxWorks porting BATS#972
- * 006  CAB		05/14/2001		Updated copyright info
- * 007	MFG		05/29/2001		Included dectalkf.h
- * 008	MGS		06/19/2001		Solaris Port BATS#972
+ * 002  ETT		10/05/1998      Added Linux code.
  */
 /**********************************************************************/
 /**********************************************************************/
-
-#include "dectalkf.h"
 #ifdef WIN32
 #include <windows.h>
 #endif
 
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#if defined (__osf__) || defined (__linux__)
 #include "opthread.h"
 #endif
 
@@ -111,9 +101,6 @@ void phinit (LPTTS_HANDLE_T phTTS, BOOL bResetAll)
 
 	init_phclause (pDph_t);
 
-
-
-
 	if (bResetAll)
 	{
 		pKsd_t->sprate = 180;
@@ -138,25 +125,9 @@ void phinit (LPTTS_HANDLE_T phTTS, BOOL bResetAll)
 		pDph_t->param[AB].outp = &(pDph_t->parstochip[OUT_AB]);
 		pDph_t->param[TILT].outp = &(pDph_t->parstochip[OUT_TLT]);
 
-		pDph_t->param[AREAB			].outp = &(pDph_t->parstochip[OUT_ABLADE]);
-		pDph_t->param[AREAL			].outp = &(pDph_t->parstochip[OUT_AL]);
-		pDph_t->param[AREAG			].outp = &(pDph_t->parstochip[OUT_AG]);
-		pDph_t->param[AREAN			].outp = &(pDph_t->parstochip[OUT_AN]);
-		pDph_t->param[PRESS			].outp = &(pDph_t->parstochip[OUT_PS]);
-		pDph_t->param[TONGUEBODY	].outp = &(pDph_t->parstochip[OUT_ATB]);
-		pDph_t->param[CHINK			].outp = &(pDph_t->parstochip[OUT_CNK]);
-		pDph_t->param[UEL			].outp = &(pDph_t->parstochip[OUT_UE]);
-		pDph_t->param[DC			].outp = &(pDph_t->parstochip[OUT_DC]);
-		pDph_t->param[BRST			].outp = &(pDph_t->parstochip[OUT_BRST]);
-
-
-
 		pKsd_t->speaker = (int *) &(pDph_t->curspdef[0]);
 
-		if(pKsd_t->lang_curr == LANG_spanish || pKsd_t->lang_curr == LANG_latin_american)
-			usevoice (phTTS, HUGE_HARRY);
-		else
-			usevoice (phTTS, PERFECT_PAUL);
+		usevoice (phTTS, PAUL);
 
 		saveval (pDph_t);
 	}
@@ -168,6 +139,7 @@ void phinit (LPTTS_HANDLE_T phTTS, BOOL bResetAll)
 	pDph_t->lastoffs = 0;
 	pDph_t->nsymbtot = 1;
 	pDph_t->nphone = 0;
+	pDph_t->asperation = 0;
 	pKsd_t->dwLastPhoneme = 0xFFFFFFFF;
 
 	return;

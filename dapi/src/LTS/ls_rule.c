@@ -1,9 +1,7 @@
 /* 
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                              
- *    Copyright © 2002 Fonix Corporation. All rights reserved.
- *    Copyright © 2000, 2001 Force Computers, Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
  *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
@@ -11,10 +9,10 @@
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an        
  *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
@@ -63,16 +61,10 @@
  * 019  GL      07/08/1998      For BATS#705 don't set formclass to noun for words with unknown
  *                              formclass
  * 020  ETT		10/05/1998      Added Linux code.
- * 021 	CAB		10/18/2000		Changed copyright info
- * 022	MGS		05/09/2001		Some VxWorks porting BATS#972
- * 023	CAB		05/14/2001		Updated copyright
- * 024	MGS		06/19/2001		Solaris Port BATS#972
- * 025	MGS		02/25/2002		ACNA fixes, LTS parsing
- * 026	CAB		08/08/2002		Updated copyright info
+ * 
  */
 
 #include "ls_def.h"
-
 
 /*
  * Each entry in the rule dictionary
@@ -87,7 +79,41 @@
  * puts out the words if asked to generate MACRO,
  * which is a good hint this is the VAX.
  */
-#include "ls_rule.h"
+
+/* GL 09/24/1997 for BATS#470 change the LDS rule table handling */
+#if defined (VMS) || defined (LDS_BUILD)
+	extern unsigned char     lsbtab[];              /* Byte array.*/
+	extern unsigned short   lswtab[];               /* Word array.*/                 
+
+#define wtab(n)         ((unsigned short)lswtab[(n)]&0xFFFF)
+#define btabb(n)        ((unsigned char)lsbtab[(n)]&0xFF)
+#define btabw(n)        ((((unsigned char)lsbtab[(n)+1]&0xFF)<<8) |((unsigned char)lsbtab[(n)]&0xFF))
+
+#ifdef ACNA
+#define	LSBUMP	7				/* 7 word entries		*/
+#else
+#define	LSBUMP	6				/* 6 word entries		*/
+#endif
+	short	rline;						/* Rule: line			*/
+
+#else
+#if defined (ENGLISH) || defined (GERMAN)
+#ifdef ACNA
+#define	LSBUMP	5				/* 6 word entries		*/
+#define	wtab(n)		((U16)acna_lswtab[(n)]&0xFFFF)
+#define	btabb(n)	((U16)acna_lsbtab[(n)]&0xFF)
+#define	btabw(n)	(((U16)(acna_lsbtab[(n)+1]&0xFF)<<8)|((U16)acna_lsbtab[(n)]&0xFF))
+
+#else
+#define	wtab(n)		((U16)lswtab[(n)]&0xFFFF)
+
+#define	btabb(n)	((U16)lsbtab[(n)]&0xFF)
+	
+#define	btabw(n)	(((U16)lsbtab[(n)+1])<<8) |((U16)(lsbtab[(n)]))
+#define	LSBUMP	4				/* 4 word entries		*/
+#endif
+#endif
+#endif
 
 #if defined (VMS) || defined (LDS_BUILD)
 	short	rline;					/* Rule: line			*/
@@ -95,26 +121,7 @@
 	extern  char pname[];
 #endif
 
-#ifndef NO_INCLUDED_C_FILES
 #include "ls_rule1.c"
-#endif
-#ifdef GERMAN
-#include "bachus.h"
-#ifndef NO_INCLUDED_C_FILES
-#include "walker.c"
-#include "allorules.c"
-#endif
-//#include "hyphenate.c"
-#endif
-#ifdef ITALIAN
-#include "bachusit.h"
-#ifndef NO_INCLUDED_C_FILES
-#include "walkerit.c"
-#include "GtWalkerlinear.c"
-#include "userules.c"
-#include "execrules.c"
-#endif
-#endif
 
 /*
  *	Function Name:
@@ -139,104 +146,26 @@
  */
 void ls_rule_do_lts(LPTTS_HANDLE_T phTTS,LETTER *lp2,LETTER *lp1)
 { 
-#if defined GERMAN 
-	// modified for bachus REWT 
-	LETTER *p;
-//	GERLETTER *pp;             // German letters are different (!?)
-	int i;
-	BOOL retval;
-	GERLETTER wordin[MAX_BACHUSLETTERS];     // input to bachus
-	GERLETTER wordout[MAX_BACHUSLETTERS];    // output of bachus' morphemizer
-	GERLETTER outphonemes[MAX_BACHUSLETTERS];  
-	//LETTER wordback[MAX_BACHUSLETTERS];      // going back to Dectalk
-#endif
-#if defined ITALIAN
-	// modified for bachus REWT 
-	LETTER *p;
-//	GERLETTER *pp;             // German letters are different (!?)
-	int i;
-	BOOL retval;
-	ASCIILETTER wordin[MAX_BACHUSLETTERS];     // input to bachus
-	ASCIILETTER wordout[MAX_BACHUSLETTERS];    // output of bachus' morphemizer
-	ASCIILETTER outphonemes[MAX_BACHUSLETTERS];  
-	//LETTER wordback[MAX_BACHUSLETTERS];      // going back to Dectalk
-#endif
+
 	PLTS_T pLts_t;
 #ifdef ACNA
 	short	sel_lang;
 	PKSD_T pKsd_t;
 #endif
-
 	pLts_t = phTTS->pLTSThreadData;
-#if defined GERMAN || defined ITALIAN
-	/* The BACHUS stuff is below  REWT */
- 
-	/* First: prie a word out of Dectalk's claws:*/
 
-#ifdef ITALIAN
-	for (i=0, p=lp2; (i<MAX_BACHUSLETTERS)&&(p!=lp1); i++,p++) wordin[i]=(ASCIILETTER) p->l_ch;
-#endif
-#ifdef GERMAN
-	for (i=0, p=lp2; (i<MAX_BACHUSLETTERS)&&(p!=lp1); i++,p++) wordin[i]=(GERLETTER) p->l_ch;
-#endif
 
-	wordin[i]='\0';
-
-	/* 2nd: hand it over to bachus: */
-#ifdef GERMAN
-	retval=morphemize_word(pLts_t,wordin, 
-		wordout, 
-		outphonemes, 
-		&pLts_t->wunion.Walkercntxt,
-		pLts_t->bachus_wordgrammarinfo);
-// eab updated for bts10187 new junk node
-//		pLts_t->bachus_trennung);
-#endif
-#ifdef ITALIAN
-	retval=italian_word_lts(wordin, outphonemes,pLts_t->junkbuffer,pLts_t);
-#endif
-
-	
-//		printf("reval %d <Bachus> %s -> %s ->/%s/\n",retval,wordin,wordout,outphonemes);    // appears in debug windo
-//	else printf("no clue: %s\n",wordin);
-	/* 3rd: smuggle it back into Dectalk: */
-	if (retval==1)
-	{	
-      ls_util_send_asky_phone_list(phTTS, outphonemes);
-	  return;
-	}
-
-	if (retval==2)
-	{
-		ls_task_spell_word(phTTS,lp2,lp1);
-		return;
-	}
-	//lp1=wordback;    // becomes again right bound pointer
-	//lp2=wordback;    // becomes again left bound pointer
-//	pp = wordout;
-	/*
-	for (i=0; (i<MAX_BACHUSLETTERS)&& ((*pp)!=0); i++, p++)
-		{	
-			lp1->l_ch = *pp++;  // make LETTER's of bachus' output
-			lp1++;
-		}*/
-//	lp1->l_ch = 0;
-	
-
-	/* lp1 and lp2 are now pointing to a local buffer,
-	   which is generated in this function */
-#endif
 #ifdef ACNA
 	pKsd_t = phTTS->pKernelShareData;
 
 	if(pKsd_t->pronflag & PRON_ACNA_NAME)
 	{
-		sel_lang = lsa_util_id_name(pLts_t,lp2,lp1);
+		sel_lang = lsa_util_id_name(lp2,lp1);
 		/* debug switch */
 		if((pKsd_t->logflag & LOG_NAME_TYPES) || DT_DBG(LTS_DBG,0x080))
-			lsa_util_print_ntype(pLts_t,sel_lang);
+			lsa_util_print_ntype(sel_lang);
 		ls_rule_lts(phTTS,lp2,lp1,NAME_ENGLISH,sel_lang);
-		/*  namef = 0; */
+		/* namef=0; */
 		pKsd_t->pronflag &= (~PRON_ACNA_NAME);
 	}	
 	else
@@ -245,14 +174,7 @@ void ls_rule_do_lts(LPTTS_HANDLE_T phTTS,LETTER *lp2,LETTER *lp1)
 		/* namef=0; */
 	}
 #else
-#ifndef FRENCH
-#ifdef ITALIAN
-#ifndef NO_PRINTF
-printf("HELPME Its using the spanish rules\n");
-#endif
-#endif
 	ls_rule_lts(phTTS,lp2, lp1,0,0);
-#endif	// FRENCH
 #endif
 
 	/* set defaulted form class to noun */
@@ -293,7 +215,10 @@ printf("HELPME Its using the spanish rules\n");
  *
  */
 
-int ls_rule_show_phone(PHONE *pp1,PHONE *pp2,char *title)
+#ifdef __linux__
+int
+#endif
+ls_rule_show_phone(PHONE *pp1,PHONE *pp2,char *title)
 {
 #if defined (VMS) || defined (LDS_BUILD)
 	if (dflag == FALSE)			/* Not debugging.	*/
@@ -432,7 +357,7 @@ PHONE *ls_rule_phone_alloc(PLTS_T pLts_t)
 	if ((pp=pLts_t->pflp) != NULL)
 	{
 		pLts_t->pflp = pp->p_fp;
-//		pp->p_ip = NULL;
+		pp->p_ip = NULL;
                 pp->p_fp = pp->p_bp = NULL;
 	}
 	return (pp);

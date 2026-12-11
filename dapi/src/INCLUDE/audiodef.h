@@ -12,7 +12,6 @@
 // 10sep98	tek		bats 761: serialize start/stop buffer notifications
 // 30sep98	tek		define ID_Null for shutdown fixes
 // 01oct98	mgs		add bPipesNotEmpty to AUDIO_PARAMS_TAG for SAPI build
-// 25feb02	mgs		Solaris porting issue around HANDLE
  *
  */
 // Description: This header file contain data structures and other
@@ -87,9 +86,9 @@ typedef QUEUE_T * LPQUEUE_T;
 typedef struct AUDIO_PARAMS_TAG
 {
   HWND hModeWnd;
-  DT_HANDLE hQueueNotFull;
-  DT_HANDLE hAudioDeviceInactive;
-  DT_HANDLE hAudioNotPaused;
+  HANDLE hQueueNotFull;
+  HANDLE hAudioDeviceInactive;
+  HANDLE hAudioNotPaused;
   HTHREAD_T hTimerThread;
   HEVENT_T hevTimerThreadActive;
   DWORD dwAudioDeviceState;            // MVP: CMode::m_fSpeaking 

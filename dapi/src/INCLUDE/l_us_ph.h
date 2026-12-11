@@ -1,19 +1,18 @@
 /* 
  ***********************************************************************
  *                                                                      
- *                           Copyright (c)                              
- *    Copyright © 2000,2001 Force Computers, Inc., a Solectron company. All rights reserved.                                                                 
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
- *
+ *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
  *    This software is proprietary to and embodies the confidential     
- *    technology of Force Computers Incorporated and other parties.    
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an        
+ *    only pursuant to a valid written license from Digital or an        
  *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
@@ -30,21 +29,17 @@
  *	---	-----	-----------		---------------------------------------
  *  001	MGS		02/08/1996		Moved eng_phon.h to l_us_ph.h    
  *  002 EAB		03/24/1997		Unify phonemic codes dx fx d_dentalized
- *								BATS# 302
- *  003	MGS		06/17/1998		Added code for PHEDIT2
- *  004	CAB		10/16/2000		Changed copyright info
- *	005	CAB		09/04/2001		Added #error
+ *										BATS# 302
+ *  001	MGS		06/17/1998		Added code for PHEDIT2
  * 
  */
-
-#error This file is no longer used 
 
 #ifndef L_US_PHH
 #define L_US_PHH 1
 
 #include	"l_com_ph.h"
 
-//#define	PFUSA			0x1E		/* American English Phonemes	*/
+#define	PFUSA			0x1E		/* American English Phonemes	*/
 
 /*
  * Definitions for the phonemes, under the
@@ -116,13 +111,18 @@
 
 #ifndef PHEDIT2
 #ifndef TOT_ALLOPHONES
-#define US_TOT_ALLOPHONES	57
+#define TOT_ALLOPHONES	57
 #endif
 #else
 extern short TOT_ALLOPHONES;
 #endif
 
-
+/* Total number of phones.	*/
+#ifndef PHO_SYM_TOT
+#define	PHO_SYM_TOT		(SPECIALWORD + 1)
+#endif 	/* # of biggest symbol-used to be number of symbols total
+            so danger exists that someplace actually
+			cares about the total number of symbols */
 
 
 #endif  /* ifndef L_US_PHH */

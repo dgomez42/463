@@ -1,20 +1,19 @@
 /*
  ***********************************************************************
  *                                                                      
- *                           Copyright ©
- *    Copyright © 2000 Force Computer, Inc., a Solectron company. All rights reserved.                                                                  
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.   
- *
+ *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
- *    authorized sublicensor.
+ *    only pursuant to a valid written license from Digital or an        
+ *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
  *    File Name:	l_ac_con.c
@@ -31,18 +30,13 @@
  * 001 	MGS		02/07/1996		Moved lswtab from ls5_acna.c to l_ac_con.c
  * 002  GL		03/14/1997		BATS#294, add stress refusal rule to fix all
  *								"disa-" stress problem. 
- * 003	MGS		04/13/2000		Changes for integrated phoneme set 
- * 004 	CAB		10/16/00		Changed copyright info
- * 005	MGS		02/25/2002		Fixed threading bug in ACNA
- * 006	MGS		04/11/2002		ARM7 port
  */
   
 #include "ls_def.h"
-#include "ls_acna.h"
 
 #ifdef ENGLISH_US
 
-/*char name[64];
+char name[64];
 int name_size;
 
 struct	langs	lp[NO_LANGS] = {
@@ -55,14 +49,12 @@ struct	langs	lp[NO_LANGS] = {
 		{german, 0, 0, ' ', 0L, NAME_GERMANIC},
 		{slavic, 0, 0, ' ', 0L, NAME_SLAVIC},
 		{italian, 0, 0, ' ', 0L, NAME_ITALIAN}
-};*/
+};
 
 
-#ifdef OS_PALM
-const unsigned char * name_types[] =  {
-#else
-const unsigned char *const name_types[] =  {
-#endif
+
+unsigned char *name_types[] =  {
+
 	"English",
 	"French",
 	"Germanic",
@@ -90,11 +82,9 @@ const unsigned char *const name_types[] =  {
  *     Note that when we start the scan, the name is all lower case, so
  *     we can use upper chars for our tokens.
  */
-#ifdef OS_PALM
-const unsigned char * elim_rules[] = {
-#else
-const unsigned char *const elim_rules[] = {
-#endif
+
+unsigned char *elim_rules[] = {
+
 	"eiC*",
 	"CVN#",
 	"eCVN#",
@@ -104,58 +94,59 @@ const unsigned char *const elim_rules[] = {
 
   
 
-const unsigned char	preftab[] = {
-	0xff,			2,				US_AA,	US_B,
-	0xff,			4+PCONT+P2SYL,	US_AH,	US_N,	US_D,	US_RR,
-	0xff,			2+PCONT,		US_AX,	US_N,
-	0xff,			3,				US_B,	US_AY,	US_D,
-	0xff,			3,				US_B,	US_AY,	US_F,
-	0xff,			3,				US_B,	US_AY,	US_K,
-	0xff,			3,				US_B,	US_AY,	US_LL,
-	0xff,			3,				US_B,	US_AY,	US_N,
-	0xff,			3,				US_B,	US_AY,	US_P,
-	0xff,			3,				US_B,	US_AY,	US_R,
-	0xff,			3,				US_B,	US_AY,	US_S,
-	0xff,			2+PRCON,		US_B,	US_EH,
-	0xff,			2+PRCON,		US_B,	US_IY,
-	0xff,			2+PRCON,		US_D,	US_EH,
+unsigned char	preftab[] = {
+	-1,			2,				AA,	B,
+	-1,			4+PCONT+P2SYL,	AH,	N,	D,	RR,
+	-1,			2+PCONT,		AX,	N,
+	-1,			3,				B,	AY,	D,
+	-1,			3,				B,	AY,	F,
+	-1,			3,				B,	AY,	K,
+	-1,			3,				B,	AY,	LL,
+	-1,			3,				B,	AY,	N,
+	-1,			3,				B,	AY,	P,
+	-1,			3,				B,	AY,	R,
+	-1,			3,				B,	AY,	S,
+	-1,			2+PRCON,		B,	EH,
+	-1,			2+PRCON,		B,	IY,
+	-1,			2+PRCON,		D,	EH,
 
 	/* GL 03/14/1997 for BATS#294, add this rule to fix all
 	   disa- word stress problem */
-	0xff,			4+PCONT+P2SYL,	US_D,	US_IH,	US_S, US_AE,
-	0xff,			3+PCONT,		US_D,	US_IH,	US_S,
-	0xff,			2+PRCON,		US_D,	US_IH,
-	0xff,			4,				US_D,	US_IX,	US_M,	US_EH,
-	0xff,			4,				US_D,	US_IX,	US_M,	US_IH,
-	0xff,			3,				US_D,	US_IX,	US_P,
-	0xff,			3,				US_D,	US_IX,	US_R,
-	0xff,			3,				US_D,	US_IX,	US_V,
-	0xff,			2+PRCON,		US_D,	US_IY,	
-	0xff,			2,				US_EH,	US_K,
-	0xff,			2,				US_EH,	US_M,
-	0xff,			2,				US_EH,	US_N,
-	0xff,			2,				US_EH,	US_R,
-	0xff,			3,				US_F,	US_AO,	US_R,
-	NAME_IRISH,	4,				US_F,	US_IH,	US_T,	US_S,
-	0xff,			3,				US_K,	US_AA,	US_LL,
-	0xff,			3,				US_K,	US_AA,	US_M,
-	0xff,			3,				US_K,	US_AA,	US_N,
-	0xff,			3,				US_K,	US_AO,	US_R,
-	0xff,			4+PCONT+P2SYL,	US_IH,	US_N,	US_T,	US_RR,
-	0xff,			2+PCONT,		US_IH,	US_N,
-	NAME_IRISH,	3,				US_M,	US_IX,	US_K,
-	0xff,			3+PCONT,		US_M,	US_IH,	US_S,
-	0xff,			3+PCONT,		US_N,	US_AA,	US_N,
-	NAME_IRISH,	1,				US_OW,
-	0xff,			3+PCONT+P2SYL,	US_OW,	US_V,	US_RR,
-	0xff,			3,				US_P,	US_R,	US_AA,
-	0xff,			3,				US_P,	US_R,	US_IY,
-	0xff,			2+PCONT+PRCON,	US_R,	US_EH,
-	0xff,			3,				US_S,	US_AH,	US_P,
-	0xff,			3,				US_S,	US_AH,	US_S,
-	0xff,			5,				US_T,	US_R,	US_AE,	US_N,	US_S,
-	0xff,			3,				US_W,	US_IH,	US_TH,
-	0xff,			0	
+	-1,			4+PCONT+P2SYL,	D,	IH,	S, AE,
+
+	-1,			3+PCONT,		D,	IH,	S,
+	-1,			2+PRCON,		D,	IH,
+	-1,			4,				D,	IX,	M,	EH,
+	-1,			4,				D,	IX,	M,	IH,
+	-1,			3,				D,	IX,	P,
+	-1,			3,				D,	IX,	R,
+	-1,			3,				D,	IX,	V,
+	-1,			2+PRCON,		D,	IY,	
+	-1,			2,				EH,	K,
+	-1,			2,				EH,	M,
+	-1,			2,				EH,	N,
+	-1,			2,				EH,	R,
+	-1,			3,				F,	AO,	R,
+	NAME_IRISH,	4,				F,	IH,	T,	S,
+	-1,			3,				K,	AA,	LL,
+	-1,			3,				K,	AA,	M,
+	-1,			3,				K,	AA,	N,
+	-1,			3,				K,	AO,	R,
+	-1,			4+PCONT+P2SYL,	IH,	N,	T,	RR,
+	-1,			2+PCONT,		IH,	N,
+	NAME_IRISH,	3,				M,	IX,	K,
+	-1,			3+PCONT,		M,	IH,	S,
+	-1,			3+PCONT,		N,	AA,	N,
+	NAME_IRISH,	1,				OW,
+	-1,			3+PCONT+P2SYL,	OW,	V,	RR,
+	-1,			3,				P,	R,	AA,
+	-1,			3,				P,	R,	IY,
+	-1,			2+PCONT+PRCON,	R,	EH,
+	-1,			3,				S,	AH,	P,
+	-1,			3,				S,	AH,	S,
+	-1,			5,				T,	R,	AE,	N,	S,
+	-1,			3,				W,	IH,	TH,
+	-1,			0	
 };
 
 #endif

@@ -814,7 +814,9 @@ MMRESULT TextToSpeechSetSpeakerParams(LPTTS_HANDLE_T phTTS, SPDEFS *pspSet);
 #define DIC_ENTRY
 struct dic_entry
 {
-#ifdef CHEESY_DICT_COMPRESSION
+#if defined(DT499)	/* DECtalk 4.60 engine: same layout, fc is a plain word there */
+   unsigned long  fc;
+#elif defined(CHEESY_DICT_COMPRESSION)
    unsigned  char fc[1];
 #else
 #ifdef __osf__

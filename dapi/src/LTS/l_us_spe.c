@@ -31,17 +31,12 @@
  *
  * Rev	Who		Date			Description                    
  * ---	-----	-----------		--------------------------------------
- * 006	MGS	04/11/2002		ARM7 port
  *                                                                             
  *      
  * 
  */
-#include "dectalkf.h"
-#include "ls_def.h"
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif                               
-const unsigned char spell_it[26][26] = {
+                               
+unsigned char spell_it[26][26] = {
      0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,
      0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x00,
      0x00,  0x00,  0x00,  0x00,  0x00,  0x00,  0x01,  0x00,  0x00,
@@ -118,7 +113,4 @@ const unsigned char spell_it[26][26] = {
      0x03,  0x00,  0x03,  0x03,  0x03,  0x03,  0x02,  0x00,  0x03,
      0x03,  0x03,  0x03,  0x03,  0x00,  0x03,  0x03,  0x03,  0x00,
      0x02 };
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif  
                                

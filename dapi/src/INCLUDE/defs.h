@@ -40,9 +40,7 @@
 #define _huge
 #define _halloc malloc
 //#define FAR
-#ifndef _APPLE_MAC_
 #define volatile
-#endif
 #define register	/* this should really be cased on a per machine basis - tfm */
 #endif
 

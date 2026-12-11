@@ -27,11 +27,8 @@
  *	002	KSB	Added new error messages	04-JAN-97
  *	003	MFG	Copied from file la_err.tab 
  */
-#ifdef OS_PALM
-const unsigned char _far * la_error[] = {
-#else
-const unsigned char _far *const la_error[] = {
-#endif
+
+unsigned char _far *la_error[] = {
 	"Error en la Sintaxis del comando",
 	"Error en el valor de la cadena",
 	"Error en valor numErico",

@@ -1,8 +1,7 @@
 /*
  ***********************************************************************
  *                                                                      
- *                           Copyright ©                              
- *    Copyright © 2000, 2001 Force Computer, Inc., a Solectron company. All rights reserved. 
+ *                           Coryright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.        
  *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
@@ -10,10 +9,10 @@
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
+ *    only pursuant to a valid written license from Digital or an        
  *    authorized sublicensor.                                            
  *                                                                       
  *********************************************************************** 
@@ -32,36 +31,30 @@
  * 002	MGS		03/18/1996		Finished WIN32 code merge, function headers need updating
  * 003  GL      07/29/1996		use ls_util_write_pipe() to replace write_pipe()
  * 004	GL		04/21/1997		BATS#360  remove spaces before "#define" or "#if" 
- * 005	CHJ		07/20/2000		Warning removal
- * 006 	CAB		10/18/2000		Changed copyright info
- * 007	MFG		05/29/2001
- * 016	MGS		06/19/2001		Solaris Port BATS#972
- * 017	CAB		06/20/2001		Updated copyright info
- *
+ * 
  */
 
-#include "dectalkf.h"
-#include "port.h"
 
-#include "ls_math.h"
+struct math_symbols 
+{
+	unsigned char 	sym;
+	unsigned char *sym_pron;
+};
+
+
+typedef	struct	ascky_table 
+{
+	char	p_graph;			/* Graphic code.		*/
+	unsigned int	pphone;		/* Phonemic pipe code.	*/
+}	ASCKY_TAB;
+
 
 /* these must come after the structs defined above... */
 #include "ls_def.h"
-#ifndef NO_INCLUDED_C_FILES
 #include "ls_math1.c" 
-#endif
- 
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif                                      
-extern const struct math_symbols math_table[];
-extern const ASCKY_TAB ascky_tab[];
-extern const int	NATAB;
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif                                          
                                        
-/*
+                                       
+/*
  *	Function Name:	
  *		ls_math_do_math
  *
@@ -89,7 +82,7 @@ int ls_math_do_math(PKSD_T pKsd_t, unsigned char check_char)
 
 	if(pKsd_t->modeflag & MODE_MATH)
 	{
-		ms = (struct math_symbols *) math_table;
+		ms = math_table;
 		while((*ms).sym)
 		{
 			if((*ms).sym == check_char)
@@ -107,6 +100,7 @@ int ls_math_do_math(PKSD_T pKsd_t, unsigned char check_char)
 
 
 
+#define	NATAB	(sizeof(ascky_tab)/sizeof(struct ascky_table))
 
 /*
  *	Function Name:

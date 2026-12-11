@@ -32,12 +32,10 @@
  *	002	MGS		03/13/1996		Added include <windows.h> for WIN32		
  *  003	GL		04/21/1997	    BATS#357  Add the code for __osf__ build 
  *  004 GL      10/13/1997      For BATS#486 remove English_us only ACNA setting 
- *  005	MGS		02/26/2002		ACNA updates
  *
  */
 
 #include "port.h"
-#ifndef NEW_ACNA
 #ifdef ACNA
 /*#ifdef ENGLISH_US*/
 #ifdef WIN32
@@ -1559,5 +1557,4 @@ unsigned char far slavic[27][27][27] = {
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
    0x00 };
-#endif
 #endif

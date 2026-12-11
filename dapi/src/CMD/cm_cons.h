@@ -79,21 +79,9 @@ extern int	cm[];
 /*
  *  character types ...
  */
- 
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif
-extern const unsigned char char_types[];
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif
-extern const unsigned int nchar_types[];
-#ifdef OS_PALM
-extern struct  dtpc_command command_table[];
-#else
-extern const struct  dtpc_command command_table[];
-#endif				  
 
-
+extern unsigned char char_types[];
+extern unsigned int nchar_types[];
+extern  struct  dtpc_command command_table[];				  
 
 #endif

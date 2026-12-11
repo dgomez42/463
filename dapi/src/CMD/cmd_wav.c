@@ -1,8 +1,6 @@
 /************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2002 Fonix Corporation. All rights reserved.
- *	  Copyright © 2000, 2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997, 1998. All rights reserved.
  *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
@@ -11,9 +9,9 @@
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -30,74 +28,37 @@
  * Rev  Who 	Date        Description
  * ---  -----   ----------- --------------------------------------------
  * 001	GL		04/21/1997	BATS#357  Add the code for __osf__ build 
- * 002  JAW		02/27/1998	Merged CE code.
- * 003  CJL		03/18/1998	Removed specific path for dectalkf.h.
- * 004  ETT		10/05/1998	added linux code
+ * 002  JAW     02/27/1998  Merged CE code.
+ * 003  CJL     03/18/1998  Removed specific path for dectalkf.h.
+ * 004  ETT     05oct98     added linux code
  * 005  mfg		10/15/1998	for WINDOWS CE sndPlaySound() added to play wav files  
- * 006  mfg		10/10/2000	for WINDOWS CE pc support for the new compilier  
- * 007 	CAB		10/16/2000	Changed copyright info
- * 008	MGS		05/09/2001	Some VxWorks porting BATS#972
- * 009	CAB		05/14/2001 	Updated copyright info
- * 010	MGS		06/19/2001	Solaris Port BATS#972
- * 011	MGS		06/25/2001	Fixed sync problem with [:play ] on WinCE BATS#980
- * 012	MFG		06/25/2001	Removed \\ from the wave file string for WinCE
- * 013	MGS		04/11/2002	ARM7 port
- * 014	CAB		07/30/2002	Condense repeated __osf__ code
  */
 
 
 #include "dectalkf.h"
-#include "port.h"
 
 #ifndef MSDOS
 
-#ifdef VXWORKS
-#include <stdlib.h>
-#include <string.h>
-#elif defined ARM7 || defined _APPLE_MAC_
-#include <stdlib.h>
-#include <string.h>
-#else
 #include <malloc.h>
-#endif
-
 
 #ifdef WIN32
 #include <windows.h>
 #include <mmsystem.h>
-//#include <unistd.h>
-#include <stdlib.h>
-#include <string.h>
-
-#ifdef UNDER_CE
-#include "cemm.h"
-#else
-#include <sys\types.h>
-#include <sys\stat.h>
-#include <fcntl.h>
-#include <io.h>
-#endif
 #endif
 
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
+#if defined (__osf__) || defined (__linux__)
 /*#include "dtmmedefs.h"*/
 /*#include "dtmmiodefs.h"*/
-#include <unistd.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <stdlib.h>
-#include <string.h>
 #include "opthread.h"
 
-#if defined __osf__
+#ifndef __linux__
 #include <mmsystem.h>
-typedef long          HMMIO;          /* a handle to an open file */
-#endif /* __osf__ */
+typedef HANDLE          HMMIO;          /* a handle to an open file */
+#endif /* __linux__ */
 
 #include "port.h"
-#endif /* _UNIX_LIKE_ */
+#endif /* (__osf__) || (__linux__) */
 			 
 #include "tts.h"
 #include "mulawi.h"
@@ -179,7 +140,7 @@ int cm_cmd_digitized(LPTTS_HANDLE_T phTTS)
 #define  SET_AUDIO_PARAMS_SLEEP_TIME   200
 
 /* GL 04/21/1997  change this for OSF build */
-#if defined (WIN32) || defined _UNIX_LIKE_
+#if defined (WIN32) || defined (__osf__) || defined (__linux__)
 
 /**********************************************************************/
 /**********************************************************************/
@@ -191,9 +152,6 @@ int cm_cmd_digitized(LPTTS_HANDLE_T phTTS)
 
 int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 {
-
-#ifndef UNDER_CE
-
   int i;
   int iLength;
   int iError;
@@ -208,16 +166,11 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
   LPWAVEFORMATEX pWaveFormat;
   LPWAVEFORMATEX pOldWaveFormat;
   HMMIO hMmio = (int)NULL;
-  int is_au=0;
-  int au_fd=0;
-  AU_FILE_HDR_T AuFileHdr;
-#endif
   PKSD_T pKsd_t = phTTS->pKernelShareData;
   PCMD_T pCmd_t = phTTS->pCMDThreadData;
   /*
   LPTTS_HANDLE_T phTTS;
   */
-
   /********************************************************************/
   /*  Initialize local variables.                                     */
   /********************************************************************/
@@ -226,11 +179,9 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	wchar_t instring[128]={0x00};
 #endif
 
-#ifndef UNDER_CE
   bMulawFlag = FALSE;
   pWaveFormat = NULL;
   pOldWaveFormat = NULL;
-#endif
 
   /********************************************************************/
   /*  Get the text to speech handle.                                  */
@@ -247,20 +198,16 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
   /********************************************************************/
 
 #ifdef UNDER_CE
-  /* fix [:play xxx] for ce to keep the output synchronous */
-	if( cm_cmd_sync(phTTS) == CMD_flushing )
-	{
-	  return(CMD_flushing);
-	}
-		
-	WaitForLtsFlush( phTTS, 0xFFFFFFFF );
 
+	WaitForLtsFlush( phTTS, 0xFFFFFFFF );
 	PA_WaitForPlayToComplete( phTTS->pAudioHandle );
 
 
 	MultiByteToWideChar(CP_ACP,0,pCmd_t->pString[0],strlen(pCmd_t->pString[0]),&string,sizeof(string));
 
-	wcscpy(instring,string);
+
+	wcscpy(instring,"\\");
+	wcscat(instring,string);
 
 
 	if (sndPlaySound(&instring,SND_ASYNC))
@@ -274,8 +221,6 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 #endif
 
 
-#ifndef UNDER_CE
-
   if ( phTTS->dwOutputState == STATE_OUTPUT_AUDIO )
   {
 	/******************************************************************/
@@ -286,10 +231,12 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	{
 /* GL 04/21/1997  add this for OSF build */
 #ifdef WIN32
-	mmioClose( hMmio, 0 );
+	  mmioClose( hMmio, 0 );
 #endif
-
-#if defined _UNIX_LIKE_
+#ifdef __osf__ 
+	  DTK_MMIO_CLOSE( hMmio, 0 );
+#endif
+#ifdef __linux__ 
 	  DTK_MMIO_CLOSE( hMmio, 0 );
 #endif
 	  free( pWaveFormat );
@@ -345,52 +292,7 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	/*  wave_file_open() function. It is freed at the end of          */
 	/*  the cmd_wav() function (this function).                       */
 	/******************************************************************/
-	if (strrchr(pCmd_t->pString[0],'.')!=NULL && 
-		 _stricmp(strrchr(pCmd_t->pString[0],'.'),".au")==0)
-	{
-		is_au=1;
-		/* open the file */
-		if ((au_fd=open(pCmd_t->pString[0],O_RDONLY))==-1)
-		{
-	  		free( pOldWaveFormat );
-			if (pWaveFormat)
-	  		free( pWaveFormat );
-		  	free( lpData );
-			TextToSpeechErrorHandler( phTTS,
-				 ERROR_OPENING_WAVE_FILE,
-				 MMSYSERR_ERROR );
-			return CMD_unable_to_open_file;
-		}
-		if (read(au_fd,&AuFileHdr,sizeof(AuFileHdr)-4)<sizeof(AuFileHdr)-4)
-		{
-			TextToSpeechErrorHandler( phTTS,
-				  ERROR_BAD_WAVE_FILE_FORMAT,
-				  MMSYSERR_ERROR );
-			return CMD_bad_wave_file_format;
-		}
-		if (strcmp(AuFileHdr.magic,".snd"))
-		{
-			TextToSpeechErrorHandler( phTTS,
-				  ERROR_BAD_WAVE_FILE_FORMAT,
-				  MMSYSERR_ERROR );
-			return CMD_bad_wave_file_format;
-		}
-		AuFileHdr.hdr_size=SWAP_32_BIG(AuFileHdr.hdr_size);
-		AuFileHdr.data_size=SWAP_32_BIG(AuFileHdr.data_size);
-		AuFileHdr.encoding=SWAP_32_BIG(AuFileHdr.encoding);
-		AuFileHdr.sample_rate=SWAP_32_BIG(AuFileHdr.sample_rate);
-		AuFileHdr.channels=SWAP_32_BIG(AuFileHdr.channels);
-		if (lseek(au_fd,AuFileHdr.hdr_size,SEEK_SET)<0)
-		{
-			TextToSpeechErrorHandler( phTTS,
-				  ERROR_BAD_WAVE_FILE_FORMAT,
-				  MMSYSERR_ERROR );
-			return CMD_bad_wave_file_format;
-		}
-	}
-	else
-	{
-		
+
 	hMmio = wave_file_open( pCmd_t->pString[0], &pWaveFormat, &iError, phTTS );
 
 #ifndef ERRORCHECK
@@ -402,72 +304,11 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	  return( iError );
 	}
 #endif
-	}
 
 	/******************************************************************/
 	/*  If the audio sample format is mulaw then open the device for  */
 	/*  16 bit PCM and convert the mulaw data to 16 bit data.         */
 	/******************************************************************/
-
-	if (is_au)
-	{
-		pWaveFormat=(LPWAVEFORMATEX)malloc(sizeof(WAVEFORMATEX));
-		switch(AuFileHdr.encoding)
-		{
-		case SUN_ULAW:
-			pWaveFormat->wFormatTag=WAVE_FORMAT_MULAW;
-			pWaveFormat->nChannels=(unsigned short)AuFileHdr.channels;
-			pWaveFormat->nSamplesPerSec=AuFileHdr.sample_rate*
-						    AuFileHdr.channels;
-			pWaveFormat->nAvgBytesPerSec=AuFileHdr.sample_rate*
-                                                    AuFileHdr.channels;
-			pWaveFormat->nBlockAlign=(unsigned short)AuFileHdr.channels;
-			pWaveFormat->wBitsPerSample=8;
-			pWaveFormat->cbSize=0;
-			
-			break;
-
-		case SUN_LIN_8:
-			pWaveFormat->wFormatTag=WAVE_FORMAT_PCM;
-			pWaveFormat->nChannels=(unsigned short)AuFileHdr.channels;
-			pWaveFormat->nSamplesPerSec=AuFileHdr.sample_rate*
-						    AuFileHdr.channels;
-			pWaveFormat->nAvgBytesPerSec=AuFileHdr.sample_rate*
-                                                    AuFileHdr.channels;
-			pWaveFormat->nBlockAlign=(unsigned short)AuFileHdr.channels;
-			pWaveFormat->wBitsPerSample=8;
-			pWaveFormat->cbSize=0;
-			break;
-
-		case SUN_LIN_16:
-			pWaveFormat->wFormatTag=WAVE_FORMAT_PCM;
-			pWaveFormat->nChannels=(unsigned short)AuFileHdr.channels;
-			pWaveFormat->nSamplesPerSec=AuFileHdr.sample_rate*
-						    AuFileHdr.channels;
-			pWaveFormat->nAvgBytesPerSec=AuFileHdr.sample_rate*
-                                                    AuFileHdr.channels *2;
-			pWaveFormat->nBlockAlign=(unsigned short)AuFileHdr.channels*2;
-			pWaveFormat->wBitsPerSample=16;
-			pWaveFormat->cbSize=0;
-			break;
-		default:
-			TextToSpeechErrorHandler( phTTS,
-				  ERROR_BAD_WAVE_FILE_FORMAT,
-				  MMSYSERR_ERROR );
-			return CMD_bad_wave_file_format;
-		}
-	}
-	else
-	{
-
-	pWaveFormat->wFormatTag=SWAP_16_LITTLE(pWaveFormat->wFormatTag);
-	pWaveFormat->nChannels=SWAP_16_LITTLE(pWaveFormat->nChannels);
-	pWaveFormat->nSamplesPerSec=SWAP_32_LITTLE(pWaveFormat->nSamplesPerSec);
-	pWaveFormat->nAvgBytesPerSec=SWAP_32_LITTLE(pWaveFormat->nAvgBytesPerSec);
-	pWaveFormat->nBlockAlign=SWAP_16_LITTLE(pWaveFormat->nBlockAlign);
-	pWaveFormat->wBitsPerSample=SWAP_16_LITTLE(pWaveFormat->wBitsPerSample);
-	pWaveFormat->cbSize=SWAP_16_LITTLE(pWaveFormat->cbSize);
-	}
 
 	if ( pWaveFormat->wFormatTag == WAVE_FORMAT_MULAW )
 	{
@@ -502,8 +343,10 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 #ifdef WIN32
 	  Sleep( SET_AUDIO_PARAMS_SLEEP_TIME );
 #endif
-
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+	  OP_Sleep( SET_AUDIO_PARAMS_SLEEP_TIME );
+#endif
+#ifdef __linux__
 	  OP_Sleep( SET_AUDIO_PARAMS_SLEEP_TIME );
 #endif
 	}
@@ -514,21 +357,17 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	  /*  An error occured while setting the audio parameters.        */
 	  /*  Shutdown and exit with error status.                        */
 	  /****************************************************************/
-	if (is_au)
-	{
-		close(au_fd);
-	}
-	else
-	{
+
 /* GL 04/21/1997  add this for OSF build */
 #ifdef WIN32
 	  mmioClose( hMmio, 0 );
 #endif
-
-#if defined _UNIX_LIKE_
+#ifdef __osf__
 	  DTK_MMIO_CLOSE( hMmio, 0 );
 #endif
-	}
+#ifdef __linux__
+	  DTK_MMIO_CLOSE( hMmio, 0 );
+#endif
 	  free( pOldWaveFormat );
 	  free( pWaveFormat );
 	  free( lpData );
@@ -568,22 +407,17 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	  /*  An error occured while setting the audio parameters.        */
 	  /*  Shutdown and exit with error status.                        */
 	  /****************************************************************/
-	if (is_au)
-	{
-		close(au_fd);
-	}
-	else
-	{
 
 /* GL 04/21/1997  add this for OSF build */
 #ifdef WIN32
 	  mmioClose( hMmio, 0 );
 #endif
-
-#if defined _UNIX_LIKE_
+#ifdef __osf__
 	  DTK_MMIO_CLOSE( hMmio, 0 );
 #endif
-	}
+#ifdef __linux__
+	  DTK_MMIO_CLOSE( hMmio, 0 );
+#endif
 	  free( pOldWaveFormat );
 	  free( pWaveFormat );
 	  free( lpData );
@@ -613,21 +447,13 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	  /*  Read in a buffer of audio samples.                          */
 	  /****************************************************************/
 
-	if (is_au)
-	{
-		iLength=read(au_fd,lpData,uiReadSize);
-	}
-	else
-	{
-
 /* GL 04/21/1997  add this for OSF build */
 #ifdef WIN32
 	  iLength = mmioRead( hMmio, lpData, uiReadSize );
 #endif
-#if defined _UNIX_LIKE_
+#if defined (__osf__) || defined (__linux__)
 	  iLength = DTK_MMIO_READ( hMmio, lpData, (LONG)uiReadSize );
 #endif
-	}
 	  /****************************************************************/
 	  /*  If End Of File then clear the bNotDone flag.                */
 	  /****************************************************************/
@@ -664,9 +490,7 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 
 		  for ( i = 0; i < iLength; i++ )
 		  {
-			*pWord = wMulawTable[(*pByte)];
-			pWord--;
-			pByte--;
+			*pWord-- = wMulawTable[(unsigned int)(*pByte--)];
 		  }
 
 		  /************************************************************/
@@ -675,25 +499,6 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 		  /************************************************************/
 
 		  iLength = iLength << 1;
-		}
-		else
-		{
-#ifdef _BIGENDIAN_
-			if (!is_au  && pWaveFormat->wBitsPerSample==16)
-			{
-				pWord=(short *)lpData;
-				for (i=0;i<iLength>>1;i++)
-					pWord[i]=SWAP_16_LITTLE(pWord[i]);
-			}
-#else
-			if (is_au && pWaveFormat->wBitsPerSample==16)
-			{
-				pWord=(short *)lpData;
-				for (i=0;i<iLength>>1;i++)
-					pWord[i]=SWAP_16_BIG(pWord[i]);
-			}
-#endif
-
 		}
 
 		/**************************************************************/
@@ -719,22 +524,17 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 	/******************************************************************/
 	/*  Close the wave file.                                          */
 	/******************************************************************/
-	if (is_au)
-	{
-		close(au_fd);
-	}
-	else
-	{
 
 /* GL 04/21/1997  add this for OSF build */
 #ifdef WIN32
 	mmioClose( hMmio, 0 );
 #endif
-
-#if defined _UNIX_LIKE_
+#ifdef __osf__
 	DTK_MMIO_CLOSE( hMmio, 0 );
 #endif
-	}
+#ifdef __linux__
+	DTK_MMIO_CLOSE( hMmio, 0 );
+#endif
 	/******************************************************************/
 	/*  Wait for audio to complete.                                   */
 	/******************************************************************/
@@ -771,8 +571,10 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
 #ifdef WIN32
 	  Sleep( SET_AUDIO_PARAMS_SLEEP_TIME );
 #endif
-
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+	  OP_Sleep( SET_AUDIO_PARAMS_SLEEP_TIME );
+#endif
+#ifdef __linux__
 	  OP_Sleep( SET_AUDIO_PARAMS_SLEEP_TIME );
 #endif
 	}
@@ -790,14 +592,10 @@ int cm_cmd_play(LPTTS_HANDLE_T phTTS)
   }
 
   return(CMD_success);
-
-#endif
 }
 
 #endif /* WIN32 || __osf__ */
 
-
-#ifndef UNDER_CE
 /**********************************************************************/
 /**********************************************************************/
 /*  Function: wave_file_open                                          */
@@ -827,7 +625,10 @@ static HMMIO wave_file_open( char * file_name,
   hmmioIn = mmioOpen( file_name, NULL, MMIO_READ );
 #endif
 
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  hmmioIn = DTK_MMIO_OPEN( file_name, NULL, MMIO_READ );
+#endif
+#ifdef __linux__
   hmmioIn = DTK_MMIO_OPEN( file_name, NULL, MMIO_READ );
 #endif
 
@@ -852,9 +653,13 @@ static HMMIO wave_file_open( char * file_name,
   {
 	mmioClose(hmmioIn, 0 );
 #endif
-
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  if ( DTK_MMIO_DESCEND(hmmioIn, &ckInRIFF, NULL, 0 ) != 0 )
+  {
+        DTK_MMIO_CLOSE(hmmioIn, 0 );
+#endif
+#ifdef __linux__
   if ( DTK_MMIO_DESCEND(hmmioIn, &ckInRIFF, NULL, 0 ) != 0 )
   {
         DTK_MMIO_CLOSE(hmmioIn, 0 );
@@ -876,9 +681,14 @@ static HMMIO wave_file_open( char * file_name,
   {
 	mmioClose(hmmioIn, 0 );
 #endif
-
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  if (( ckInRIFF.ckid != FOURCC_RIFF )
+   || ( ckInRIFF.fccType != DTK_MMIO_FOURCC( 'W', 'A', 'V', 'E' )))
+  {
+    DTK_MMIO_CLOSE(hmmioIn, 0 );
+#endif
+#ifdef __linux__
   if (( ckInRIFF.ckid != FOURCC_RIFF )
    || ( ckInRIFF.fccType != DTK_MMIO_FOURCC( 'W', 'A', 'V', 'E' )))
   {
@@ -901,7 +711,13 @@ static HMMIO wave_file_open( char * file_name,
 	mmioClose( hmmioIn, 0 );
 #endif
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  ckIn.ckid = DTK_MMIO_FOURCC( 'f', 'm', 't', ' ' );
+  if ( DTK_MMIO_DESCEND( hmmioIn, &ckIn, &ckInRIFF, MMIO_FINDCHUNK ) != 0 )
+  {
+    DTK_MMIO_CLOSE( hmmioIn, 0 );
+#endif
+#ifdef __linux__
   ckIn.ckid = DTK_MMIO_FOURCC( 'f', 'm', 't', ' ' );
   if ( DTK_MMIO_DESCEND( hmmioIn, &ckIn, &ckInRIFF, MMIO_FINDCHUNK ) != 0 )
   {
@@ -938,7 +754,10 @@ static HMMIO wave_file_open( char * file_name,
 #endif
 
 /* GL 04/21/1997  change this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+	    DTK_MMIO_CLOSE(hmmioIn, 0 );
+#endif
+#ifdef __linux__
 	    DTK_MMIO_CLOSE(hmmioIn, 0 );
 #endif
 
@@ -962,9 +781,15 @@ static HMMIO wave_file_open( char * file_name,
   {
 	mmioClose(hmmioIn, 0 );
 #endif
-
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  if ( dwSize != (DWORD) DTK_MMIO_READ( hmmioIn,
+								  (HPSTR)&pWaveFormat->wFormatTag,
+								  dwSize ))
+  {
+        DTK_MMIO_CLOSE(hmmioIn, 0 );
+#endif
+#ifdef __linux__
   if ( dwSize != (DWORD) DTK_MMIO_READ( hmmioIn,
 								  (HPSTR)&pWaveFormat->wFormatTag,
 								  dwSize ))
@@ -987,9 +812,13 @@ static HMMIO wave_file_open( char * file_name,
   {
 	mmioClose(hmmioIn, 0 );
 #endif
-
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  if ( DTK_MMIO_ASCEND(hmmioIn, &ckIn, 0 ) != 0 )
+  {
+    DTK_MMIO_CLOSE(hmmioIn, 0 );
+#endif
+#ifdef __linux__
   if ( DTK_MMIO_ASCEND(hmmioIn, &ckIn, 0 ) != 0 )
   {
     DTK_MMIO_CLOSE(hmmioIn, 0 );
@@ -1013,9 +842,14 @@ static HMMIO wave_file_open( char * file_name,
   {
 	mmioClose(hmmioIn, 0 );
 #endif
-
 /* GL 04/21/1997  add this for OSF build */
-#if defined _UNIX_LIKE_
+#ifdef __osf__
+  ckIn.ckid = DTK_MMIO_FOURCC( 'd', 'a', 't', 'a' );
+  if ( DTK_MMIO_DESCEND( hmmioIn, &ckIn, &ckInRIFF, MMIO_FINDCHUNK ) != 0 )
+  {
+    DTK_MMIO_CLOSE(hmmioIn, 0 );
+#endif
+#ifdef __linux__
   ckIn.ckid = DTK_MMIO_FOURCC( 'd', 'a', 't', 'a' );
   if ( DTK_MMIO_DESCEND( hmmioIn, &ckIn, &ckInRIFF, MMIO_FINDCHUNK ) != 0 )
   {
@@ -1033,5 +867,3 @@ static HMMIO wave_file_open( char * file_name,
 }
 
 #endif
-
-#endif //UNDER_CE

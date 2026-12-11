@@ -1,19 +1,18 @@
  /*
  ***********************************************************************
  *
- *                           Copyright ©
- *	  Copyright © 2002 Fonix Corporation. All rights reserved.
- *	  Copyright © 2000, 2001 Force Computers, Inc., a Solectron company. All rights reserved.
+ *                           Coryright (c)
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.
+ *
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.
  *    Government is subject to restrictions as set forth in subparagraph
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.
  *
  *    This software is proprietary to and embodies the confidential
- *    technology of Fonix Corporation and other parties.
+ *    technology of Digital Equipment Corporation and other parties.
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Fonix or an
+ *    only pursuant to a valid written license from Digital or an
  *    authorized sublicensor.
  *
  ***********************************************************************
@@ -37,76 +36,31 @@
  *	0005	SIK 	09/09/1996		Fixed printf statement on cm_cmd_error_comm().
  *  0006    GL      11/06/1997      for BATS#345 write to file for [:error text] command
  *  0007	MFG		03/20/1998		BATS#628 fixed command crash when no argumant is passed	
- *  0008	ETT		10/05/1998		added linux code	
+ *  0008    ETT     10/05/1998         added linux code	
  *  0009	ETT		11/04/1998		for BATS#345 open close log.txt in cm_cmd_error_comm
  *									so that we can use [:error text] outside of [:log text on]
- *  0010	MGS		11/19/1998		BATS #812 fixed say-letter mode extra spaces
- *  0011	MGS		04/13/2000		Changes for integrated phoneme set 
- *  0012	EAB		04/18/2000		Added a comment.
- *  0013	NAL		05/23/2000		typecast some variables (warning removal)
- *  0014	MGS		10/05/2000		Redhat 6.2 and linux warning removal
- *  0015	CAB		10/13/2000		Fixed copyright
- *  0016	MGS		02/08/2001		Fixed linux complier/environment issue
- *  0017	MGS		05/09/2001		Some VxWorks porting BATS#972
- *  0018	CAB		05/14/2001		Updated copyright info and edited comments.
- *  0019	MFG		05/29/2001		Included dectalkf.h
- *  0020	MGS		06/19/2001		Solaris Port BATS#972
- *  0021	MGS		04/03/2002		Single threaded lts
- *  0022	MGS		04/11/2002		ARM7 port
- *	0023	CAB		05/01/2002		Updated copyright info
- *	0023	MFG		07/01/2003		fixed rate bug BTS#10102
- *	0024	MFG		07/17/2003		fixed rate bug BTS#10100
+ *	0010	MGS		11/19/1998		BATS #812 fixed say-letter mode extra spaces
+ *
  */
 
-#include "dectalkf.h"
 #include "cm_def.h"
-
-#if defined ARM7 && !defined OS_PALM
-#include "string.h"
-#endif
 
 extern unsigned char par_lower[];
 
 #ifdef DEBUGPARS
-/* ******************************************************************
- *      Function Name: #ifdef DEBUGPARS print_string()
- *
- *      Description:
- *
- *      Arguments: unsigned char *string
- *
- *      Return Value: void
- *
- *      Comments:
- *
- * ******************************************************************/
 void print_string(unsigned char *string)
 {
 	int i;
-
 	for (i=0;string[i]!=0;i++)
 	{
-		FNX_PUTC(string[i]);
+		putc(string[i]);
 	}
 }
 
-/* ******************************************************************
- *      Function Name: #ifdef DEBUGPARS print_decimal()
- *
- *      Description:
- *
- *      Arguments: int i
- *
- *      Return Value: void
- *
- *      Comments:
- *
- * ******************************************************************/
 void print_decimal(int i)
 {
 	char s[10] = {' ',' ',' ',' ',' ',' ',' ',' ',' ','\0'};
 	int j=8;
-
 	if (i==0)
 	{
 		s[j]='0';
@@ -119,10 +73,11 @@ void print_decimal(int i)
 	}
 	print_string(s);
 }
-#endif // DEBUGPARS
+		
+#endif
 
 
-/* ******************************************************************
+/*
  *      Function Name: cm_cmd_match_comm()      
  *
  *      Description: used to isolate a single matching command that
@@ -130,21 +85,20 @@ void print_decimal(int i)
  *      either state in the command match state here, start looking for
  *      parameters, execute commands, or start the tossing characters ...
  *
- *      Arguments:	LPTTS_HANDLE_T phTTS	Text-to-speech handle
- *					unsigned int c
+ *      Arguments: LPTTS_HANDLE_T phTTS, unsigned int c
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
+ */
 void cm_cmd_match_comm(LPTTS_HANDLE_T phTTS, unsigned int c)
 {   
 	int     i;  
 	int		temp;
 	int     save_matches, save_index;
 	PCMD_T pCmd_t = phTTS->pCMDThreadData;
-	//PKSD_T pKsd_t = phTTS->pKernelShareData;
+	PKSD_T pKsd_t = phTTS->pKernelShareData;
 
 #ifdef DEBUGPARS
 	printf("CMD_PARS: cm_cmd_match_comm:\n");
@@ -241,7 +195,7 @@ void cm_cmd_match_comm(LPTTS_HANDLE_T phTTS, unsigned int c)
 
 	for(i = 0; i < total_commands; i++)
 	{
-		if(*(pCmd_t->cm +i) != -1)                             
+		if(*(pCmd_t->cm +i) != 0xffff)                             
 		{
             if(CT[i].c_name[*(pCmd_t->cm +i)] == par_lower[c])
 			{
@@ -251,7 +205,7 @@ void cm_cmd_match_comm(LPTTS_HANDLE_T phTTS, unsigned int c)
 			else
 			{
 				pCmd_t->total_matches -= 1;
-				*(pCmd_t->cm +i) = -1;
+				*(pCmd_t->cm +i) = 0xffff;
 			}
 		}
 	}
@@ -306,7 +260,7 @@ void cm_cmd_match_comm(LPTTS_HANDLE_T phTTS, unsigned int c)
 	}
 }
 
-/* ******************************************************************
+/*
  *      Function Name: cm_cmd_do_command()      
  *
  *      Description: execute a command ... fill in all the default parameters that were
@@ -319,12 +273,13 @@ void cm_cmd_match_comm(LPTTS_HANDLE_T phTTS, unsigned int c)
  *
  *      Comments:
  *
- * *****************************************************************/
+ */
+
 void cm_cmd_do_command(LPTTS_HANDLE_T phTTS, unsigned int new_state)
 {
 	int err_value;
 	PCMD_T pCmd_t = phTTS->pCMDThreadData;
-	//PKSD_T pKsd_t = phTTS->pKernelShareData;
+	PKSD_T pKsd_t = phTTS->pKernelShareData;
 	
 #ifdef DEBUGPARS
 	printf("CMD_PARS: cm_cmd_do_command:\n");
@@ -348,9 +303,7 @@ void cm_cmd_do_command(LPTTS_HANDLE_T phTTS, unsigned int new_state)
 #ifdef DEBUGPARS
 		printf("CMD_PARS: cm_cmd_do_command: Parse State Switch: STATE_?->STATE_NORMAL\n");
 #endif
-#ifdef ESCPAE_SEQ
-						pCmd_t->esc_seq->type = 0;
-#endif
+				pCmd_t->esc_seq->type = 0;
 				/* ...tek 11/6 this needs a return statement. */
 				return;
 				}
@@ -378,32 +331,30 @@ void cm_cmd_do_command(LPTTS_HANDLE_T phTTS, unsigned int new_state)
 #endif
 }
 
-/**********************************************************
+/**********************************************************
  *  parameter conversion routines ...
  **********************************************************/
  
-/* ******************************************************************
+/*
  *      Function Name: cm_cmd_build_param()     
  *
  *      Description: Collects the parameters for the command
  *
- *      Arguments:	LPTTS_HANDLE_T phTTS
- *					unsigned int c
+ *      Arguments: LPTTS_HANDLE_T phTTS, unsigned int c
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
+ */
 void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 {
 #ifdef DEBUGPARS
 	int i,j;
 #endif
 	int temp;
-
-	PCMD_T pCmd_t = phTTS->pCMDThreadData;
-	//PKSD_T pKsd_t = phTTS->pKernelShareData;
+   	PCMD_T pCmd_t = phTTS->pCMDThreadData;
+	PKSD_T pKsd_t = phTTS->pKernelShareData;
 	/*
 	 *  first, if we get here and there are no more parameters needed ...
 	 */
@@ -512,6 +463,7 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 				case '<':
 					pCmd_t->q_flag = '>';
 					return;
+
 				case '\"':
 					pCmd_t->q_flag = '\"';
 					return;
@@ -523,16 +475,18 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 	 */
 
 	(pCmd_t->p_count) += 1;
-#if defined _UNIX_LIKE_
+#ifdef __linux__
 	CURR_DEFAULT = FALSE;
 #else
 	CURR_DEFAULT = false;
 #endif
 	switch (FORMAT_PARAM) 
 	{
+
 		/*
 		 *  binary conversion ...
 		 */
+
 		case 'b':
 			if(c == '0' || c == '1')
 			{
@@ -543,6 +497,7 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		/*
 		 *  octal conversion ...
 		 */
+
 		case 'o':
 			if(c >= '0' && c <= '7')
 			{
@@ -553,14 +508,15 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		/*
 		 *  signed decimal conversion ...
 		 */
+
 		case 'd':
 			if(pCmd_t->p_count == 1 && c == '-')
 			{   
 				/* 
-				 * a minus is found; set pCmd_t->cmd_p_flag to TRUE to signal
+				 * a minus is found; set pCmd_t->p_flag to TRUE to signal
 				 * that the value of the phonemic info. should be negated. 
 				 */
-				pCmd_t->cmd_p_flag = TRUE;
+				pCmd_t->p_flag = TRUE;
 			}
 			else 
 			{
@@ -577,7 +533,9 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		/*
 		 *  hex conversion ...
 		 */
+
 		case 'h':
+
 			if(c >= '0' && c <= '9')
 			{
 				CURR_PARAM = CURR_PARAM*16 + c - '0'; 
@@ -600,13 +558,15 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		 *  ascii strings ... the param value is an index into the string buffer.
 		 *  Delimitors are "" or <> or simple white space if no delimator is needed.
 		 */
+
+		
 		case 'a':			
 			if (pCmd_t->p_count == 1)
 			{
 				pCmd_t->pString[pCmd_t->param_index] = &(pCmd_t->string_buff[pCmd_t->next_char]);                               
 				pCmd_t->string_buff[pCmd_t->next_char & STRING_MASK] = 0;
 			}
-			if(pCmd_t->q_flag && c != (unsigned int)pCmd_t->q_flag) // NAL warning removal
+			if(pCmd_t->q_flag && c != pCmd_t->q_flag)
 			{
 				pCmd_t->string_buff[pCmd_t->next_char++ & STRING_MASK] = c;
 				pCmd_t->string_buff[pCmd_t->next_char & STRING_MASK] = 0;
@@ -629,23 +589,17 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 			}
 			pCmd_t->next_char += 1;
 			break;
-	}       /* End switch (FORMAT_PARAM) */
+		}       /* End switch (FORMAT_PARAM) */
 
 	/*
-	 *  now, pCmd_t->cmd_p_flag may be set to cause a negation, if so do it ...
+	 *  now, pCmd_t->p_flag may be set to cause a negation, if so do it ...
 	 */
 
-	if(pCmd_t->cmd_p_flag == TRUE)
+	if(pCmd_t->p_flag == TRUE)
 	{
 	    /* why we assign "sign" to a unsigned int ???  GL 4/3/1996 */
-		/* The reason is that although it's declared an unsinged int it is
-		really a signed int masquerading as an unsigned int and doind this 
-		creates the correct value IF it really had been a signed int
-		EAB 3/3/00 */
-		CURR_PARAM = -(int)CURR_PARAM; // NAL warning removal
-		
+		CURR_PARAM = -CURR_PARAM;
     }
-
 	/*
 	 *  if we have taken in something, bump the indexes and reset the
 	 *  counts ...
@@ -670,7 +624,7 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		pCmd_t->param_index += 1;
 	}
 	pCmd_t->p_count = 0;
-	pCmd_t->cmd_p_flag = 0;
+	pCmd_t->p_flag = 0;
 
 
 	/*
@@ -701,7 +655,9 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 #endif
 			}
 			break;
+
 		case ',':
+
 			if(FORMAT_PARAM == '\0' || FORMAT_PARAM == '*')
 			{
 				/* if this is an index command, it must be flushed now */
@@ -728,6 +684,7 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		printf("CMD_PARS: cm_cmd_build_param: Parse State Switch: STATE_PARAM->STATE_NORMAL\n");
 #endif
 			break;
+
 		default :
 #ifdef NEW_INDEXING
 			/* if this is an index command, it must be flushed now */
@@ -745,10 +702,9 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
 		printf("CMD_PARS: cm_cmd_build_param: Parse State Switch: STATE_PARAM->STATE_TOSS\n");
 #endif
 			break;
-	} /* End switch (c) */
+	}       /* End switch (c) */
 }
-
-/* ******************************************************************
+/*
  *      Function Name: cm_cmd_reset_comm()      
  *
  *      Description: resets the command parser so that the next character
@@ -761,7 +717,7 @@ void cm_cmd_build_param(LPTTS_HANDLE_T phTTS, unsigned int c)
  *
  *      Comments:
  *
- * *****************************************************************/
+ */
 
 void cm_cmd_reset_comm(PCMD_T pCmd_t, unsigned int state)
 {
@@ -786,33 +742,30 @@ void cm_cmd_reset_comm(PCMD_T pCmd_t, unsigned int state)
 	}
 	pCmd_t->next_char = 0;
 	pCmd_t->param_index = 0;
-	pCmd_t->cmd_p_flag = 0;
+	pCmd_t->p_flag = 0;
 	pCmd_t->q_flag = 0;
 	pCmd_t->p_count = 0;
-	pCmd_t->international_flag=-1;
-	pCmd_t->international_temp=0;
-	pCmd_t->international_phon_lang=-1;
 }
-
-/* ******************************************************************
+/*
  *      Function Name: cm_cmd_error_comm()      
  *
  *      Description: Handles reporting of error messages; 4 different 
  *					 modes: ERROR_ignore, ERROR_text, ERROR_speak and
  *					 ERROR_tone.
  *
- *      Arguments: LPTTS_HANDLE_T phTTS	Text-to-speech handle
+ *      Arguments: LPTTS_HANDLE_T phTTS, 
  *				   int type		Index in pKsd_t->error_table[] of the error.
  *
  *      Return Value: void
  *
  *      Comments:
  *
- * *****************************************************************/
+ */
+
 void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 {
 	DT_PIPE_T pipe_value[3];
-	unsigned char _far *es;
+	char _far *es;
 #ifdef MSDOS
 	SEQ     seq;
 #endif
@@ -823,7 +776,7 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 	es = (unsigned char _far *)pKsd_t->error_table[type];
 	switch(pCmd_t->error_mode)
 	{
-		case ERROR_ignore:
+		case    ERROR_ignore    :
 #ifndef MSDOS
 			/* ETT 11/04/98 BATS#345 
 				if we are not in [:log text on] and 
@@ -833,7 +786,8 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 					CloseLogFile(phTTS);		
 #endif
 			break;
-		case ERROR_text:
+
+		case    ERROR_text:
 #ifdef MSDOS
 			WAIT_PRINT;
 			/* 09/09/1996 SIK Changed %s to %Fs */
@@ -848,7 +802,6 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 			hear. and don't close log.txt until
 			[:log text off] or [:error *]
 		*/
-#ifndef ARM7
 			if((pKsd_t->logflag & LOG_TEXT) != LOG_TEXT){	
 				OpenLogFile(phTTS);
 				if (( phTTS->dwDeviceOptions & DO_NOT_USE_AUDIO_DEVICE ) == 0 )
@@ -857,7 +810,7 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 					phTTS->dwOutputState = STATE_OUTPUT_NULL;
 			}
 			if (fprintf (phTTS->pLogFile,
-#if defined _UNIX_LIKE_
+#ifdef __linux__
 				 "\n[:error %s]", es) < 0)
 #else
 				 "\n[:error %Fs]", es) < 0)
@@ -867,27 +820,18 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 										  ERROR_WRITING_FILE,
 										  0L);
 			} 
-#endif // ARM7
 #endif //MSDOS
-			break;                  
+			break;
+                  
 		case    ERROR_speak:
 			cm_cmd_sync(phTTS);
 			while(*es)
 			{
 				pipe_value[0] = (PFASCII<<PSFONT) + *es++;
-#ifdef SINGLE_THREADED
-				lts_loop(phTTS,pipe_value);
-#else
-				cm_util_write_pipe(pKsd_t,pKsd_t->lts_pipe,pipe_value,1);
-#endif
+                                cm_util_write_pipe(pKsd_t,pKsd_t->lts_pipe,pipe_value,1);
 			}
 			pipe_value[0] = (PFASCII<<PSFONT) + 0xb;
-#ifdef SINGLE_THREADED
-			lts_loop(phTTS,pipe_value);
-#else
-			cm_util_write_pipe(pKsd_t,pKsd_t->lts_pipe,pipe_value,1);
-#endif
-
+                        cm_util_write_pipe(pKsd_t,pKsd_t->lts_pipe,pipe_value,1);
 #ifndef MSDOS
 			/* ETT 11/04/98 BATS#345 
 				if we are not in [:log text on] and 
@@ -897,7 +841,8 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 					CloseLogFile(phTTS);		
 #endif
 			break;
-		case ERROR_tone:
+
+		case    ERROR_tone:
 			cm_cmd_sync(phTTS);
 			cm_util_dtpc_tones(phTTS,0,697,100);
 			cm_util_dtpc_tones_reset(phTTS);
@@ -910,5 +855,5 @@ void cm_cmd_error_comm(LPTTS_HANDLE_T phTTS, int type)
 					CloseLogFile(phTTS);		
 #endif
 			break;
-	};
+		};
 }

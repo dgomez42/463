@@ -37,7 +37,7 @@
 #include "l_com_ph.h"
  
 /* The following tables are used in  cm_util_dtpc_tones() and cm_util_dtpc_tones_reset() */
-const unsigned char tlikmap[] = /* DTMF decode chip map table.	*/
+unsigned char tlikmap[] = /* DTMF decode chip map table.	*/
 {
 	'0',	'1',	'2',	'3',
 	'4',	'5',	'6',	'7',
@@ -45,7 +45,7 @@ const unsigned char tlikmap[] = /* DTMF decode chip map table.	*/
 	'A',	'B',	'C',	'D'
 };
 
-const short	tlitone0[] = 
+short	tlitone0[] = 
 {			/* DTMF frequency 2		*/
 	1336,	/* 0 */
 	1209,	/* 1 */
@@ -65,7 +65,7 @@ const short	tlitone0[] =
 	1633	/* D */
 };
 
-const short	tlitone1[] = 
+short	tlitone1[] = 
 {			/* DTMF frequency 1		*/
 	941,	/* 0 */
 	697,	/* 1 */
@@ -84,7 +84,7 @@ const short	tlitone1[] =
 	941		/* D */
 };
 
-const short	tliproto[NWDTMF] = 
+short	tliproto[NWDTMF] = 
 {				/* DTMF prototype.*/
 	0,			/* [F1]				*/
 	0, 			/* [F2]				*/

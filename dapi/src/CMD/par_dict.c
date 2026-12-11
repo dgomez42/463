@@ -1,9 +1,8 @@
 #ifndef VOCAL
 /*
- ********************************************************************************************
+ ***********************************************************************
  *                                                                      
- *                           Copyright ©                              
- *	  Copyright © 2000, 2001 Force Computers, Inc., a Solectron Company. All rights reserved.
+ *                           Copyright (c)                              
  *    © Digital Equipment Corporation 1996, 1997. All rights reserved.    
  *                                                                      
  *    Restricted Rights: Use, duplication, or disclosure by the U.S.    
@@ -11,13 +10,13 @@
  *    (c) (1) (ii) of DFARS 252.227-7013, or in FAR 52.227-19, or in FAR
  *    52.227-14 Alt. III, as applicable.                                
  *                                                                      
- *    This software is proprietary to and embodies the confidential
- *    technology of Force Computers Incorporated and other parties.
+ *    This software is proprietary to and embodies the confidential     
+ *    technology of Digital Equipment Corporation and other parties.    
  *    Possession, use, or copying of this software and media is authorized
- *    only pursuant to a valid written license from Force or an
- *    authorized sublicensor.
+ *    only pursuant to a valid written license from Digital or an        
+ *    authorized sublicensor.                                            
  *                                                                       
- ******************************************************************************************** 
+ *********************************************************************** 
  *    File Name:	par_dict.c
  *    Author:		Ginger Lin                                         
  *    Creation Date:05/12/96                                                   
@@ -27,10 +26,10 @@
  *    search result of input word.
  *                                                                             
  *                                                                             
- *******************************************************************************************
+ ***********************************************************************       
  *                                                                             
  * Rev	Who		Date		Description                    
- * ---	-----	-----------	----------------------------------------------------------------
+ * ---	-----	-----------	---------------------------------------
  * 001 	GL		5/12/96		modify the lsdic.c to create this file
  * 002	MGS		5/20/96		Made par_dict_lookup an int instead of void
  * 003	GL		7/29/96		Use the runtime variable to pick up dictionary entry.
@@ -48,78 +47,42 @@
  * 014  GL		03/03/1999	BATS#676,697 and 744 add second pass dictionary search after removing "."
  *                          so we can handle both "Chrysler" and "Chrysler."
  * 015	MGS		10/14/1999	BATS#876 fix for UK phone numbers (part of it) 
- * 016	MGS		10/05/2000	Redhat 6.2 and linux warning removal
- * 017 	CAB		10/16/00	Changed copyright info
- * 018	MGS		12/13/2000	Increased the size of the temp_word buffer in par_dict_lookup
- *							it was smaller than the largest possible word.
- * 019	MGS		01/11/2001	Added Foreigh langauge dictioanry
- * 020	MFG		05/29/2001	Included dectalkf.h
- * 021	CAB		06/01/2001	Updated copyright info
- * 022	MGS		02/22/2002	Added abbreivation lookups for the parser
- * 023	MGS		04/11/2002		ARM7 port
  */
 
-#include "dectalkf.h"
 #include "defs.h"
 #include "port.h"
 #include "kernel.h"
 #include "dectalk.h"
 #include "par_def.h"
-#include "tts.h"
-#if !defined OS_PALM && !defined CASIO_SH3
-#include <stdio.h> // NAL warning removal
-#endif
-#if defined ARM7 && !defined OS_PALM
-#include "stdlib.h"
-#include "string.h"
-#endif
-
  
 /* declare the dictionary entry pointer and size */
-#ifndef DIC_ENTRY
-#define DIC_ENTRY
 struct  dic_entry
 {
-#ifdef CHEESY_DICT_COMPRESSION
-	unsigned char           fc[1];
-#else
-	U32			fc;
-#endif
+   U32               fc;
    unsigned char     text[128];
 };
-#endif
 
 #define MISS   0
 #define HIT    1
 #define ABBREV 2
 #define LOOK_HIGHER             0xffff
 #define LOOK_LOWER              0xfffe
-
 #define IS_LOWER(c)             (parser_char_types[(c)&0xff] & TYPE_lower)
 #define IS_UPPER(c)             (parser_char_types[(c)&0xff] & TYPE_upper)
 
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif
 extern unsigned short parser_char_types[];
 extern unsigned char par_lower[];
 extern unsigned char par_upper[];
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif
 
 
-#ifndef ARM7_NOSWI
-void WINprintf(char *fmt, ...); // NAL warning removal
-#endif
 /* function declaration */
 // * 015	MGS		10/14/1999	BATS#876 fix for UK phone numbers (part of it) 
 int _far par_dict_lookup(PKSD_T pKsd_t,  unsigned char *word, int in_flag);
 int par_dict_find_word(long DICT_ENTRY,
-                       S32 *DICT_INDEX, unsigned char *DICT_DATA,
+                       struct dic_entry _far * huge *DICT_HEAD, 
                        unsigned char *word);
 int par_dict_dlook(long DICT_ENTRY,
-                   	S32 *DICT_INDEX, unsigned char *DICT_DATA,
+                   	struct dic_entry _far * huge *DICT_HEAD, 
                         long index,
                         struct dic_entry far **ppent,
                         unsigned char *word);
@@ -127,20 +90,24 @@ int par_dict_where_to_look(struct dic_entry far *pent,
                            unsigned char *word);
 
 int par_dict_ufind_word(long UDICT_ENTRY,
-                        S32 *UDICT_INDEX, unsigned char *UDICT_DATA,
+#ifdef MSDOS
+                        char _far * _far *UDICT_HEAD, 
+#else
+                        struct dic_entry _far * _far *UDICT_HEAD, 
+#endif
 		        unsigned char *word);
 int par_dict_udlook(long UDICT_ENTRY,
-                   S32 *UDICT_INDEX, unsigned char *UDICT_DATA,
+#ifdef MSDOS
+                   char _far * _far *UDICT_HEAD, 
+#else
+                   struct dic_entry _far * _far *UDICT_HEAD, 
+#endif
                    long uindex,unsigned char *word);
 int par_dict_where_to_ulook(char far *pent,
                             unsigned char *word);
 
-#ifdef SAPI5DECTALK
-extern int ls_sapi_find_word(LPTTS_HANDLE_T phTTS, unsigned char *, short);
-#endif
 
-
-/*
+/*
  *	Function Name:	
  *		par_dict_lookup
  *
@@ -163,21 +130,18 @@ int _far par_dict_lookup(PKSD_T pKsd_t,unsigned char *word, int in_flag)
 {
 	long DICT_ENTRY=0;
 	long UDICT_ENTRY=0;
-	long FDICT_ENTRY=0;
 
-	S32 *DICT_INDEX=0; 
-	unsigned char *DICT_DATA=0; 
-	S32 *UDICT_INDEX=0; 
-	unsigned char *UDICT_DATA=0; 
-	S32 *FDICT_INDEX=0; 
-	unsigned char *FDICT_DATA=0; 
+	struct dic_entry _far * huge *DICT_HEAD=0; 
 
-	// increased the size of this buffer.
+#ifdef MSDOS
+	char far * far *UDICT_HEAD=0; 
+#else
+	struct dic_entry _far * _far *UDICT_HEAD=0; 
+#endif
 
-	char temp_word[350];
+	char temp_word[256];
 	short flag=0;
 	short word_size=0;
-	int a=0,b=0;
 
 	// 015	MGS		10/14/1999	BATS#876 fix for UK phone numbers (part of it) 
 	// fixed the dictionary search so it woud know where the end of a clause was.
@@ -194,16 +158,15 @@ int _far par_dict_lookup(PKSD_T pKsd_t,unsigned char *word, int in_flag)
 	/* decide which language, point to right dictionary entry */
 	/* GL 09/25/1997 use array structure for dictionary entry */
 	DICT_ENTRY = pKsd_t->fdic_entries[pKsd_t->lang_curr]; 
-	DICT_INDEX = pKsd_t->fdic_index[pKsd_t->lang_curr];
-	DICT_DATA = pKsd_t->fdic_data[pKsd_t->lang_curr];
+	DICT_HEAD = (struct dic_entry far * huge *)pKsd_t->fdic[pKsd_t->lang_curr];
 
 	UDICT_ENTRY = pKsd_t->udic_entries[pKsd_t->lang_curr]; 
-    UDICT_INDEX = pKsd_t->udic_index[pKsd_t->lang_curr];
-    UDICT_DATA = pKsd_t->udic_data[pKsd_t->lang_curr];
+#ifdef MSDOS
+    UDICT_HEAD = (char far * far *)pKsd_t->udic[pKsd_t->lang_curr];
+#else
+    UDICT_HEAD = (struct dic_entry far * far *)pKsd_t->udic[pKsd_t->lang_curr];
+#endif
 
-	FDICT_ENTRY = pKsd_t->foreigndic_entries[pKsd_t->lang_curr]; 
-	FDICT_INDEX = pKsd_t->foreigndic_index[pKsd_t->lang_curr];
-	FDICT_DATA = pKsd_t->foreigndic_data[pKsd_t->lang_curr];
 
 	/* return MISS if receive null string */
 	if(word == 0 || word[0] == '\0')
@@ -211,113 +174,50 @@ int _far par_dict_lookup(PKSD_T pKsd_t,unsigned char *word, int in_flag)
 		return(MISS);
 	}
 
-#ifdef SAPI5DECTALK
-	a=MISS;
-	b=MISS;
-	/* return the search result HIT/MISS from SAPI lexicon search */
-	if( (a=ls_sapi_find_word(pKsd_t->phTTS, word, 1) == HIT)||
-		(flag == 1 && (b=ls_sapi_find_word(pKsd_t->phTTS, temp_word, 1) == HIT)) )
-	{
-		if (a==MISS && b!=MISS)
-		{
-			return(ABBREV);
-		}
-		else
-		{
-			return HIT;
-		}
-	}
-#endif
 
-
-
-
-	a=MISS;
-	b=MISS;
 	/* return the search result HIT/MISS from user dictionary search */
-	if (UDICT_ENTRY != 0 && (((a=par_dict_ufind_word(UDICT_ENTRY,UDICT_INDEX, UDICT_DATA,word)) != MISS) ||
-		(flag == 1 && (b=par_dict_ufind_word(UDICT_ENTRY,UDICT_INDEX,UDICT_DATA,temp_word)) != MISS)))
+	if (UDICT_ENTRY != 0 && ((par_dict_ufind_word(UDICT_ENTRY,UDICT_HEAD,word) != MISS) ||
+		(flag == 1 && par_dict_ufind_word(UDICT_ENTRY,UDICT_HEAD,temp_word) != MISS)))
 	{
 		/* debug switch */
 		if (DT_DBG(CMD_DBG,0x020))
 		{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
 			if (pKsd_t->dbglog)		/* mfg added for dbglog.txt suport*/
 				fprintf(pKsd_t->dbglog,"\n(%s)(PUHIT)",word);
 #endif
 			printf("\n(%s)(PUHIT)",word);		
-#endif
 		}
 		//printf("%s UHIT\n",word);
-		if (a==MISS && b!=MISS)
-		{
-			return(ABBREV);
-		}
 		return(HIT);
 	}
 	
-	a=MISS;
-	b=MISS;
-	/* return the search result HIT/MISS from foreign language dictionary search */
-	if (FDICT_ENTRY != 0 && (((a=par_dict_ufind_word(FDICT_ENTRY,FDICT_INDEX, FDICT_DATA,word)) != MISS) ||
-		(flag == 1 && (b=par_dict_ufind_word(FDICT_ENTRY,FDICT_INDEX,FDICT_DATA,temp_word)) != MISS)))
-	{
-		/* debug switch */
-		if (DT_DBG(CMD_DBG,0x020))
-		{
-#ifndef ARM7_NOSWI
-#ifndef MSDOS
-			if (pKsd_t->dbglog)		/* mfg added for dbglog.txt suport*/
-				fprintf(pKsd_t->dbglog,"\n(%s)(PFHIT)",word);
-#endif
-			printf("\n(%s)(PFHIT)",word);		
-#endif
-		}
-		//printf("%s UHIT\n",word);
-		if (a==MISS && b!=MISS)
-		{
-			return(ABBREV);
-		}
-		return(HIT);
-	}
 	/* do regular dictionary search if miss in user dictionary */
 	/* return the search result HIT/MISS */
-	a=MISS;
-	b=MISS;
-	if (DICT_ENTRY != 0 && (((a=par_dict_find_word(DICT_ENTRY,DICT_INDEX,DICT_DATA,word)) != MISS)||
-	   (flag == 1 && (b=par_dict_find_word(DICT_ENTRY,DICT_INDEX,DICT_DATA,temp_word)) != MISS)))
+	if (DICT_ENTRY != 0 && ((par_dict_find_word(DICT_ENTRY,DICT_HEAD,word) != MISS)||
+	   (flag == 1 && par_dict_find_word(DICT_ENTRY,DICT_HEAD,temp_word) != MISS)))
 	{
 		/* debug switch */
 		if (DT_DBG(CMD_DBG,0x020))
 		{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
 			if (pKsd_t->dbglog)		/* mfg added for dbglog.txt suport*/
 				fprintf(pKsd_t->dbglog,"\n(%s)(PHIT)",word);
 #endif
 			printf("\n(%s)(PHIT)",word);
-#endif
 		}
 		   //printf("%s HIT\n",word);
-
-		if (a==ABBREV || (a==MISS && b!=MISS))
-		{
-			return(ABBREV);
-		}
-		return(HIT);
+		   return(HIT);
 	}
 
 	/* debug switch */
 	if (DT_DBG(CMD_DBG,0x020))
 	{
-#ifndef ARM7_NOSWI
 #ifndef MSDOS
 		if (pKsd_t->dbglog)		/* mfg added for dbglog.txt suport*/
 			fprintf(pKsd_t->dbglog,"\n(%s)(PMISS)",word);
 #endif
 		printf("\n(%s)(PMISS)",word);
-#endif
 	}
 	//printf("%s %d %x MISS\n",word,strlen(word),word[0]);
 	return(MISS);
@@ -325,7 +225,7 @@ int _far par_dict_lookup(PKSD_T pKsd_t,unsigned char *word, int in_flag)
 }
 
 
-/*
+/*
  *	Function Name:	
  *		par_dict_find_word
  *
@@ -345,8 +245,7 @@ int _far par_dict_lookup(PKSD_T pKsd_t,unsigned char *word, int in_flag)
  *
  */
 int par_dict_find_word(long DICT_ENTRY,
-					   S32 *DICT_INDEX,
-                       unsigned char *DICT_DATA, 
+                       struct dic_entry _far * _far *DICT_HEAD, 
                        unsigned char *word)
 {
 	long offset;  	/* how far we move to do the next lookup */
@@ -354,7 +253,7 @@ int par_dict_find_word(long DICT_ENTRY,
 	long base;	/* where we are looking now */
 	long limit;
 
-	//long new_base = 0;		/* where we'll go look.. */
+	long new_base = 0;		/* where we'll go look.. */
 	
    
    	struct   dic_entry far *pent;		 /* MVP MI New */
@@ -383,7 +282,7 @@ int par_dict_find_word(long DICT_ENTRY,
 	do
 	{
 		offset = offset>>1;	/* narrow the range */
-		if ( (stat=par_dict_dlook(DICT_ENTRY,DICT_INDEX,DICT_DATA,base,&pent,word)) == HIT || stat == ABBREV)
+		if ( (stat=par_dict_dlook(DICT_ENTRY,DICT_HEAD,base,&pent,word)) == HIT)
 			break; /* found it. */
 		
 		/* wasn't this one. Move to the next candidate. 	*/
@@ -397,38 +296,38 @@ int par_dict_find_word(long DICT_ENTRY,
 		}
 	} while (offset != 0);
 	
-	if (stat != HIT && stat!=ABBREV)
+	if (stat != HIT)
 	{
 		/* have to keep looking in the same direction */
 		if (stat == LOOK_HIGHER)
 		{
-			while(stat == LOOK_HIGHER && base < limit)
+			while(stat == LOOK_HIGHER)
 			{
 				base++;
-				stat = par_dict_dlook(DICT_ENTRY,DICT_INDEX,DICT_DATA,base,&pent,word);
+				stat = par_dict_dlook(DICT_ENTRY,DICT_HEAD,base,&pent,word);
 			}
 		}
 		else 
 		{
 			if (stat == LOOK_LOWER)
 			{
-		    	   while(stat == LOOK_LOWER && base > 0)
+		    	   while(stat == LOOK_LOWER)
 		    	   {
 		    		base--;
-		    		stat = par_dict_dlook(DICT_ENTRY,DICT_INDEX,DICT_DATA,base,&pent,word);
+		    		stat = par_dict_dlook(DICT_ENTRY,DICT_HEAD,base,&pent,word);
 		    	   }
 		    	}
 		}
 	} /* if (stat != HIT ) */
 	                                     
-	if (stat != HIT && stat!=ABBREV)
+	if (stat != HIT)
 	    return(MISS); /* all done. */
 		
-	return(stat);
+	return(HIT);
 
 
 } /* par_dict_find_word(word) */
-/*
+/*
  *	Function Name:	
  *		par_dict_ufind_word
  *
@@ -448,9 +347,12 @@ int par_dict_find_word(long DICT_ENTRY,
  *
  */
 int par_dict_ufind_word(long UDICT_ENTRY,
-						S32 *UDICT_INDEX,
-						unsigned char *UDICT_DATA,
-                        unsigned char *word)
+#ifdef MSDOS
+                       char _far * _far *UDICT_HEAD, 
+#else
+                       struct dic_entry _far * _far *UDICT_HEAD, 
+#endif
+                       unsigned char *word)
 {
 
 	long first,base;
@@ -463,7 +365,7 @@ int par_dict_ufind_word(long UDICT_ENTRY,
 	while (first <= last)				/* search until list is empty */
 	{
 		base = (first + last) >> 1;		/* find the mid point for compare */
-		if ((stat = par_dict_udlook(UDICT_ENTRY,UDICT_INDEX,UDICT_DATA,base,word)) == LOOK_LOWER)							/* match */
+		if ((stat = par_dict_udlook(UDICT_ENTRY,UDICT_HEAD,base,word)) == LOOK_LOWER)							/* match */
 		{
 			last = base - 1;
 		}
@@ -483,7 +385,7 @@ int par_dict_ufind_word(long UDICT_ENTRY,
 
 } /* par_dict_ufind_word */
 
- 
+ 
 /*
  *	Function Name:	
  *		par_dict_dlook
@@ -506,8 +408,7 @@ int par_dict_ufind_word(long UDICT_ENTRY,
  *
  */
 int par_dict_dlook(long DICT_ENTRY,
-                   S32 *DICT_INDEX,
-				   unsigned char *DICT_DATA,
+                   struct dic_entry _far * _far *DICT_HEAD, 
                    long index,struct dic_entry far **ppent,unsigned char *word)
 {
 	int	i;
@@ -525,7 +426,8 @@ int par_dict_dlook(long DICT_ENTRY,
 		return(LOOK_LOWER);
 	}
 	
-	*ppent = (struct dic_entry *)(&DICT_DATA[DICT_INDEX[index]]);
+	*ppent = (struct dic_entry far *)DICT_HEAD[index];
+	
 
 	/* this loop is written to 'continue' on matching charaters	*/
 	for(i=0;(*ppent)->text[i] != '\0';i++)
@@ -538,6 +440,7 @@ int par_dict_dlook(long DICT_ENTRY,
 		{
 			continue;
 		}
+
 		if(IS_LOWER((*ppent)->text[i])  && (word[i] == par_upper[(*ppent)->text[i]]))
 		   continue;
 
@@ -559,15 +462,14 @@ int par_dict_dlook(long DICT_ENTRY,
 	if(word[i] == '\0')
 	{
 		if (word[i-1] == '.')
-				return(ABBREV);	// return HIT instead of ABBREV
-		// restore abbrev
+				return(HIT);	// return HIT instead of ABBREV
             else
 				return(HIT);
 	}
 	/* was a match, but the incoming string was longer.. */
 	return(LOOK_HIGHER);
 }
-/*
+/*
  *	Function Name:	
  *		par_dict_udlook
  *
@@ -590,16 +492,23 @@ int par_dict_dlook(long DICT_ENTRY,
  *
  */
 int par_dict_udlook(long UDICT_ENTRY,
-                   S32 *UDICT_INDEX,
-				   unsigned char *UDICT_DATA,
+#ifdef MSDOS
+                   char _far * _far *UDICT_HEAD, 
+#else
+                   struct dic_entry _far * _far *UDICT_HEAD, 
+#endif
                    long uindex,unsigned char *word)
 {
-	unsigned char *ent;
+	char _far *ent;
 	int     i; 
 
 
         /* add for WIN95.  6/03/96.  by MGS */
-    ent = ((struct dic_entry *)&(UDICT_DATA[UDICT_INDEX[uindex]]))->text;
+#ifdef MSDOS
+        ent = UDICT_HEAD[uindex];
+#else
+        ent = UDICT_HEAD[uindex]->text;
+#endif
 
 	for(i=0;ent[i] != '\0';i++)
 	{
@@ -619,7 +528,7 @@ int par_dict_udlook(long UDICT_ENTRY,
 	}
 	return(LOOK_HIGHER);
 }
- 
+ 
 /*
  *	Function Name:	
  *		par_dict_where_to_look
@@ -642,7 +551,7 @@ int par_dict_udlook(long UDICT_ENTRY,
 int par_dict_where_to_look(struct dic_entry far *pent,unsigned char *word)
 {	
 	int	i;
-	unsigned char	pivot_char=0;
+	unsigned char	pivot_char;
   	
 	for(i=0;word[i];i++)
 	{
@@ -655,15 +564,15 @@ int par_dict_where_to_look(struct dic_entry far *pent,unsigned char *word)
 	{
 		return(LOOK_HIGHER);
 	}
+	
 	if(par_upper[word[i]] > pivot_char)
-
 	{
 		return(LOOK_HIGHER);
 	}
 	
 	return(LOOK_LOWER);
 }
-/*
+/*
  *	Function Name:	
  *		par_dict_where_to_ulook
  *
@@ -682,20 +591,18 @@ int par_dict_where_to_look(struct dic_entry far *pent,unsigned char *word)
  *	Comments:
  *
  */
-int par_dict_where_to_ulook(char *ent,unsigned char *word)
+int par_dict_where_to_ulook(char far *ent,unsigned char *word)
 {	
 
 	int	i;
-	unsigned char	pivot_char=0;
+	unsigned char	pivot_char;
 	for(i=0;word[i];i++)
 	{
-		pivot_char = par_upper[(int)ent[i]];
+		pivot_char = par_upper[ent[i]];
 		if(par_upper[word[i]] != pivot_char)
-
 			break;
 	}
 	if(par_upper[word[i]] > pivot_char)
-
 	{
 		return(LOOK_HIGHER);                         
 	}

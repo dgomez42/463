@@ -2,16 +2,11 @@
 /* output file par_nws1.h */
 /* file created on Wed Mar 03 15:16:50 1999 */
 
-#ifdef OS_PALM
-#pragma pcrelconstdata off
-#endif
-
 int num_rule_sections=3;
 
 int rule_sections[3]={	0,	1,	33	};
 
 int num_rules=83;
-
 
 int rule_index_table[83] = {
 	0x0000,	0x0008,	0x0024,	0x0048,	0x006C,	0x008C,
@@ -1279,8 +1274,4 @@ unsigned char dict_data_table[2794] = {
   0x6E,  0x20,  0x73,  0x74,  0x61,  0x6E,  0x64,  0x61,  0x72,  0x64,
   0x20,  0x74,  0x69,  0x6D,  0x65,  0x00
 };
-
-#ifdef OS_PALM
-#pragma pcrelconstdata on
-#endif
 
