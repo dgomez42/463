@@ -70,6 +70,10 @@ if W!=N:
     s=re.sub(r'(pphotr\s*=\s*\(npar(?:\s*-\s*1)?\)\s*\*\s*)%d\s*;'%W,r'\g<1>%d;'%N,s)
     s=re.sub(r'(TAB_plocu\(\s*\(fonobst\s*\+\s*\(\(?)%d(\)?\s*\*)'%W,r'\g<1>%d\2'%N,s)
 s=re.sub(r'\s*pDph_t->param\[1[78]\]\.tspesh\s*=\s*[\w]+\s*;','',s)
+# 4.63 writes the HLsyn tongue-body parameter (param[22], PTONGUEBODY) even with HLsyn off. The 4.60 engine's parameter
+# array ends at param[18] (classic synthesizer), so those writes landed past its end and corrupted the phoneme data
+# (the same fault as the 4.99 setar ports). The classic synthesizer has no such parameter: drop them.
+s,nTB=re.subn(r'pDph_t->param\[(19|2[0-9])\]\.\w+\s*=\s*[^;]+;','/* (HLsyn tongue-body parameter: not in the classic synthesizer) */ ;',s)
 s=re.sub(r'if\s*\(pDph_t->malfem == 1\)\s*\{\s*pDph_t->p_locus = \(short \*\)%s_maleloc;\s*\}\s*else\s*\{\s*pDph_t->p_locus = \(short \*\)%s_femloc;\s*\}'%(L,L),'',s)
 # 4.62.1 masked the allophone INDEX (not the phone) to find the language before special_coartic, so no language matched
 s=re.sub(r'tmp\s*=\s*(nfone|pDph_t->nphone)\s*&\s*0x1F00;','tmp = 1; /* '+VER+' tested the index, not the phone, here: no language matched */',s)
@@ -126,4 +130,4 @@ extern char partyp[];
 #define CITE_IT(h) (((((h)->pKernelShareData->modeflag & MODE_CITATION) && ((PDPH_T)(h)->pPHThreadData)->docitation)) || (h)->pKernelShareData->sprate < 100)
 '''%(VER,NAME,L,N)+'\n'.join(protos)+'\n\n'
 open(OUT,'w').write(hdr+s+'\n')
-print(L,'functions',want,'branch chains',nch)
+print(L,'functions',want,'branch chains',nch,'hlsyn param writes dropped',nTB)

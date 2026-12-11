@@ -822,15 +822,15 @@ static void sp_special_rules (LPTTS_HANDLE_T phTTS, short fealas, short feacur, 
   {
     if(place[pDphsettar->phcur & 0x00FF] & 0000001)
    {
-    pDph_t->param[22].tspesh=0;
+    /* (HLsyn tongue-body parameter: not in the classic synthesizer) */ ;
    }
    else if(place[pDphsettar->phcur & 0x00FF] & ( 0000002 | 0000004 | 0000010 ) )
    {
-    pDph_t->param[22].tspesh=0;
+    /* (HLsyn tongue-body parameter: not in the classic synthesizer) */ ;
    }
     else if(place[pDphsettar->phcur & 0x00FF] & 0000020 )
    {
-    pDph_t->param[22].tspesh=closure_dur;
+    /* (HLsyn tongue-body parameter: not in the classic synthesizer) */ ;
    }
    pDphsettar->np->tspesh = closure_dur;
    pDphsettar->np->pspesh = 0;
@@ -1073,7 +1073,7 @@ void phsettar ( LPTTS_HANDLE_T phTTS)
  PDPH_T pDph_t = phTTS->pPHThreadData;
  PKSD_T pKsd_t = phTTS->pKernelShareData;
  PDPHSETTAR_ST pDphsettar = pDph_t->pSTphsettar;
- pDph_t->param[22].tspesh=0;
+ /* (HLsyn tongue-body parameter: not in the classic synthesizer) */ ;
  init_variables (phTTS, &inhdr_frames, &pDph_t->shrink,
      &pDph_t->shrif, &pDph_t->shrib,
      &pholas, &fealas, &feacur,
