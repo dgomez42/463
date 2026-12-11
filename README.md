@@ -3,7 +3,7 @@
 This is DECtalk 4.63 (the Fonix source tree), changed so that a build gives the classic DECtalk sound.
 The 4.63 parts that make this version sound like itself are kept:
 
-- the 4.63 ROM tables (formant targets, durations, amplitudes, loci) of every language, in their non-HLsyn form;
+- the 4.63 ROM tables (formant targets, durations, amplitudes, loci) of every language;
 - the 4.63 target and transition rules (`phsettar` with its smoothing, coarticulation and locus rules);
 - the 4.63 API wrapper (`API`, `NT`, `KERNEL`): the same exports, ordinals and version answers.
 
@@ -19,10 +19,8 @@ The rest of the engine (`CMD`, `LTS`, `PH`, `VTM`, `INCLUDE`, `PROTOS`, `KERNEL/
 - the classic Klatt vocal tract in every language, with the head-size fix and an output limiter;
 - no licence check: the DLL runs as soon as it is loaded.
 
-4.63 turns HLsyn on by default, and the ROM tables in this tree were retuned for HLsyn (softer fricatives, other
-amplitudes). These builds use the classic Klatt synthesizer, so they take the 4.63 transition rules with HLsyn off and
-the 4.63 tables that run on the classic synthesizer: the ones read from a DECtalk USB 2.13 module (Access Solutions;
-this tree's `dectalkf.h` turns HLsyn off for that product), kept in `tools/dt460/usb_2.13`. The HLsyn tables stay in `dapi/src/PH/original_4.63`.
+4.63 turns HLsyn on by default. These builds use the classic Klatt synthesizer, so the 4.63 transition rules are
+taken with HLsyn off (the code 4.63 itself uses when built without HLsyn).
 
 French and Italian are not built: there is no DECtalk 4.60 French or Italian engine. HLsyn (`dapi/src/hlsyn`) is not
 used either; these builds use the classic Klatt vocal tract. The original Fonix tree, all of it, is kept at
@@ -55,8 +53,7 @@ program's folder, or else from the DLL's own folder, so you can replace it with 
 ## Where the changes are
 
 - `dapi/src/PH/p_xx_rom.c` and `dapi/src/PH/ph_setar_xx.c`: the 4.63 tables and transition rules, translated to the
-  4.60 layout by `tools/dt460/regenerate.sh` (transition rules from the originals in `dapi/src/PH/original_4.63`, tables
-  from `tools/dt460/usb_2.13`).
+  4.60 layout by `tools/dt460/regenerate.sh` from the originals (kept in `dapi/src/PH/original_4.63`).
 - `dapi/src/API/ttsapi.c`, `API/Tts.h`, `API/TTSAPI.H`, `NT/pipe.c`: small changes marked `DT499` so the 4.63
   wrapper works with the 4.60 engine (4.60 dictionaries, 10 kHz output, standard C). Definitions the wrapper needs
   from the engine headers are marked `WRAPCOMPAT`; engine code for the 4.63 wrapper is marked `WRAP463`.
