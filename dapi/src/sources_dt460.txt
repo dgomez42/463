@@ -1,4 +1,4 @@
-# Files compiled into dectalk.dll by build_dt460.sh (paths relative to dapi/src, any letter case)
+# Files compiled into dectalk.dll by build_dt460.sh (paths relative to dapi/src; api, nt and kernel come from dt460api/, any letter case)
 cmd/cm_char.c
 cmd/cm_cmd.c
 cmd/cm_copt.c
@@ -75,5 +75,4 @@ vtm/dsp03.c
 vtm/dsp03rom.c
 vtm/dsppcrom.c
 api/us_norm.c
-api/canada_norm.c
 api/dt460front.c

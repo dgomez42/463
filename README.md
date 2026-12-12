@@ -7,9 +7,11 @@ The 4.63 parts that make this version sound like itself are kept:
   affricates (f, v, th, s, z, sh, zh, ch, j and each language's equivalents), which use 4.62.1's values: 4.63 retuned
   them for its HLsyn-era synthesizer, and on the classic Klatt synthesizer they came out weak and off-frequency;
 - the 4.63 target and transition rules (`phsettar` with its smoothing, coarticulation and locus rules);
-- the 4.63 API wrapper (`API`, `NT`, `KERNEL`): the same exports, ordinals and version answers.
 
-The rest of the engine (`CMD`, `LTS`, `PH`, `VTM`, `INCLUDE`, `PROTOS`, `KERNEL/usa_init.c`) is now the DECtalk 4.60 engine with these changes:
+The rest of the engine (`CMD`, `LTS`, `PH`, `VTM`, `INCLUDE`, `PROTOS`) is now the DECtalk 4.60 engine, and the DLL's start-up,
+audio and thread code (`dapi/src/dt460api`: `API`, `NT`, `KERNEL`) is the 4.60 R008 code used by the 4.60 American and
+dt51 builds. (Builds up to release dt460-3 used the 4.63 API wrapper, which made DTPad report "Failed to initialize
+DECtalk".) The engine has these changes:
 
 - the 4.60 text parser (US English text normalization for states, ZIP codes, phone numbers, dates and units);
 - 4.0 intonation in every language, with 4.0 timing (3.0 timing as an option);
@@ -58,11 +60,10 @@ program's folder, or else from the DLL's own folder, so you can replace it with 
 
 - `dapi/src/PH/p_xx_rom.c` and `dapi/src/PH/ph_setar_xx.c`: the 4.63 tables and transition rules, translated to the
   4.60 layout by `tools/dt460/regenerate.sh` from the originals (kept in `dapi/src/PH/original_4.63`).
-- `dapi/src/API/ttsapi.c`, `API/Tts.h`, `API/TTSAPI.H`, `NT/pipe.c`: small changes marked `DT499` so the 4.63
-  wrapper works with the 4.60 engine (4.60 dictionaries, 10 kHz output, standard C). Definitions the wrapper needs
-  from the engine headers are marked `WRAPCOMPAT`; engine code for the 4.63 wrapper is marked `WRAP463`.
-- `dapi/src/API/dt460front.c`: start-up finds the dictionary next to the DLL, the audio device stays open between
-  utterances, American text normalization.
-- `dapi/src/dectalk_dt460.def`, `dapi/src/build_dt460.sh`, `dapi/src/sources_dt460.txt`: the build.
+- `dapi/src/dt460api/`: the `API`, `NT` and `KERNEL` the DLL is built from (the same as dgomez42/dt51's `dt460/`),
+  with `dectalk460.def`. `API/dt460front.c` there: start-up finds the dictionary next to the DLL, the audio device
+  stays open between utterances, American text normalization. The tree's own `dapi/src/API`, `NT` and `KERNEL`
+  (the 4.63 wrapper, with its `DT499`/`WRAPCOMPAT`/`WRAP463` changes) are kept but no longer built.
+- `dapi/src/build_dt460.sh`, `dapi/src/sources_dt460.txt`: the build.
 - `nvda_dt460/`: the NVDA add-on (US English DLL). The DLL runs in `dthost.exe`, a small 32-bit helper, so the
   add-on works with 64-bit NVDA 2026 as well as 32-bit NVDA. `make_addon.sh` packs it.
