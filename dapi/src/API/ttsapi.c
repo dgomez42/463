@@ -1,3 +1,4 @@
+#include "ratesplit.h"
 /* ********************************************************************
  *                                                                    
  *  COPYRIGHT NOTICE                                                  
@@ -325,6 +326,12 @@
 #endif	/* _UNIX_LIKE_ */
 
 #include "kernel.h"
+#ifdef RATESPLIT
+#undef MIN_SPEAKING_RATE
+#undef MAX_SPEAKING_RATE
+#define MIN_SPEAKING_RATE RS_MIN
+#define MAX_SPEAKING_RATE RS_MAX
+#endif
 #include "cmd.h"
 #include "samprate.h"
 #include "tts.h"
@@ -7006,7 +7013,7 @@ MMRESULT TextToSpeechGetRate( LPTTS_HANDLE_T phTTS,
 		return( MMSYSERR_INVALPARAM );
 
 	
-	*pdwRate = (DWORD) phTTS->pKernelShareData->sprate ;
+	*pdwRate = (DWORD) phTTS->pKernelShareData->sprate_req ;
 	
 	/********************************************************************/
 	/*  The following range test should never fail, so the error return */
@@ -7070,7 +7077,7 @@ MMRESULT TextToSpeechSetRate( LPTTS_HANDLE_T phTTS,
 	if (( dwRate < MIN_SPEAKING_RATE ) || ( dwRate > MAX_SPEAKING_RATE ))
 		return( MMSYSERR_INVALPARAM );
 	
-	phTTS->pKernelShareData->sprate = (short)dwRate;
+	RS_SET (phTTS->pKernelShareData, dwRate);
 	
 	return( MMSYSERR_NOERROR );
 }
